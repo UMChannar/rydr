@@ -95,5 +95,167 @@
   "buttonLoadingSemantics": "Loading",
   "@buttonLoadingSemantics": {
     "description": "Screen reader label for a button that is busy."
+  },
+  "phoneEntryTitle": "What's your phone number?",
+  "@phoneEntryTitle": {
+    "description": "Title of the phone entry screen."
+  },
+  "phoneEntrySubtitle": "We'll text you a code to sign in or create your account.",
+  "@phoneEntrySubtitle": {
+    "description": "Subtitle of the phone entry screen."
+  },
+  "phoneEntryLabel": "MOBILE NUMBER",
+  "@phoneEntryLabel": {
+    "description": "Label above the phone number field."
+  },
+  "phoneEntrySmsNotice": "Standard SMS rates may apply.",
+  "@phoneEntrySmsNotice": {
+    "description": "Helper text under the phone number field."
+  },
+  "phoneEntrySendCode": "Send code",
+  "@phoneEntrySendCode": {
+    "description": "Primary button on the phone entry screen."
+  },
+  "phoneEntryTerms": "By continuing you agree to our {terms} and {privacy}.",
+  "@phoneEntryTerms": {
+    "description": "Legal notice under the send button.",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "termsLabel": "Terms",
+  "@termsLabel": {
+    "description": "Name of the terms document, emphasized inside the legal notice."
+  },
+  "privacyLabel": "Privacy Policy",
+  "@privacyLabel": {
+    "description": "Name of the privacy policy, emphasized inside the legal notice."
+  },
+  "countryCodeButtonSemantics": "Country code: {country} {dialCode}",
+  "@countryCodeButtonSemantics": {
+    "description": "Screen reader label of the country code button.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "dialCode": {
+        "type": "String"
+      }
+    }
+  },
+  "countryPickerTitle": "Select country",
+  "@countryPickerTitle": {
+    "description": "Title of the country picker sheet."
+  },
+  "countryName": "{isoCode, select, PK{Pakistan} IN{India} AE{United Arab Emirates} SA{Saudi Arabia} GB{United Kingdom} US{United States} other{{isoCode}}}",
+  "@countryName": {
+    "description": "Country name for an ISO code.",
+    "placeholders": {
+      "isoCode": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneErrorEmpty": "Enter your phone number.",
+  "@phoneErrorEmpty": {
+    "description": "Inline error for an empty phone number."
+  },
+  "phoneErrorInvalidCharacters": "Use digits only.",
+  "@phoneErrorInvalidCharacters": {
+    "description": "Inline error when the phone number has non-digit characters."
+  },
+  "phoneErrorTooShort": "That number is too short.",
+  "@phoneErrorTooShort": {
+    "description": "Inline error for a short phone number."
+  },
+  "phoneErrorTooLong": "That number is too long.",
+  "@phoneErrorTooLong": {
+    "description": "Inline error for a long phone number."
+  },
+  "otpTitle": "Enter the code",
+  "@otpTitle": {
+    "description": "Title of the OTP screen."
+  },
+  "otpSubtitle": "We texted a 6-digit code to {phoneNumber}.",
+  "@otpSubtitle": {
+    "description": "Subtitle of the OTP screen.",
+    "placeholders": {
+      "phoneNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "otpEditNumber": "Edit",
+  "@otpEditNumber": {
+    "description": "Button that goes back to change the phone number."
+  },
+  "otpCodeSemantics": "Verification code, {count} of 6 digits entered",
+  "@otpCodeSemantics": {
+    "description": "Screen reader label of the code input.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpResendIn": "Resend code in {time}",
+  "@otpResendIn": {
+    "description": "Countdown before the code can be resent.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResend": "Resend code",
+  "@otpResend": {
+    "description": "Button to request a new code."
+  },
+  "otpPrivacyNote": "Your number is only shared with your driver during an active trip.",
+  "@otpPrivacyNote": {
+    "description": "Privacy note on the OTP screen."
+  },
+  "otpVerify": "Verify",
+  "@otpVerify": {
+    "description": "Primary button on the OTP screen."
+  },
+  "otpDemoHint": "Demo mode: use code {code}",
+  "@otpDemoHint": {
+    "description": "Hint showing the simulated code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "backTooltip": "Back",
+  "@backTooltip": {
+    "description": "Tooltip and screen reader label of back buttons."
+  },
+  "homePlaceholderTitle": "Home",
+  "@homePlaceholderTitle": {
+    "description": "Title of the temporary home placeholder."
+  },
+  "homePlaceholderSignedInAs": "Signed in as {phoneNumber}",
+  "@homePlaceholderSignedInAs": {
+    "description": "Temporary home placeholder text.",
+    "placeholders": {
+      "phoneNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlaceholderSignOut": "Sign out",
+  "@homePlaceholderSignOut": {
+    "description": "Temporary home placeholder sign out button."
+  },
+  "homePlaceholderThemePreview": "Theme preview",
+  "@homePlaceholderThemePreview": {
+    "description": "Temporary home placeholder link to the theme preview."
   }
 }

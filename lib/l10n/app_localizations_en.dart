@@ -81,4 +81,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buttonLoadingSemantics => 'Loading';
+
+  @override
+  String get phoneEntryTitle => 'What\'s your phone number?';
+
+  @override
+  String get phoneEntrySubtitle =>
+      'We\'ll text you a code to sign in or create your account.';
+
+  @override
+  String get phoneEntryLabel => 'MOBILE NUMBER';
+
+  @override
+  String get phoneEntrySmsNotice => 'Standard SMS rates may apply.';
+
+  @override
+  String get phoneEntrySendCode => 'Send code';
+
+  @override
+  String phoneEntryTerms(String terms, String privacy) {
+    return 'By continuing you agree to our $terms and $privacy.';
+  }
+
+  @override
+  String get termsLabel => 'Terms';
+
+  @override
+  String get privacyLabel => 'Privacy Policy';
+
+  @override
+  String countryCodeButtonSemantics(String country, String dialCode) {
+    return 'Country code: $country $dialCode';
+  }
+
+  @override
+  String get countryPickerTitle => 'Select country';
+
+  @override
+  String countryName(String isoCode) {
+    String _temp0 = intl.Intl.selectLogic(
+      isoCode,
+      {
+        'PK': 'Pakistan',
+        'IN': 'India',
+        'AE': 'United Arab Emirates',
+        'SA': 'Saudi Arabia',
+        'GB': 'United Kingdom',
+        'US': 'United States',
+        'other': '$isoCode',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneErrorEmpty => 'Enter your phone number.';
+
+  @override
+  String get phoneErrorInvalidCharacters => 'Use digits only.';
+
+  @override
+  String get phoneErrorTooShort => 'That number is too short.';
+
+  @override
+  String get phoneErrorTooLong => 'That number is too long.';
+
+  @override
+  String get otpTitle => 'Enter the code';
+
+  @override
+  String otpSubtitle(String phoneNumber) {
+    return 'We texted a 6-digit code to $phoneNumber.';
+  }
+
+  @override
+  String get otpEditNumber => 'Edit';
+
+  @override
+  String otpCodeSemantics(int count) {
+    return 'Verification code, $count of 6 digits entered';
+  }
+
+  @override
+  String otpResendIn(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get otpResend => 'Resend code';
+
+  @override
+  String get otpPrivacyNote =>
+      'Your number is only shared with your driver during an active trip.';
+
+  @override
+  String get otpVerify => 'Verify';
+
+  @override
+  String otpDemoHint(String code) {
+    return 'Demo mode: use code $code';
+  }
+
+  @override
+  String get backTooltip => 'Back';
+
+  @override
+  String get homePlaceholderTitle => 'Home';
+
+  @override
+  String homePlaceholderSignedInAs(String phoneNumber) {
+    return 'Signed in as $phoneNumber';
+  }
+
+  @override
+  String get homePlaceholderSignOut => 'Sign out';
+
+  @override
+  String get homePlaceholderThemePreview => 'Theme preview';
 }

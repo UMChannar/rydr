@@ -8,6 +8,7 @@ abstract final class AppSizes {
   static const double buttonSpinner = 20;
   static const double logoMark = 36;
   static const double logoIcon = 20;
+  static const double caretHeight = 26;
   static const double inputContentVertical = 18;
   static const double chipHorizontal = 10;
   static const double chipVertical = 6;
