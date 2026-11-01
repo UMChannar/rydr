@@ -60,14 +60,14 @@ lib/
 │   ├── constants/                 # firestore_paths.dart, db_tables.dart, app_constants.dart
 │   ├── database/                  # app_database.dart, migrations.dart, db_change_notifier.dart
 │   ├── di/injection.dart          # registers core + calls each feature's register fn
-│   ├── error/                     # exceptions.dart, failures.dart, result.dart
+│   ├── error/                     # exceptions.dart, failures.dart, result.dart, guard.dart
 │   ├── network/                   # connectivity_service.dart
 │   ├── router/                    # app_router.dart, routes.dart
 │   ├── services/                  # notification_service.dart, other platform wrappers
-│   ├── storage/                   # secure_storage_service.dart, preferences_service.dart
+│   ├── storage/                   # secure_storage_service.dart, preferences_service.dart, first_run_cleanup.dart
 │   ├── theme/                     # app_theme.dart, app_colors.dart, app_spacing.dart, app_text.dart
 │   ├── usecase/usecase.dart       # UseCase<T, P>, StreamUseCase<T, P>, NoParams
-│   ├── utils/                     # clock.dart, app_logger.dart, validators.dart, extensions/
+│   ├── utils/                     # clock.dart, app_logger.dart, app_bloc_observer.dart, validators.dart, extensions/
 │   └── widgets/                   # AppButton, AppTextField, LoadingView, EmptyView, ErrorView...
 └── features/
     └── <feature>/
@@ -117,6 +117,7 @@ final class CacheFailure extends Failure { ... }
 final class AuthFailure extends Failure { ... }      // map Firebase auth codes to friendly messages
 final class NetworkFailure extends Failure { ... }
 final class ValidationFailure extends Failure { ... }
+final class UnexpectedFailure extends Failure { ... }  // anything not mapped
 ```
 - Repositories wrap calls in a shared `guard()` helper that maps exceptions to `Failure`.
 - The UI shows `failure.message` (user-friendly) and never raw exception text.
