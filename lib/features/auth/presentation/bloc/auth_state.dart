@@ -9,15 +9,23 @@ final class AuthState extends Equatable {
     this.status = AuthStatus.unknown,
     this.user,
     this.failure,
+    this.isSigningOut = false,
   });
 
   final AuthStatus status;
   final AuthUser? user;
   final Failure? failure;
+  final bool isSigningOut;
 
-  AuthState copyWith({Failure? failure}) =>
-      AuthState(status: status, user: user, failure: failure);
+  /// Omitting [failure] clears it, so each sign-out attempt starts clean and a
+  /// repeated identical failure still reaches listeners.
+  AuthState copyWith({Failure? failure, bool? isSigningOut}) => AuthState(
+    status: status,
+    user: user,
+    failure: failure,
+    isSigningOut: isSigningOut ?? this.isSigningOut,
+  );
 
   @override
-  List<Object?> get props => [status, user, failure];
+  List<Object?> get props => [status, user, failure, isSigningOut];
 }

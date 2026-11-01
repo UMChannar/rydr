@@ -85,6 +85,11 @@ void main() {
     ],
   );
 
+  const signedIn = AuthState(
+    status: AuthStatus.authenticated,
+    user: testUser,
+  );
+
   blocTest<AuthBloc, AuthState>(
     'sign-out failure sets failure and keeps the user',
     setUp: () {
@@ -94,26 +99,46 @@ void main() {
       ).thenAnswer((_) async => const Err<void>(CacheFailure()));
     },
     build: build,
-    seed: () =>
-        const AuthState(status: AuthStatus.authenticated, user: testUser),
+    seed: () => signedIn,
     act: (b) => b.add(const AuthSignOutRequested()),
     expect: () => [
-      const AuthState(
-        status: AuthStatus.authenticated,
-        user: testUser,
-        failure: CacheFailure(),
-      ),
+      signedIn.copyWith(isSigningOut: true),
+      signedIn.copyWith(failure: const CacheFailure()),
     ],
   );
 
   blocTest<AuthBloc, AuthState>(
-    'successful sign out emits nothing itself',
+    'two identical sign-out failures each emit a failure',
+    setUp: () => when(
+      () => signOut(const NoParams()),
+    ).thenAnswer((_) async => const Err<void>(CacheFailure())),
+    build: build,
+    seed: () => signedIn,
+    act: (b) async {
+      b.add(const AuthSignOutRequested());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const AuthSignOutRequested());
+    },
+    expect: () => [
+      signedIn.copyWith(isSigningOut: true),
+      signedIn.copyWith(failure: const CacheFailure()),
+      signedIn.copyWith(isSigningOut: true),
+      signedIn.copyWith(failure: const CacheFailure()),
+    ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'successful sign out toggles the signing-out flag and nothing else',
     setUp: () => when(
       () => signOut(const NoParams()),
     ).thenAnswer((_) async => const Ok<void>(null)),
     build: build,
+    seed: () => signedIn,
     act: (b) => b.add(const AuthSignOutRequested()),
-    expect: () => <AuthState>[],
+    expect: () => [
+      signedIn.copyWith(isSigningOut: true),
+      signedIn.copyWith(isSigningOut: false),
+    ],
   );
 
   test('a second subscription request restarts the stream', () async {

@@ -85,6 +85,10 @@ void main() {
     );
     await tester.tap(find.byType(FilledButton), warnIfMissed: false);
     verifyNever(() => bloc.add(any()));
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    await tester.tap(find.text('+92'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('shows the inline validation error', (tester) async {

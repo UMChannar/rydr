@@ -56,12 +56,14 @@ class PhoneEntryView extends StatelessWidget {
                           children: [
                             CountryCodeButton(
                               country: state.country,
+                              enabled: !state.isSubmitting,
                               onChanged: (c) => bloc.add(CountryChanged(c)),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: PhoneNumberField(
                                 country: state.country,
+                                enabled: !state.isSubmitting,
                                 initialValue: state.input,
                                 error: state.inputError,
                                 failureMessage: state.failure?.message,

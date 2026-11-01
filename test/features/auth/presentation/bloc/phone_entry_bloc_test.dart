@@ -164,4 +164,27 @@ void main() {
       isFalse,
     );
   });
+
+  group('while loading', () {
+    const loading = PhoneEntryState(
+      input: '3001234567',
+      status: PhoneEntryStatus.loading,
+    );
+
+    blocTest<PhoneEntryBloc, PhoneEntryState>(
+      'ignores number changes',
+      build: build,
+      seed: () => loading,
+      act: (b) => b.add(const PhoneNumberChanged('999')),
+      expect: () => <PhoneEntryState>[],
+    );
+
+    blocTest<PhoneEntryBloc, PhoneEntryState>(
+      'ignores country changes',
+      build: build,
+      seed: () => loading,
+      act: (b) => b.add(const CountryChanged(Countries.uae)),
+      expect: () => <PhoneEntryState>[],
+    );
+  });
 }

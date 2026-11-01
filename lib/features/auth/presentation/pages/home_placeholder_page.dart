@@ -19,6 +19,9 @@ class HomePlaceholderPage extends StatelessWidget {
     final phone = context.select<AuthBloc, String>(
       (bloc) => bloc.state.user?.phoneNumber ?? '',
     );
+    final isSigningOut = context.select<AuthBloc, bool>(
+      (bloc) => bloc.state.isSigningOut,
+    );
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) =>
           previous.failure != current.failure && current.failure != null,
@@ -40,6 +43,7 @@ class HomePlaceholderPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl),
                 AppButton(
                   label: l10n.homePlaceholderSignOut,
+                  isLoading: isSigningOut,
                   onPressed: () => context.read<AuthBloc>().add(
                     const AuthSignOutRequested(),
                   ),

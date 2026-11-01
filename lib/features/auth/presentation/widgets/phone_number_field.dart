@@ -13,6 +13,7 @@ class PhoneNumberField extends StatefulWidget {
     required this.onSubmitted,
     this.error,
     this.failureMessage,
+    this.enabled = true,
   });
 
   final Country country;
@@ -23,6 +24,9 @@ class PhoneNumberField extends StatefulWidget {
 
   /// Shown instead of [error] when the server rejected the number.
   final String? failureMessage;
+
+  /// When false the text stays visible but cannot be edited.
+  final bool enabled;
 
   @override
   State<PhoneNumberField> createState() => _PhoneNumberFieldState();
@@ -59,6 +63,7 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
     final error = widget.error;
     return TextField(
       controller: _controller,
+      readOnly: !widget.enabled,
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.telephoneNumberNational],

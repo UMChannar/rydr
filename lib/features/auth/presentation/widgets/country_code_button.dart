@@ -12,10 +12,12 @@ class CountryCodeButton extends StatelessWidget {
     super.key,
     required this.country,
     required this.onChanged,
+    this.enabled = true,
   });
 
   final Country country;
   final ValueChanged<Country> onChanged;
+  final bool enabled;
 
   Future<void> _pick(BuildContext context) async {
     final picked = await showModalBottomSheet<Country>(
@@ -34,7 +36,7 @@ class CountryCodeButton extends StatelessWidget {
         context.l10n.countryName(country.isoCode),
         country.dialCode,
       ),
-      onTap: () => _pick(context),
+      onTap: enabled ? () => _pick(context) : null,
       excludeSemantics: true,
       child: Material(
         color: context.colorScheme.surface,
@@ -47,7 +49,7 @@ class CountryCodeButton extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.control),
-          onTap: () => _pick(context),
+          onTap: enabled ? () => _pick(context) : null,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSizes.inputHeight),
             child: Padding(

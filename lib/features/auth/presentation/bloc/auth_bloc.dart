@@ -42,9 +42,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSignOutRequested event,
     Emitter<AuthState> emit,
   ) async {
+    emit(state.copyWith(isSigningOut: true));
     final result = await _signOut(const NoParams());
-    if (result case Err(:final failure)) {
-      emit(state.copyWith(failure: failure));
-    }
+    emit(switch (result) {
+      Ok() => state.copyWith(isSigningOut: false),
+      Err(:final failure) => state.copyWith(
+        isSigningOut: false,
+        failure: failure,
+      ),
+    });
   }
 }

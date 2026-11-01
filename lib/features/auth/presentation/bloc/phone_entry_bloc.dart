@@ -24,6 +24,7 @@ class PhoneEntryBloc extends Bloc<PhoneEntryEvent, PhoneEntryState> {
     PhoneNumberChanged event,
     Emitter<PhoneEntryState> emit,
   ) {
+    if (state.isSubmitting) return;
     emit(
       _revalidated(
         state.copyWith(
@@ -39,6 +40,7 @@ class PhoneEntryBloc extends Bloc<PhoneEntryEvent, PhoneEntryState> {
     CountryChanged event,
     Emitter<PhoneEntryState> emit,
   ) {
+    if (state.isSubmitting) return;
     emit(
       _revalidated(
         state.copyWith(
