@@ -11,7 +11,7 @@
 
 ## 1. Onboarding & Auth
 - [ ] Splash → 3-slide onboarding (book, track, pay)
-- [ ] Phone OTP login (Firebase Auth); country code picker
+- [x] Phone OTP login (Firebase Auth); country code picker
 - [ ] First login: choose role **Rider** or **Driver**
 - [ ] Rider profile: name, photo, email (optional)
 - [ ] Driver profile: name, photo, CNIC/licence no. (text only), vehicle make/model/color/plate, ride type
@@ -133,3 +133,9 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: `onDowngrade` deletes and recreates the SQLite file; every table is a cache or local demo data, so this is safe when switching between branches with different migration versions.
 - 2026-11-01: PII-safe logging rule: only `AppException` objects are logged in full (`logFailure`); other errors log type name and stack trace only.
 - 2026-11-01: Android `dataExtractionRules` excludes all data from cloud backup and device transfer (API 31+), alongside `allowBackup=false` for older versions.
+- 2026-11-01: Auth uses a simulated OTP backend (code `123456`, 800ms latency, session saved in secure storage); the Firebase swap only changes the DI registration.
+- 2026-11-01: The country picker is a hardcoded list of 6 countries (PK, IN, AE, SA, GB, US) with emoji flags and no extra package.
+- 2026-11-01: `/` (splash) and `/home` are TEMPORARY placeholder pages until the onboarding and home branches replace them.
+- 2026-11-01: `AuthBloc` is used instead of `AuthCubit` (section 7 of the project conventions) because it consumes the auth stream; it is an app-scoped lazy singleton.
+- 2026-11-01: `AuthFailure` messages for auth error codes are English strings in core, not ARB, matching the other failure messages.
+- 2026-11-01: On a startup retry the router and `GoRouterRefreshStream` are not disposed. This is harmless because a retry only happens when startup failed before `runApp`, and `sl.reset()` closes `AuthBloc`.

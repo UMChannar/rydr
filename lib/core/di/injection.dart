@@ -8,6 +8,8 @@ import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/utils/clock.dart';
+import 'package:rydr/core/utils/ticker.dart';
+import 'package:rydr/features/auth/auth_injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -23,6 +25,7 @@ Future<void> configureDependencies({
   sl
     ..registerSingleton<AppLogger>(logger)
     ..registerSingleton<Clock>(const SystemClock())
+    ..registerLazySingleton<Ticker>(() => const Ticker())
     ..registerSingleton<Database>(database, dispose: (db) => db.close())
     ..registerSingleton<DbChangeNotifier>(DbChangeNotifier())
     ..registerSingleton<PreferencesService>(SharedPreferencesService(prefs))
@@ -39,5 +42,5 @@ Future<void> configureDependencies({
       () => ConnectivityPlusService(Connectivity()),
     );
 
-  // Feature registration goes here, e.g. registerAuthFeature(sl);
+  registerAuthFeature(sl);
 }
