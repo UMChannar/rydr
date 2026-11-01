@@ -150,16 +150,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpTitle => 'Enter the code';
 
   @override
-  String otpSubtitle(String phoneNumber) {
-    return 'We texted a 6-digit code to $phoneNumber.';
+  String otpSubtitle(int length, String phoneNumber) {
+    return 'We texted a $length-digit code to $phoneNumber.';
   }
 
   @override
   String get otpEditNumber => 'Edit';
 
   @override
-  String otpCodeSemantics(int count) {
-    return 'Verification code, $count of 6 digits entered';
+  String otpCodeSemantics(int count, int length) {
+    return 'Verification code, $count of $length digits entered';
   }
 
   @override

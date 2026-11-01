@@ -57,6 +57,7 @@ class OtpVerifyView extends StatelessWidget {
                             children: [
                               Text(
                                 l10n.otpSubtitle(
+                                  OtpVerifyState.codeLength,
                                   challenge?.phoneNumber.formatted ?? '',
                                 ),
                                 style: text.bodyLarge?.copyWith(color: muted),
@@ -70,6 +71,7 @@ class OtpVerifyView extends StatelessWidget {
                           const SizedBox(height: AppSpacing.xl),
                           OtpCodeInput(
                             code: state.code,
+                            length: OtpVerifyState.codeLength,
                             hasError: state.failure != null,
                             onChanged: (v) => bloc.add(OtpCodeChanged(v)),
                           ),

@@ -181,10 +181,13 @@
   "@otpTitle": {
     "description": "Title of the OTP screen."
   },
-  "otpSubtitle": "We texted a 6-digit code to {phoneNumber}.",
+  "otpSubtitle": "We texted a {length}-digit code to {phoneNumber}.",
   "@otpSubtitle": {
     "description": "Subtitle of the OTP screen.",
     "placeholders": {
+      "length": {
+        "type": "int"
+      },
       "phoneNumber": {
         "type": "String"
       }
@@ -194,11 +197,14 @@
   "@otpEditNumber": {
     "description": "Button that goes back to change the phone number."
   },
-  "otpCodeSemantics": "Verification code, {count} of 6 digits entered",
+  "otpCodeSemantics": "Verification code, {count} of {length} digits entered",
   "@otpCodeSemantics": {
     "description": "Screen reader label of the code input.",
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "length": {
         "type": "int"
       }
     }

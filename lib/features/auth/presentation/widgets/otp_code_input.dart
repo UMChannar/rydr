@@ -4,14 +4,14 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/features/auth/presentation/widgets/otp_digit_box.dart';
 
-/// Six boxes over one invisible text field that does the real input.
+/// [length] boxes over one invisible text field that does the real input.
 class OtpCodeInput extends StatefulWidget {
   const OtpCodeInput({
     super.key,
     required this.code,
     required this.onChanged,
+    required this.length,
     this.hasError = false,
-    this.length = 6,
   });
 
   final String code;
@@ -84,7 +84,7 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
             opacity: 0,
             alwaysIncludeSemantics: true,
             child: Semantics(
-              label: context.l10n.otpCodeSemantics(code.length),
+              label: context.l10n.otpCodeSemantics(code.length, widget.length),
               child: TextField(
                 controller: _controller,
                 focusNode: _focusNode,

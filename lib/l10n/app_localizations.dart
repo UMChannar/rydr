@@ -337,8 +337,8 @@ abstract class AppLocalizations {
   /// Subtitle of the OTP screen.
   ///
   /// In en, this message translates to:
-  /// **'We texted a 6-digit code to {phoneNumber}.'**
-  String otpSubtitle(String phoneNumber);
+  /// **'We texted a {length}-digit code to {phoneNumber}.'**
+  String otpSubtitle(int length, String phoneNumber);
 
   /// Button that goes back to change the phone number.
   ///
@@ -349,8 +349,8 @@ abstract class AppLocalizations {
   /// Screen reader label of the code input.
   ///
   /// In en, this message translates to:
-  /// **'Verification code, {count} of 6 digits entered'**
-  String otpCodeSemantics(int count);
+  /// **'Verification code, {count} of {length} digits entered'**
+  String otpCodeSemantics(int count, int length);
 
   /// Countdown before the code can be resent.
   ///
