@@ -370,7 +370,7 @@ firebase emulators:start
 `flutter_map` · `latlong2` · `geolocator` · `http` · `url_launcher` · `share_plus` · `fl_chart` · `lottie`
 
 ### Milestones
-1. Core setup (theme, DI, router, DB, Firebase, env) → auth (phone OTP) → role select → profile
+1. Core setup (theme, DI, router, DB, env) → auth (phone OTP) → role select → profile
 2. Rider map + location permission + place search + saved places
 3. Route preview + `FareCalculator` (with tests) + ride type cards
 4. Ride request → driver app (online toggle, incoming request, accept) → `RideStateMachine` (with tests)

@@ -114,9 +114,11 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: Map stack is `flutter_map` + `latlong2` with keyless CARTO basemaps, OSRM routing and Photon/Nominatim geocoding (no Google Maps).
 - 2026-11-01: Usage policies: CARTO free for non-commercial use with attribution; OSRM demo server is demo-only (~1 req/s); Nominatim max 1 req/s, identifying User-Agent, no autocomplete, cache results; Photon fair-use, debounce 300ms.
 - 2026-11-01: Backend is mock-first behind the remote datasource interfaces; Firebase is deferred to a swap branch.
-- 2026-11-01: Manrope is bundled as a variable TTF and styles set `fontVariations` weights alongside `fontWeight`.
+- 2026-11-01: Manrope is bundled as a variable TTF and styles set plain `fontWeight` only (Flutter maps it to the `wght` axis); do not set `fontVariations`.
 - 2026-11-01: Theme preview page is temporary (the router branch removes it or makes it debug-only).
 - 2026-11-01: Error handlers and logger are deferred to the core-infra branch.
 - 2026-11-01: Design source (canvas and screen mockups) lives in `design/`.
 - 2026-11-01: Dark-mode tokens missing from the design (selected surface, accent/success/location containers) are derived low-alpha values, marked "derived: not in design" in `app_palette.dart`.
 - 2026-11-01: Control radius 18 (`AppRadius.control`) was added from the screens; it is not in the original token list.
+- 2026-11-01: DEMO_MODE: until the Firebase swap branch, all remote datasources are mocks regardless of the flag; afterwards DEMO_MODE=true keeps the simulated driver/mocks and false uses Firebase.
+- 2026-11-01: Light-mode control borders and the switch track are below WCAG 3:1 non-text contrast; kept intentionally for design fidelity (revisit in polish).
