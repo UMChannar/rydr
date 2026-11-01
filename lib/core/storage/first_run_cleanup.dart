@@ -1,4 +1,3 @@
-import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/core/utils/app_logger.dart';
@@ -13,11 +12,13 @@ Future<void> resetSecureStorageOnFirstRun({
   try {
     await secureStorage.deleteAll();
     await prefs.setFirstRunDone();
-  } on CacheException catch (e, st) {
-    logger.warning(
+  } catch (e, st) {
+    logFailure(
+      logger,
       'First-run secure storage reset failed',
-      error: e,
-      stackTrace: st,
+      e,
+      st,
+      asWarning: true,
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/exceptions.dart';
@@ -90,6 +92,40 @@ void main() {
       verifyErrorLoggedOnce();
     });
 
+    test('logs a non-AppException without the error object', () async {
+      stubLogger();
+
+      await guard<int>(
+        () async => throw StateError('user@example.com'),
+        logger: logger,
+      );
+
+      final captured = verify(
+        () => logger.error(
+          captureAny(),
+          error: captureAny(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).captured;
+      expect(captured[0], 'Data call failed: StateError');
+      expect(captured[1], isNull);
+    });
+
+    test('logs an AppException with the error object', () async {
+      stubLogger();
+      const exception = ServerException('timeout');
+
+      await guard<int>(() async => throw exception, logger: logger);
+
+      verify(
+        () => logger.error(
+          any(),
+          error: exception,
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+    });
+
     test('Result can be switched over exhaustively', () async {
       final result = await guard(() async => 1, logger: logger);
 
@@ -126,6 +162,21 @@ void main() {
       expect(results[0], isA<Ok<int>>());
       expect((results[1] as Err<int>).failure, const ServerFailure());
       expect(results[2], isA<Ok<int>>());
+    });
+
+    test('cancelling the subscription cancels the source', () async {
+      var cancelled = false;
+      final controller = StreamController<int>(
+        onCancel: () => cancelled = true,
+      );
+
+      final sub = guardStream(() => controller.stream, logger: logger).listen(
+        (_) {},
+      );
+      await sub.cancel();
+
+      expect(cancelled, isTrue);
+      await controller.close();
     });
 
     test('a sync throw gives a single Err', () async {

@@ -76,4 +76,26 @@ void main() {
       ).called(1);
     },
   );
+
+  test('swallows a non-CacheException from setFirstRunDone', () async {
+    when(() => prefs.firstRunDone).thenReturn(false);
+    when(() => prefs.setFirstRunDone()).thenThrow(StateError('x'));
+    when(
+      () => logger.warning(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).thenReturn(null);
+
+    await expectLater(run(), completes);
+
+    verify(
+      () => logger.warning(
+        'First-run secure storage reset failed: StateError',
+        error: null,
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).called(1);
+  });
 }

@@ -46,11 +46,7 @@ Failure mapErrorToFailure(
   StackTrace stackTrace, {
   required AppLogger logger,
 }) {
-  logger.error(
-    'Data call failed: ${error.runtimeType}',
-    error: error,
-    stackTrace: stackTrace,
-  );
+  logFailure(logger, 'Data call failed', error, stackTrace);
   return switch (error) {
     ServerException() => const ServerFailure(),
     CacheException() => const CacheFailure(),

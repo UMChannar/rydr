@@ -1,4 +1,5 @@
 import 'package:logger/logger.dart';
+import 'package:rydr/core/error/exceptions.dart';
 
 /// Debug-only logger. Release builds print nothing.
 ///
@@ -37,5 +38,27 @@ class AppLogger {
       _logger.e(message, error: error, stackTrace: stackTrace);
       return true;
     }());
+  }
+}
+
+/// Logs a caught error without leaking PII.
+///
+/// Only [AppException] objects are passed through in full, because their
+/// messages are documented as PII-free. Anything else (third-party or
+/// framework errors) can embed user data in its message, so only its type is
+/// logged, together with the stack trace.
+void logFailure(
+  AppLogger logger,
+  String context,
+  Object error,
+  StackTrace? stackTrace, {
+  bool asWarning = false,
+}) {
+  final message = '$context: ${error.runtimeType}';
+  final safeError = error is AppException ? error : null;
+  if (asWarning) {
+    logger.warning(message, error: safeError, stackTrace: stackTrace);
+  } else {
+    logger.error(message, error: safeError, stackTrace: stackTrace);
   }
 }

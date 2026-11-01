@@ -17,10 +17,6 @@ class AppBlocObserver extends BlocObserver {
   @override
   void onError(BlocBase<dynamic> bloc, Object error, StackTrace stackTrace) {
     super.onError(bloc, error, stackTrace);
-    _logger.error(
-      '${bloc.runtimeType} error',
-      error: error,
-      stackTrace: stackTrace,
-    );
+    logFailure(_logger, '${bloc.runtimeType} error', error, stackTrace);
   }
 }
