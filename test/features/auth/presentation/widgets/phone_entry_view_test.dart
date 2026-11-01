@@ -79,6 +79,12 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Send code'), findsNothing);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
+    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    verifyNever(() => bloc.add(any()));
   });
 
   testWidgets('shows the inline validation error', (tester) async {

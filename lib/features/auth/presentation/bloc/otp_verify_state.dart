@@ -30,10 +30,12 @@ final class OtpVerifyState extends Equatable {
   final bool isResending;
   final Failure? failure;
 
+  bool get isSubmitting => status == OtpVerifyStatus.verifying;
+
   bool get canSubmit =>
       challenge != null &&
       code.length == codeLength &&
-      status != OtpVerifyStatus.verifying &&
+      !isSubmitting &&
       status != OtpVerifyStatus.success;
 
   bool get canResend =>

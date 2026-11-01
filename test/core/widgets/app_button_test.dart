@@ -59,4 +59,17 @@ void main() {
 
     expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
   });
+
+  test('spinner colour contrasts with the enabled button in both themes', () {
+    double ratio(Color a, Color b) {
+      final la = a.computeLuminance() + 0.05;
+      final lb = b.computeLuminance() + 0.05;
+      return la > lb ? la / lb : lb / la;
+    }
+
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final cs = theme.colorScheme;
+      expect(ratio(cs.onPrimary, cs.primary), greaterThanOrEqualTo(3));
+    }
+  });
 }

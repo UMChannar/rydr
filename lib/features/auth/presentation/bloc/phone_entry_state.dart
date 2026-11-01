@@ -25,7 +25,9 @@ final class PhoneEntryState extends Equatable {
   final PhoneEntryStatus status;
   final Failure? failure;
 
-  bool get canSubmit => input.isNotEmpty && status != PhoneEntryStatus.loading;
+  bool get isSubmitting => status == PhoneEntryStatus.loading;
+
+  bool get canSubmit => input.isNotEmpty && !isSubmitting;
 
   PhoneEntryState copyWith({
     Country? country,

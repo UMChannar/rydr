@@ -103,9 +103,10 @@ class OtpVerifyView extends StatelessWidget {
                             const SizedBox(height: AppSpacing.lg),
                             AppButton(
                               label: l10n.otpVerify,
-                              isLoading:
-                                  state.status == OtpVerifyStatus.verifying,
-                              onPressed: state.canSubmit
+                              isLoading: state.isSubmitting,
+                              // Stays non-null while verifying so the button keeps its enabled
+                              // look; AppButton ignores taps and the bloc drops duplicates.
+                              onPressed: state.canSubmit || state.isSubmitting
                                   ? () => bloc.add(const OtpSubmitted())
                                   : null,
                             ),

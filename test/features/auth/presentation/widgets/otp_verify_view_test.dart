@@ -108,6 +108,26 @@ void main() {
     );
   });
 
+  testWidgets(
+    'while verifying the button stays enabled, spins and ignores taps',
+    (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ready.copyWith(status: OtpVerifyStatus.verifying, code: '123456'),
+      );
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull,
+      );
+      await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+      verifyNever(() => bloc.add(any(that: isA<OtpSubmitted>())));
+    },
+  );
+
   testWidgets('shows the resend button when the countdown is over', (
     tester,
   ) async {
