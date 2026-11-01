@@ -31,13 +31,16 @@ Instructions for Claude Code on this app. **Read this file and `FEATURES.md` bef
 | Local DB | SQLite via `sqflite` + `path` |
 | Secure storage | `flutter_secure_storage` |
 | Simple prefs | `shared_preferences` (non-sensitive flags only) |
-| Backend | Firebase: Auth, Cloud Firestore, Storage, Cloud Messaging |
+| Backend | Firebase (Auth, Firestore, Storage, FCM). **Deferred:** mock remote datasources behind the same interfaces until the Firebase swap branch. |
 | Notifications | `firebase_messaging` + `flutter_local_notifications` |
 | Equality | `equatable` |
 | IDs | `uuid` (v4, also used as Firestore doc IDs) |
 | Logging | `logger` |
 | i18n / format | `intl`, `flutter_localizations` (ARB, EN only) |
 | Connectivity | `connectivity_plus` |
+| Maps | `flutter_map` + `latlong2`, CARTO raster basemaps (Positron / Dark Matter) |
+| Routing / geocoding | OSRM, Photon (search), Nominatim (reverse) via `http` |
+| Font | Manrope variable TTF bundled in `assets/fonts/manrope` (OFL) |
 | Testing | `flutter_test`, `bloc_test`, `mocktail`, `sqflite_common_ffi` |
 | Lints | `flutter_lints` + extra rules (see §15) |
 
@@ -263,11 +266,15 @@ The repository decides the strategy per data type (see App-Specific section):
 ```bash
 # first-time bootstrap (run inside this folder)
 flutter create --org com.umchannar --project-name rydr --platforms android,ios .
-flutter pub add flutter_bloc bloc bloc_concurrency equatable get_it go_router sqflite path \
-  flutter_secure_storage shared_preferences firebase_core firebase_auth cloud_firestore \
-  firebase_storage firebase_messaging flutter_local_notifications connectivity_plus uuid intl logger cryptography
-flutter pub add flutter_localizations --sdk=flutter
-flutter pub add dev:bloc_test dev:mocktail dev:sqflite_common_ffi
+# packages are added per branch when first used (see FEATURES.md Notes)
+# add cryptography only if a PIN feature is added
+
+# font (OFL)
+mkdir -p assets/fonts/manrope
+curl -fL -o assets/fonts/manrope/Manrope-Variable.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf"
+curl -fL -o assets/fonts/manrope/OFL.txt "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt"
+
+# Firebase swap branch
 flutterfire configure
 
 # daily
@@ -324,13 +331,13 @@ firebase emulators:start
 | Data | Source | Strategy |
 |---|---|---|
 | Active ride, driver location, chat | Firestore streams | Remote-first (realtime) |
-| Nearby drivers | Firestore geo-query (`geoflutterfire_plus`) | Remote-first |
+| Nearby drivers | Mock remote datasource (now); Firestore geohash range query (Firebase branch) | Remote-first |
 | Ride history | Firestore → SQLite `rides_cache` | Cache-first |
 | Saved places, recent searches | SQLite | Local only |
 | Fare config | Firestore `config/fares` → SQLite `fare_config` | Cache-first, with hardcoded defaults if offline |
 
 - **SQLite tables:** `saved_places`, `recent_searches`, `rides_cache`, `fare_config`
-- **Secure storage:** nothing sensitive for the MVP (Firebase manages the session). Clear user tables on logout. The Maps/Places key comes via `--dart-define`, **not** secure storage.
+- **Secure storage:** nothing sensitive for the MVP (Firebase manages the session). Clear user tables on logout. No map API key needed (keyless CARTO/OSRM/Photon); endpoints come from `Env`.
 - **Firestore:** `users`, `drivers` (location GeoPoint + geohash, isOnline, rideType), `rides`, `rides/{id}/messages`, `config/fares`
 - **Rules:** riders read/write only their own rides. Drivers read `requested` rides and update only rides assigned to them. Only the assigned driver can write their location.
 
@@ -348,17 +355,19 @@ firebase emulators:start
 - **No `if (demoMode)` in blocs or UI.** Only the DI registration changes.
 
 ### Maps
-- Map widgets (`GoogleMap`) live in presentation only. Map styling JSON for dark mode goes in `assets/map_styles/`.
+- `FlutterMap` widgets live in presentation only. Tile URLs come from `Env`. Dark mode uses Dark Matter tiles instead of `assets/map_styles/` JSON.
 - Animate the driver marker between updates (tween lat/lng + bearing), and fit camera bounds to the route.
-- Directions/Places calls are made in `data/datasources/remote/maps_remote_data_source.dart` (REST). The API key comes from `Env.mapsApiKey`.
+- Attribution: `RichAttributionWidget` showing "© OpenStreetMap contributors © CARTO".
+- Routing: OSRM `/route/v1/driving/{lng},{lat};{lng},{lat}?overview=full&geometries=polyline6`, decoded by our own tested polyline decoder.
+- Search: Photon. Reverse geocoding: Nominatim, max 1 req/s with a `User-Agent` from `Env`.
+- Demo mode uses seeded places from `assets/content/`.
 
 ### Platform setup
-- **Android:** `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `INTERNET`. Set the Maps key via `manifestPlaceholders` read from `local.properties` (not committed).
-- **iOS:** `NSLocationWhenInUseUsageDescription`. Call `GMSServices.provideAPIKey` in `AppDelegate`. No background location in the MVP.
-- **Google Cloud:** enable Maps SDK (Android + iOS), Places API and Directions API, and restrict keys.
+- **Android:** `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `INTERNET`.
+- **iOS:** `NSLocationWhenInUseUsageDescription`. No background location in the MVP.
 
 ### Extra packages
-`google_maps_flutter` · `geolocator` · `flutter_polyline_points` · `geoflutterfire_plus` · `http` · `url_launcher` · `share_plus` · `fl_chart` · `lottie`
+`flutter_map` · `latlong2` · `geolocator` · `http` · `url_launcher` · `share_plus` · `fl_chart` · `lottie`
 
 ### Milestones
 1. Core setup (theme, DI, router, DB, Firebase, env) → auth (phone OTP) → role select → profile
