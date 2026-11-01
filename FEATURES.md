@@ -22,7 +22,7 @@
 - [ ] Nearby online drivers shown as car markers (live)
 - [ ] "Where to?" bottom sheet:
   - [ ] Pickup (defaults to current location, editable)
-  - [ ] Drop-off search with Places autocomplete
+  - [ ] Drop-off search with place search autocomplete (Photon)
   - [ ] Saved places: Home, Work + recent destinations
   - [ ] Pick location by dragging map pin
 - [ ] Route preview: polyline, distance, duration
@@ -91,9 +91,8 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 
 ## Tech / Packages
 - `flutter_bloc`, `bloc_concurrency`, `get_it`, `go_router` + core stack in `CLAUDE.md`
-- `google_maps_flutter`, `geolocator`, `flutter_polyline_points`, Places / Directions API
-- `geoflutterfire_plus` (nearby driver geo-queries)
-- `firebase_auth`, `cloud_firestore`, `firebase_messaging`, `flutter_local_notifications`
+- `flutter_map` + `latlong2` (CARTO basemaps), `geolocator`, OSRM routing + Photon/Nominatim geocoding via `http`
+- `firebase_auth`, `cloud_firestore`, `firebase_messaging`, `flutter_local_notifications` (deferred: mock-first)
 - `url_launcher`, `share_plus`, `fl_chart`
 
 ## Showcase Highlights
@@ -110,3 +109,16 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 2. Driver (2nd device/simulator) accepts
 3. Live tracking to pickup → trip → complete
 4. Rating + receipt → driver earnings screen
+
+## Notes
+- 2026-11-01: Map stack is `flutter_map` + `latlong2` with keyless CARTO basemaps, OSRM routing and Photon/Nominatim geocoding (no Google Maps).
+- 2026-11-01: Usage policies: CARTO free for non-commercial use with attribution; OSRM demo server is demo-only (~1 req/s); Nominatim max 1 req/s, identifying User-Agent, no autocomplete, cache results; Photon fair-use, debounce 300ms.
+- 2026-11-01: Backend is mock-first behind the remote datasource interfaces; Firebase is deferred to a swap branch.
+- 2026-11-01: Manrope is bundled as a variable TTF and styles set plain `fontWeight` only (Flutter maps it to the `wght` axis); do not set `fontVariations`.
+- 2026-11-01: Theme preview page is temporary (the router branch removes it or makes it debug-only).
+- 2026-11-01: Error handlers and logger are deferred to the core-infra branch.
+- 2026-11-01: Design source (canvas and screen mockups) lives in `design/`.
+- 2026-11-01: Dark-mode tokens missing from the design (selected surface, accent/success/location containers) are derived low-alpha values, marked "derived: not in design" in `app_palette.dart`.
+- 2026-11-01: Control radius 18 (`AppRadius.control`) was added from the screens; it is not in the original token list.
+- 2026-11-01: DEMO_MODE: until the Firebase swap branch, all remote datasources are mocks regardless of the flag; afterwards DEMO_MODE=true keeps the simulated driver/mocks and false uses Firebase.
+- 2026-11-01: Light-mode control borders and the switch track are below WCAG 3:1 non-text contrast; kept intentionally for design fidelity (revisit in polish).
