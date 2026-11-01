@@ -1,0 +1,79 @@
+{
+  "@@locale": "en",
+  "appTitle": "Rydr",
+  "@appTitle": {
+    "description": "App name shown in the task switcher."
+  },
+  "themePreviewTitle": "Theme preview",
+  "@themePreviewTitle": {
+    "description": "Title of the temporary theme preview page."
+  },
+  "themePreviewFare": "Rs 520",
+  "@themePreviewFare": {
+    "description": "Sample fare amount for the theme preview."
+  },
+  "themePreviewHeadline": "Where to?",
+  "@themePreviewHeadline": {
+    "description": "Sample headline text for the theme preview."
+  },
+  "themePreviewTitleSample": "Driver is arriving",
+  "@themePreviewTitleSample": {
+    "description": "Sample title text for the theme preview."
+  },
+  "themePreviewBody": "White Corolla · LEB 4821",
+  "@themePreviewBody": {
+    "description": "Sample body text for the theme preview."
+  },
+  "themePreviewLabel": "PICKUP",
+  "@themePreviewLabel": {
+    "description": "Sample label text for the theme preview."
+  },
+  "themePreviewPrimary": "Confirm Economy",
+  "@themePreviewPrimary": {
+    "description": "Sample primary button label for the theme preview."
+  },
+  "themePreviewStrong": "Request again",
+  "@themePreviewStrong": {
+    "description": "Sample strong button label for the theme preview."
+  },
+  "themePreviewOutline": "Share live trip",
+  "@themePreviewOutline": {
+    "description": "Sample outlined button label for the theme preview."
+  },
+  "themePreviewLink": "Terms",
+  "@themePreviewLink": {
+    "description": "Sample text button label for the theme preview."
+  },
+  "themePreviewInputLabel": "MOBILE NUMBER",
+  "@themePreviewInputLabel": {
+    "description": "Sample input label for the theme preview."
+  },
+  "themePreviewInputHint": "300 123 4567",
+  "@themePreviewInputHint": {
+    "description": "Sample input hint for the theme preview."
+  },
+  "themePreviewInputError": "Enter a valid number",
+  "@themePreviewInputError": {
+    "description": "Sample input error for the theme preview."
+  },
+  "themePreviewChip": "Clean car",
+  "@themePreviewChip": {
+    "description": "Sample chip label for the theme preview."
+  },
+  "themePreviewSwitch": "Notifications",
+  "@themePreviewSwitch": {
+    "description": "Sample switch label for the theme preview."
+  },
+  "themePreviewShowSnackbar": "Show snackbar",
+  "@themePreviewShowSnackbar": {
+    "description": "Button label that shows a sample snackbar."
+  },
+  "themePreviewSnackbarMessage": "Ride booked",
+  "@themePreviewSnackbarMessage": {
+    "description": "Message of the sample snackbar."
+  },
+  "themePreviewShowSheet": "Open sheet",
+  "@themePreviewShowSheet": {
+    "description": "Button label that opens a sample bottom sheet."
+  }
+}
