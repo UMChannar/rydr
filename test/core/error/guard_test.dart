@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/error/exceptions.dart';
+import 'package:rydr/core/error/failures.dart';
+import 'package:rydr/core/error/guard.dart';
+import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/utils/app_logger.dart';
+
+class _MockLogger extends Mock implements AppLogger {}
+
+void main() {
+  late _MockLogger logger;
+
+  setUp(() {
+    logger = _MockLogger();
+  });
+
+  void stubLogger() {
+    when(
+      () => logger.error(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).thenReturn(null);
+  }
+
+  void verifyErrorLoggedOnce() {
+    verify(
+      () => logger.error(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).called(1);
+  }
+
+  group('guard', () {
+    test('success gives Ok and never logs an error', () async {
+      final result = await guard(() async => 42, logger: logger);
+
+      expect(result, isA<Ok<int>>());
+      expect((result as Ok<int>).value, 42);
+      verifyNever(
+        () => logger.error(
+          any(),
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      );
+    });
+
+    test('works with void', () async {
+      final result = await guard<void>(() async {}, logger: logger);
+
+      expect(result, isA<Ok<void>>());
+    });
+
+    final cases = <String, (Object, Failure)>{
+      'ServerException': (const ServerException(), const ServerFailure()),
+      'CacheException': (const CacheException(), const CacheFailure()),
+      'NetworkException': (const NetworkException(), const NetworkFailure()),
+      'AuthException': (const AuthException(), const AuthFailure()),
+      'StateError': (StateError('boom'), const UnexpectedFailure()),
+      'TypeError': (TypeError(), const UnexpectedFailure()),
+    };
+
+    for (final entry in cases.entries) {
+      test('${entry.key} maps to ${entry.value.$2.runtimeType}', () async {
+        stubLogger();
+
+        final result = await guard<int>(
+          () async => throw entry.value.$1,
+          logger: logger,
+        );
+
+        expect(result, isA<Err<int>>());
+        expect((result as Err<int>).failure, entry.value.$2);
+      });
+    }
+
+    test('logs error exactly once on failure', () async {
+      stubLogger();
+
+      await guard<int>(
+        () async => throw const ServerException(),
+        logger: logger,
+      );
+
+      verifyErrorLoggedOnce();
+    });
+
+    test('Result can be switched over exhaustively', () async {
+      final result = await guard(() async => 1, logger: logger);
+
+      final label = switch (result) {
+        Ok(:final value) => 'ok $value',
+        Err(:final failure) => 'err ${failure.message}',
+      };
+
+      expect(label, 'ok 1');
+    });
+  });
+
+  group('guardStream', () {
+    test('values become Ok', () async {
+      final results = await guardStream(
+        () => Stream.fromIterable([1, 2]),
+        logger: logger,
+      ).toList();
+
+      expect(results.map((r) => (r as Ok<int>).value), [1, 2]);
+    });
+
+    test('an error becomes Err and later values still arrive', () async {
+      stubLogger();
+      Stream<int> source() async* {
+        yield 1;
+        yield* Stream<int>.error(const ServerException());
+        yield 2;
+      }
+
+      final results = await guardStream(source, logger: logger).toList();
+
+      expect(results, hasLength(3));
+      expect(results[0], isA<Ok<int>>());
+      expect((results[1] as Err<int>).failure, const ServerFailure());
+      expect(results[2], isA<Ok<int>>());
+    });
+
+    test('a sync throw gives a single Err', () async {
+      stubLogger();
+
+      final results = await guardStream<int>(
+        () => throw const CacheException(),
+        logger: logger,
+      ).toList();
+
+      expect(results, hasLength(1));
+      expect((results.single as Err<int>).failure, const CacheFailure());
+      verifyErrorLoggedOnce();
+    });
+  });
+}
