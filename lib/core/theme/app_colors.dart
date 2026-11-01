@@ -19,6 +19,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.accentContainer,
     required this.strong,
     required this.onStrong,
+    required this.onStrongAccent,
     required this.success,
     required this.successContainer,
     required this.danger,
@@ -49,6 +50,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     accentContainer: AppPalette.lightAccentContainer,
     strong: AppPalette.ink,
     onStrong: AppPalette.white,
+    onStrongAccent: AppPalette.lightOnStrongAccent,
     success: AppPalette.lightSuccess,
     successContainer: AppPalette.lightSuccessContainer,
     danger: AppPalette.lightDanger,
@@ -79,6 +81,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     accentContainer: AppPalette.darkAccentContainer,
     strong: AppPalette.darkOnSurface,
     onStrong: AppPalette.ink,
+    onStrongAccent: AppPalette.darkOnStrongAccent,
     success: AppPalette.darkSuccess,
     successContainer: AppPalette.darkSuccessContainer,
     danger: AppPalette.lightDanger,
@@ -108,6 +111,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   final Color accentContainer;
   final Color strong;
   final Color onStrong;
+  final Color onStrongAccent;
   final Color success;
   final Color successContainer;
   final Color danger;
@@ -138,6 +142,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     Color? accentContainer,
     Color? strong,
     Color? onStrong,
+    Color? onStrongAccent,
     Color? success,
     Color? successContainer,
     Color? danger,
@@ -167,6 +172,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       accentContainer: accentContainer ?? this.accentContainer,
       strong: strong ?? this.strong,
       onStrong: onStrong ?? this.onStrong,
+      onStrongAccent: onStrongAccent ?? this.onStrongAccent,
       success: success ?? this.success,
       successContainer: successContainer ?? this.successContainer,
       danger: danger ?? this.danger,
@@ -201,6 +207,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       accentContainer: Color.lerp(accentContainer, other.accentContainer, t)!,
       strong: Color.lerp(strong, other.strong, t)!,
       onStrong: Color.lerp(onStrong, other.onStrong, t)!,
+      onStrongAccent: Color.lerp(onStrongAccent, other.onStrongAccent, t)!,
       success: Color.lerp(success, other.success, t)!,
       successContainer: Color.lerp(
         successContainer,

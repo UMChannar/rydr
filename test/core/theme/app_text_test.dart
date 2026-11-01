@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/core/theme/app_text.dart';
@@ -7,48 +5,41 @@ import 'package:rydr/core/theme/app_text.dart';
 void main() {
   group('AppText', () {
     final theme = AppText.textTheme();
-    final styles = [
-      theme.displayLarge,
-      theme.displayMedium,
-      theme.displaySmall,
-      theme.headlineLarge,
-      theme.headlineMedium,
-      theme.headlineSmall,
-      theme.titleLarge,
-      theme.titleMedium,
-      theme.titleSmall,
-      theme.bodyLarge,
-      theme.bodyMedium,
-      theme.bodySmall,
-      theme.labelLarge,
-      theme.labelMedium,
-      theme.labelSmall,
-    ];
+    final styles = {
+      'displayLarge': (theme.displayLarge, 40.0, FontWeight.w800),
+      'displayMedium': (theme.displayMedium, 36.0, FontWeight.w800),
+      'displaySmall': (theme.displaySmall, 34.0, FontWeight.w800),
+      'headlineLarge': (theme.headlineLarge, 32.0, FontWeight.w800),
+      'headlineMedium': (theme.headlineMedium, 26.0, FontWeight.w800),
+      'headlineSmall': (theme.headlineSmall, 22.0, FontWeight.w800),
+      'titleLarge': (theme.titleLarge, 17.0, FontWeight.w700),
+      'titleMedium': (theme.titleMedium, 16.0, FontWeight.w700),
+      'titleSmall': (theme.titleSmall, 14.0, FontWeight.w700),
+      'bodyLarge': (theme.bodyLarge, 16.0, FontWeight.w500),
+      'bodyMedium': (theme.bodyMedium, 15.0, FontWeight.w500),
+      'bodySmall': (theme.bodySmall, 13.0, FontWeight.w500),
+      'labelLarge': (theme.labelLarge, 15.0, FontWeight.w800),
+      'labelMedium': (theme.labelMedium, 12.0, FontWeight.w800),
+      'labelSmall': (theme.labelSmall, 11.0, FontWeight.w700),
+    };
 
-    test('every style uses Manrope with a matching wght variation', () {
-      for (final style in styles) {
-        expect(style, isNotNull);
-        expect(style!.fontFamily, 'Manrope');
-        expect(style.fontVariations, [
-          FontVariation.weight(style.fontWeight!.value.toDouble()),
-        ]);
-      }
+    test('every style uses Manrope with the expected size and weight', () {
+      styles.forEach((name, spec) {
+        final (style, size, weight) = spec;
+        expect(style!.fontFamily, 'Manrope', reason: name);
+        expect(style.fontSize, size, reason: name);
+        expect(style.fontWeight, weight, reason: name);
+      });
     });
 
-    test('displaySmall is 34 at weight 800', () {
-      expect(theme.displaySmall!.fontSize, 34);
-      expect(theme.displaySmall!.fontWeight, FontWeight.w800);
+    test('no style sets fontVariations (fontWeight alone drives wght)', () {
+      styles.forEach((name, spec) {
+        expect(spec.$1!.fontVariations, isNull, reason: name);
+      });
     });
 
     test('labelMedium has positive letter spacing', () {
       expect(theme.labelMedium!.letterSpacing, greaterThan(0));
-    });
-
-    test('withWeight updates fontWeight and the wght variation', () {
-      final style = theme.bodyMedium!.withWeight(FontWeight.w700);
-
-      expect(style.fontWeight, FontWeight.w700);
-      expect(style.fontVariations, const [FontVariation.weight(700)]);
     });
   });
 }

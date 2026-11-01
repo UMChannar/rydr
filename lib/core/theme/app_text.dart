@@ -13,7 +13,6 @@ abstract final class AppText {
       fontFamily: fontFamily,
       fontSize: size,
       fontWeight: weight,
-      fontVariations: [FontVariation.weight(weight.value.toDouble())],
       letterSpacing: letterSpacing,
       height: height,
     );
@@ -41,17 +40,6 @@ abstract final class AppText {
       labelLarge: _style(15, FontWeight.w800),
       labelMedium: _style(12, FontWeight.w800, letterSpacing: 0.96),
       labelSmall: _style(11, FontWeight.w700, letterSpacing: 0.44),
-    );
-  }
-}
-
-extension TextStyleWeight on TextStyle {
-  /// Returns a copy with [w] applied to both `fontWeight` and the `wght`
-  /// font variation, which Flutter does not keep in sync for variable fonts.
-  TextStyle withWeight(FontWeight w) {
-    return copyWith(
-      fontWeight: w,
-      fontVariations: [FontVariation.weight(w.value.toDouble())],
     );
   }
 }

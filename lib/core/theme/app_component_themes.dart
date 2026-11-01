@@ -3,15 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:rydr/core/theme/app_colors.dart';
 import 'package:rydr/core/theme/app_palette.dart';
 import 'package:rydr/core/theme/app_radius.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
-import 'package:rydr/core/theme/app_text.dart';
 
 abstract final class AppComponentThemes {
   static const BorderRadius _control = BorderRadius.all(
     Radius.circular(AppRadius.control),
   );
 
-  static InputDecorationTheme inputDecoration(
+  static InputDecorationThemeData inputDecoration(
     ColorScheme cs,
     AppColors c,
     TextTheme t,
@@ -20,18 +20,18 @@ abstract final class AppComponentThemes {
       borderRadius: _control,
       borderSide: BorderSide(color: color, width: width),
     );
-    return InputDecorationTheme(
+    return InputDecorationThemeData(
       filled: true,
       fillColor: cs.surface,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
-        vertical: 18,
+        vertical: AppSizes.inputContentVertical,
       ),
-      enabledBorder: border(c.controlBorder, 1.5),
-      border: border(c.controlBorder, 1.5),
-      focusedBorder: border(cs.primary, 2),
-      errorBorder: border(cs.error, 1.5),
-      focusedErrorBorder: border(cs.error, 2),
+      enabledBorder: border(c.controlBorder, AppSizes.borderThin),
+      border: border(c.controlBorder, AppSizes.borderThin),
+      focusedBorder: border(cs.primary, AppSizes.borderFocus),
+      errorBorder: border(cs.error, AppSizes.borderThin),
+      focusedErrorBorder: border(cs.error, AppSizes.borderFocus),
       hintStyle: t.bodyLarge!.copyWith(color: c.muted),
       errorStyle: t.bodySmall!.copyWith(color: cs.error),
     );
@@ -49,7 +49,7 @@ abstract final class AppComponentThemes {
       ),
       showDragHandle: true,
       dragHandleColor: c.handle,
-      dragHandleSize: const Size(40, 5),
+      dragHandleSize: AppSizes.dragHandle,
     );
   }
 
@@ -71,14 +71,21 @@ abstract final class AppComponentThemes {
       shape: const StadiumBorder(),
       backgroundColor: c.raised,
       selectedColor: cs.primary,
-      labelStyle: t.labelMedium!
-          .copyWith(letterSpacing: 0, color: cs.onSurface)
-          .withWeight(FontWeight.w700),
-      secondaryLabelStyle: t.labelMedium!
-          .copyWith(letterSpacing: 0, color: cs.onPrimary)
-          .withWeight(FontWeight.w700),
+      labelStyle: t.labelMedium!.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? cs.onPrimary
+              : cs.onSurface,
+        ),
+      ),
+      checkmarkColor: cs.onPrimary,
       side: BorderSide.none,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.chipHorizontal,
+        vertical: AppSizes.chipVertical,
+      ),
     );
   }
 
@@ -87,7 +94,7 @@ abstract final class AppComponentThemes {
       behavior: SnackBarBehavior.floating,
       backgroundColor: c.strong,
       contentTextStyle: t.bodyMedium!.copyWith(color: c.onStrong),
-      actionTextColor: cs.primary,
+      actionTextColor: c.onStrongAccent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
       ),
@@ -110,12 +117,12 @@ abstract final class AppComponentThemes {
     return ProgressIndicatorThemeData(
       color: cs.primary,
       linearTrackColor: cs.surfaceContainerHigh,
-      linearMinHeight: 8,
+      linearMinHeight: AppSizes.progressHeight,
     );
   }
 
-  static AppBarTheme appBar(ColorScheme cs, AppColors c, TextTheme t) {
-    return AppBarTheme(
+  static AppBarThemeData appBar(ColorScheme cs, AppColors c, TextTheme t) {
+    return AppBarThemeData(
       backgroundColor: c.background,
       foregroundColor: cs.onSurface,
       elevation: 0,

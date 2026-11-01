@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:rydr/core/theme/app_colors.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/theme/app_text.dart';
 
 abstract final class AppButtonThemes {
-  static const Size _minSize = Size(64, 56);
+  static const Size _minSize = Size(64, AppSizes.buttonHeight);
   static const EdgeInsets _padding = EdgeInsets.symmetric(
     horizontal: AppSpacing.xl,
   );
@@ -13,7 +14,7 @@ abstract final class AppButtonThemes {
     borderRadius: BorderRadius.all(Radius.circular(AppRadius.control)),
   );
 
-  static FilledButtonThemeData filled(ColorScheme cs, AppColors colors) {
+  static FilledButtonThemeData filled(ColorScheme cs) {
     return FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: cs.primary,
@@ -22,7 +23,9 @@ abstract final class AppButtonThemes {
         minimumSize: _minSize,
         padding: _padding,
         shape: _shape,
-        textStyle: AppText.textTheme().titleLarge!.withWeight(FontWeight.w800),
+        textStyle: AppText.textTheme().titleLarge!.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
@@ -32,21 +35,28 @@ abstract final class AppButtonThemes {
       style: OutlinedButton.styleFrom(
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
-        side: BorderSide(color: colors.controlBorder, width: 1.5),
+        side: BorderSide(
+          color: colors.controlBorder,
+          width: AppSizes.borderThin,
+        ),
         minimumSize: _minSize,
         padding: _padding,
         shape: _shape,
-        textStyle: AppText.textTheme().titleMedium!.withWeight(FontWeight.w800),
+        textStyle: AppText.textTheme().titleMedium!.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
 
-  static TextButtonThemeData text(ColorScheme cs, AppColors colors) {
+  static TextButtonThemeData text(AppColors colors) {
     return TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: colors.accent,
         minimumSize: const Size(48, 48),
-        textStyle: AppText.textTheme().bodyMedium!.withWeight(FontWeight.w700),
+        textStyle: AppText.textTheme().bodyMedium!.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

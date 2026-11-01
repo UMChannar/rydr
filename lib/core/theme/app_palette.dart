@@ -19,6 +19,7 @@ abstract final class AppPalette {
   static const Color lightSurfaceContainerHigh = Color(0xFFEFECE5);
   static const Color lightSelectedSurface = Color(0xFFFFFBEF);
   static const Color lightAccent = Color(0xFF8A5A00);
+  static const Color lightOnStrongAccent = primary;
   static const Color lightAccentContainer = Color(0xFFFFF3D1);
   static const Color lightSuccess = Color(0xFF17744B);
   static const Color lightSuccessContainer = Color(0xFFE3F2EA);
@@ -37,6 +38,7 @@ abstract final class AppPalette {
 
   // Dark
   static const Color darkBackground = Color(0xFF0E0E0C);
+  static const Color darkOnStrongAccent = Color(0xFF8A5A00);
   static const Color darkSurface = Color(0xFF1A1A17);
   static const Color darkOutline = Color(0xFF2E2D28);
   static const Color darkOutlineStrong = Color(0xFF3A3934);

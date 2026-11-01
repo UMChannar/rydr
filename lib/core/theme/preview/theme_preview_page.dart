@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rydr/core/theme/app_button_themes.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/theme/preview/token_swatch.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
@@ -120,7 +121,7 @@ class ThemePreviewPage extends StatelessWidget {
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 builder: (_) => SizedBox(
-                  height: 200,
+                  height: AppSizes.previewSheetHeight,
                   child: Center(child: Text(l10n.themePreviewTitleSample)),
                 ),
               ),
