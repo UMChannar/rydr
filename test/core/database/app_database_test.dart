@@ -87,28 +87,46 @@ void main() {
     expect(await second.query('a'), hasLength(1));
   });
 
-  test('a gap in migrations throws StateError', () {
-    expect(
-      () => runMigrations(
-        _FakeExecutor(),
-        from: 0,
-        to: 2,
-        migrations: {1: <String>[]},
-      ),
+  test('a gap in migrations throws StateError', () async {
+    final db = await databaseFactory.openDatabase(inMemoryDatabasePath);
+    opened.add(db);
+
+    await expectLater(
+      runMigrations(db, from: 0, to: 2, migrations: {1: <String>[]}),
       throwsStateError,
     );
   });
-}
 
-class _FakeExecutor implements DatabaseExecutor {
-  @override
-  Batch batch() => _FakeBatch();
+  test('empty migrations throw ArgumentError', () {
+    expect(
+      () => AppDatabase.open(path: inMemoryDatabasePath, migrations: {}),
+      throwsArgumentError,
+    );
+  });
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+  test('downgrade deletes and recreates the database', () async {
+    tempDir = await Directory.systemTemp.createTemp('rydr_db_test');
+    final path = '${tempDir!.path}/test.db';
+    const a = 'CREATE TABLE a (id TEXT PRIMARY KEY)';
+    const b = 'CREATE TABLE b (id TEXT PRIMARY KEY)';
+    final first = await open(
+      path: path,
+      migrations: {
+        1: [a],
+        2: [b],
+      },
+    );
+    await first.close();
 
-class _FakeBatch implements Batch {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
+    final second = await open(
+      path: path,
+      migrations: {
+        1: [a],
+      },
+    );
+
+    expect(await second.getVersion(), 1);
+    expect(await tableExists(second, 'b'), isFalse);
+    expect(await tableExists(second, 'a'), isTrue);
+  });
 }
