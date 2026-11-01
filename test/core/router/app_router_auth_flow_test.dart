@@ -1,0 +1,155 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/di/injection.dart';
+import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/router/app_router.dart';
+import 'package:rydr/core/router/auth_guard.dart';
+import 'package:rydr/core/router/go_router_refresh_stream.dart';
+import 'package:rydr/core/router/routes.dart';
+import 'package:rydr/core/theme/app_theme.dart';
+import 'package:rydr/core/usecase/usecase.dart';
+import 'package:rydr/core/utils/ticker.dart';
+import 'package:rydr/features/auth/domain/services/phone_number_validator.dart';
+import 'package:rydr/features/auth/domain/usecases/get_pending_otp_challenge.dart';
+import 'package:rydr/features/auth/domain/usecases/send_otp.dart';
+import 'package:rydr/features/auth/domain/usecases/verify_otp.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
+import 'package:rydr/features/auth/presentation/bloc/otp_verify_bloc.dart';
+import 'package:rydr/features/auth/presentation/bloc/phone_entry_bloc.dart';
+import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
+import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
+import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
+import 'package:rydr/features/auth/presentation/pages/splash_placeholder_page.dart';
+import 'package:rydr/l10n/app_localizations.dart';
+
+import '../../features/auth/auth_fixtures.dart';
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+class _MockSendOtp extends Mock implements SendOtp {}
+
+class _MockVerifyOtp extends Mock implements VerifyOtp {}
+
+class _MockGetPending extends Mock implements GetPendingOtpChallenge {}
+
+class _SilentTicker extends Ticker {
+  const _SilentTicker();
+
+  @override
+  Stream<int> countdown(
+    int from, {
+    Duration interval = const Duration(seconds: 1),
+  }) => const Stream<int>.empty();
+}
+
+void main() {
+  const unknown = AuthState();
+  const unauthenticated = AuthState(status: AuthStatus.unauthenticated);
+  const authenticated = AuthState(
+    status: AuthStatus.authenticated,
+    user: testUser,
+  );
+
+  late _MockAuthBloc authBloc;
+  late StreamController<AuthState> states;
+  late AuthState current;
+  late GoRouterRefreshStream refresh;
+  late GoRouter router;
+
+  setUp(() async {
+    final getPending = _MockGetPending();
+    when(
+      () => getPending(const NoParams()),
+    ).thenAnswer((_) async => const Ok(testChallenge));
+    await sl.reset();
+    sl
+      ..registerFactory(
+        () => PhoneEntryBloc(
+          sendOtp: _MockSendOtp(),
+          validator: const PhoneNumberValidator(),
+        ),
+      )
+      ..registerFactory(
+        () => OtpVerifyBloc(
+          getPendingOtpChallenge: getPending,
+          verifyOtp: _MockVerifyOtp(),
+          sendOtp: _MockSendOtp(),
+          ticker: const _SilentTicker(),
+        ),
+      );
+
+    current = unknown;
+    states = StreamController<AuthState>.broadcast();
+    authBloc = _MockAuthBloc();
+    when(() => authBloc.state).thenAnswer((_) => current);
+    when(() => authBloc.stream).thenAnswer((_) => states.stream);
+
+    // Same wiring as bootstrap.dart.
+    refresh = GoRouterRefreshStream(
+      authBloc.stream.map((state) => state.status).distinct(),
+    );
+    router = createAppRouter(
+      refreshListenable: refresh,
+      guards: [authGuard(() => authBloc.state.status)],
+    );
+  });
+
+  tearDown(() async {
+    router.dispose();
+    refresh.dispose();
+    await states.close();
+    await sl.reset();
+  });
+
+  Future<void> emit(WidgetTester tester, AuthState state) async {
+    current = state;
+    states.add(state);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('auth status drives the whole redirect flow', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(
+        value: authBloc,
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Session still loading: stay on the splash.
+    expect(find.byType(SplashPlaceholderPage), findsOneWidget);
+
+    await emit(tester, unauthenticated);
+    expect(find.byType(PhoneEntryPage), findsOneWidget);
+
+    router.go(Routes.otpVerify);
+    await tester.pumpAndSettle();
+    expect(find.byType(OtpVerifyPage), findsOneWidget);
+
+    await emit(tester, authenticated);
+    expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.byType(OtpVerifyPage), findsNothing);
+
+    await emit(tester, unauthenticated);
+    expect(find.byType(PhoneEntryPage), findsOneWidget);
+    expect(find.byType(HomePlaceholderPage), findsNothing);
+  });
+}
