@@ -38,6 +38,8 @@ final class FlutterSecureStorageService implements SecureStorageService {
   }
 }
 
-/// Keys for secure storage. Empty on purpose: the MVP stores nothing
-/// sensitive because Firebase manages the session.
-abstract final class SecureStorageKeys {}
+/// Keys for secure storage.
+abstract final class SecureStorageKeys {
+  /// Mock auth session; removed when the Firebase datasource replaces it.
+  static const simulatedAuthSession = 'simulated_auth_session';
+}

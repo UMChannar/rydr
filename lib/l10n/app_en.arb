@@ -87,5 +87,13 @@
   "themePreviewShowSheet": "Open sheet",
   "@themePreviewShowSheet": {
     "description": "Button label that opens a sample bottom sheet."
+  },
+  "appWordmark": "rydr",
+  "@appWordmark": {
+    "description": "The app wordmark shown next to the logo."
+  },
+  "buttonLoadingSemantics": "Loading",
+  "@buttonLoadingSemantics": {
+    "description": "Screen reader label for a button that is busy."
   }
 }

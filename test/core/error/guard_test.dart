@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/error/auth_error_codes.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/guard.dart';
@@ -63,6 +64,28 @@ void main() {
       'CacheException': (const CacheException(), const CacheFailure()),
       'NetworkException': (const NetworkException(), const NetworkFailure()),
       'AuthException': (const AuthException(), const AuthFailure()),
+      'AuthException invalid phone': (
+        const AuthException(code: AuthErrorCodes.invalidPhoneNumber),
+        const AuthFailure("That phone number doesn't look right."),
+      ),
+      'AuthException invalid code': (
+        const AuthException(code: AuthErrorCodes.invalidCode),
+        const AuthFailure("That code isn't right. Check it and try again."),
+      ),
+      'AuthException expired': (
+        const AuthException(code: AuthErrorCodes.sessionExpired),
+        const AuthFailure('That code has expired. Request a new one.'),
+      ),
+      'AuthException too many': (
+        const AuthException(code: AuthErrorCodes.tooManyRequests),
+        const AuthFailure(
+          'Too many attempts. Please wait a moment and request a new code.',
+        ),
+      ),
+      'AuthException unknown code': (
+        const AuthException(code: 'something-else'),
+        const AuthFailure(),
+      ),
       'StateError': (StateError('boom'), const UnexpectedFailure()),
       'TypeError': (TypeError(), const UnexpectedFailure()),
     };

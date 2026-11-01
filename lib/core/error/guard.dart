@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:rydr/core/error/auth_error_codes.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
@@ -51,8 +52,7 @@ Failure mapErrorToFailure(
     ServerException() => const ServerFailure(),
     CacheException() => const CacheFailure(),
     NetworkException() => const NetworkFailure(),
-    // The auth branch maps AuthException.code to specific messages here.
-    AuthException() => const AuthFailure(),
+    AuthException(:final code) => authFailureForCode(code),
     _ => const UnexpectedFailure(),
   };
 }

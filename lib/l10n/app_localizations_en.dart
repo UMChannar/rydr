@@ -75,4 +75,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themePreviewShowSheet => 'Open sheet';
+
+  @override
+  String get appWordmark => 'rydr';
+
+  @override
+  String get buttonLoadingSemantics => 'Loading';
 }

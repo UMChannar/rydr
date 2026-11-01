@@ -225,6 +225,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open sheet'**
   String get themePreviewShowSheet;
+
+  /// The app wordmark shown next to the logo.
+  ///
+  /// In en, this message translates to:
+  /// **'rydr'**
+  String get appWordmark;
+
+  /// Screen reader label for a button that is busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get buttonLoadingSemantics;
 }
 
 class _AppLocalizationsDelegate
