@@ -138,3 +138,4 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: `/` (splash) and `/home` are TEMPORARY placeholder pages until the onboarding and home branches replace them.
 - 2026-11-01: `AuthBloc` is used instead of `AuthCubit` (section 7 of the project conventions) because it consumes the auth stream; it is an app-scoped lazy singleton.
 - 2026-11-01: `AuthFailure` messages for auth error codes are English strings in core, not ARB, matching the other failure messages.
+- 2026-11-01: On a startup retry the router and `GoRouterRefreshStream` are not disposed. This is harmless because a retry only happens when startup failed before `runApp`, and `sl.reset()` closes `AuthBloc`.
