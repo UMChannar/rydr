@@ -45,7 +45,7 @@ class OtpVerifyBloc extends Bloc<OtpVerifyEvent, OtpVerifyState> {
           resendSecondsLeft: _cooldownSeconds,
         ),
       );
-      add(const OtpCountdownStarted());
+      if (!isClosed) add(const OtpCountdownStarted());
     } else {
       emit(state.copyWith(status: OtpVerifyStatus.missingChallenge));
     }
@@ -119,7 +119,7 @@ class OtpVerifyBloc extends Bloc<OtpVerifyEvent, OtpVerifyState> {
             resendSecondsLeft: _cooldownSeconds,
           ),
         );
-        add(const OtpCountdownStarted());
+        if (!isClosed) add(const OtpCountdownStarted());
       case Err(:final failure):
         emit(
           state.copyWith(

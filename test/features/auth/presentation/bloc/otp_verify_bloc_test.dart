@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -219,4 +221,58 @@ void main() {
       ),
     ],
   );
+
+  group('closing during an await', () {
+    Future<List<Object>> runAndClose(
+      Future<void> Function(OtpVerifyBloc bloc, Completer<void> gate) body,
+    ) async {
+      final errors = <Object>[];
+      final gate = Completer<void>();
+      await runZonedGuarded(() async {
+        final bloc = build();
+        await body(bloc, gate);
+        await bloc.close();
+        gate.complete();
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+      }, (e, _) => errors.add(e));
+      return errors;
+    }
+
+    test('a gated resend does not add events after close', () async {
+      final result = Completer<Result<OtpChallenge>>();
+      when(() => sendOtp(any())).thenAnswer((_) => result.future);
+
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        final bloc = OtpVerifyBloc(
+          getPendingOtpChallenge: getPending,
+          verifyOtp: verifyOtp,
+          sendOtp: sendOtp,
+          ticker: const _FakeTicker(),
+        )..emit(ready.copyWith(resendSecondsLeft: 0));
+        bloc.add(const OtpResendRequested());
+        await Future<void>.delayed(Duration.zero);
+        await bloc.close();
+        result.complete(const Ok(newChallenge));
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+      }, (e, _) => errors.add(e));
+
+      expect(errors, isEmpty);
+    });
+
+    test('a gated start does not add events after close', () async {
+      final errors = await runAndClose((bloc, gate) async {
+        when(() => getPending(const NoParams())).thenAnswer((_) async {
+          await gate.future;
+          return const Ok(testChallenge);
+        });
+        bloc.add(const OtpVerifyStarted());
+        await Future<void>.delayed(Duration.zero);
+      });
+
+      expect(errors, isEmpty);
+    });
+  });
 }
