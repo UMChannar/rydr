@@ -129,3 +129,7 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: `SharedPreferences` uses the legacy API so reads stay synchronous.
 - 2026-11-01: `AppBlocObserver` logs bloc and event types only (no state or event contents, to avoid PII).
 - 2026-11-01: `android:allowBackup="false"` is set because `flutter_secure_storage` keys must not be restored from backup.
+- 2026-11-01: Startup failures show a minimal fallback screen (`StartupErrorApp`) with a retry that resets DI and starts again.
+- 2026-11-01: `onDowngrade` deletes and recreates the SQLite file; every table is a cache or local demo data, so this is safe when switching between branches with different migration versions.
+- 2026-11-01: PII-safe logging rule: only `AppException` objects are logged in full (`logFailure`); other errors log type name and stack trace only.
+- 2026-11-01: Android `dataExtractionRules` excludes all data from cloud backup and device transfer (API 31+), alongside `allowBackup=false` for older versions.
