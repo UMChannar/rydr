@@ -12,17 +12,10 @@ import 'package:rydr/core/widgets/startup_error_app.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-
-  LicenseRegistry.addLicense(() async* {
-    final manropeLicense = await rootBundle.loadString(
-      'assets/fonts/manrope/OFL.txt',
-    );
-    yield LicenseEntryWithLineBreaks(['Manrope'], manropeLicense);
-  });
 
   final logger = AppLogger();
 
+  // Installed first so nothing below can fail without being logged.
   FlutterError.onError = (details) {
     logFailure(
       logger,
@@ -36,6 +29,14 @@ Future<void> bootstrap() async {
     return true;
   };
 
+  // Registration is synchronous; the license file is only read when shown.
+  LicenseRegistry.addLicense(() async* {
+    final manropeLicense = await rootBundle.loadString(
+      'assets/fonts/manrope/OFL.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Manrope'], manropeLicense);
+  });
+
   await _start(logger);
 }
 
@@ -46,6 +47,7 @@ Future<void> _start(AppLogger logger) async {
     // database closes itself via its dispose callback), so a retry starts
     // from a clean container and can reopen the database.
     await sl.reset();
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     await configureDependencies(logger: logger);
     Bloc.observer = AppBlocObserver(logger);
     await resetSecureStorageOnFirstRun(
