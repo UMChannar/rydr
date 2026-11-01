@@ -20,7 +20,7 @@ Future<void> configureDependencies({required AppLogger logger}) async {
   sl
     ..registerSingleton<AppLogger>(logger)
     ..registerSingleton<Clock>(const SystemClock())
-    ..registerSingleton<Database>(database)
+    ..registerSingleton<Database>(database, dispose: (db) => db.close())
     ..registerSingleton<DbChangeNotifier>(DbChangeNotifier())
     ..registerSingleton<PreferencesService>(SharedPreferencesService(prefs))
     ..registerLazySingleton<SecureStorageService>(

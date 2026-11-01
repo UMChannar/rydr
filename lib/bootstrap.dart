@@ -8,6 +8,7 @@ import 'package:rydr/core/router/app_router.dart';
 import 'package:rydr/core/storage/first_run_cleanup.dart';
 import 'package:rydr/core/utils/app_bloc_observer.dart';
 import 'package:rydr/core/utils/app_logger.dart';
+import 'package:rydr/core/widgets/startup_error_app.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,24 +24,39 @@ Future<void> bootstrap() async {
   final logger = AppLogger();
 
   FlutterError.onError = (details) {
-    logger.error(
+    logFailure(
+      logger,
       'Flutter framework error',
-      error: details.exception,
-      stackTrace: details.stack,
+      details.exception,
+      details.stack,
     );
   };
   PlatformDispatcher.instance.onError = (error, stackTrace) {
-    logger.error('Uncaught async error', error: error, stackTrace: stackTrace);
+    logFailure(logger, 'Uncaught async error', error, stackTrace);
     return true;
   };
 
-  await configureDependencies(logger: logger);
-  Bloc.observer = AppBlocObserver(logger);
-  await resetSecureStorageOnFirstRun(
-    prefs: sl(),
-    secureStorage: sl(),
-    logger: logger,
-  );
+  await _start(logger);
+}
 
-  runApp(RydrApp(router: createAppRouter()));
+Future<void> _start(AppLogger logger) async {
+  try {
+    // A failed attempt may have left registrations behind. reset() is a no-op
+    // on the first call and disposes registered singletons otherwise (the
+    // database closes itself via its dispose callback), so a retry starts
+    // from a clean container and can reopen the database.
+    await sl.reset();
+    await configureDependencies(logger: logger);
+    Bloc.observer = AppBlocObserver(logger);
+    await resetSecureStorageOnFirstRun(
+      prefs: sl(),
+      secureStorage: sl(),
+      logger: logger,
+    );
+
+    runApp(RydrApp(router: createAppRouter()));
+  } catch (e, st) {
+    logFailure(logger, 'Startup failed', e, st);
+    runApp(StartupErrorApp(onRetry: () => _start(logger)));
+  }
 }

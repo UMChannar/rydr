@@ -4,6 +4,18 @@
   "@appTitle": {
     "description": "App name shown in the task switcher."
   },
+  "startupErrorTitle": "Couldn't start Rydr",
+  "@startupErrorTitle": {
+    "description": "Title of the fallback screen shown when app startup fails."
+  },
+  "startupErrorMessage": "Something went wrong while starting the app. Please try again.",
+  "@startupErrorMessage": {
+    "description": "Message of the fallback screen shown when app startup fails."
+  },
+  "startupErrorRetry": "Try again",
+  "@startupErrorRetry": {
+    "description": "Retry button label on the startup failure screen."
+  },
   "themePreviewTitle": "Theme preview",
   "@themePreviewTitle": {
     "description": "Title of the temporary theme preview page."
