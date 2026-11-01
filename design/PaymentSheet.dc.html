@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment and promo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.pm{transition:border-color .2s, background .2s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #16150F; background: #ECEAE3">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MapLayer" route="trip" dark="{{ false }}" cars="{{ false }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(22,21,15,0.45)"></div>
+
+  <div role="dialog" aria-label="Payment" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+    <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #D9D6CD"></span>
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em">Payment</h2>
+      <button aria-label="Close" style="width: 40px; height: 40px; border-radius: 20px; border: none; background: #F3F1EC; color: #16150F; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px" role="radiogroup" aria-label="Payment method">
+      <sc-for list="{{ methods }}" as="m" hint-placeholder-count="2">
+        <button class="pm" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.pick }}" style="{{ m.style }}">
+          <span style="flex: none; width: 48px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {{ m.iconBg }}; color: {{ m.iconFg }}">
+            <sc-if value="{{ m.isCash }}" hint-placeholder-val="{{ true }}">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </sc-if>
+            <sc-if value="{{ m.isCard }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 12px; font-weight: 800; font-style: italic; letter-spacing: 0.02em">VISA</span>
+            </sc-if>
+          </span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; text-align: left">
+            <span style="font-size: 16px; font-weight: 800">{{ m.title }}</span>
+            <span style="font-size: 13px; color: #6B6860">{{ m.sub }}</span>
+          </span>
+          <span style="{{ m.radio }}"></span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="promo" style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #6B6860">PROMO CODE</label>
+      <sc-if value="{{ notApplied }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 8px">
+          <input id="promo" type="text" value="RYDR50" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 16px; border: 1.5px solid #E8E5DD; background: #FFFFFF; font: inherit; font-size: 16px; font-weight: 800; letter-spacing: 0.06em; color: #16150F; outline: none">
+          <button onClick="{{ apply }}" style="font: inherit; height: 52px; padding: 0 20px; border-radius: 16px; border: none; background: #16150F; color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer">Apply</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ applied }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 10px; height: 52px; box-sizing: border-box; padding: 0 8px 0 14px; border-radius: 16px; background: #E3F2EA">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17744B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+          <span style="flex: 1; font-size: 15px; font-weight: 800; color: #17744B">RYDR50 · Rs 50 off applied</span>
+          <button onClick="{{ remove }}" style="font: inherit; height: 40px; padding: 0 12px; border-radius: 12px; border: none; background: transparent; color: #17744B; font-size: 14px; font-weight: 800; cursor: pointer">Remove</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 16px; background: #F7F6F2">
+      <span style="font-size: 15px; font-weight: 700">Economy fare</span>
+      <span style="display: flex; align-items: baseline; gap: 8px">
+        <sc-if value="{{ applied }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6B6860; text-decoration: line-through">Rs 520</span></sc-if>
+        <span style="font-size: 20px; font-weight: 800">{{ fare }}</span>
+      </span>
+    </div>
+
+    <button style="font: inherit; height: 56px; border-radius: 18px; border: none; background: #FFB300; color: #16150F; font-size: 17px; font-weight: 800; cursor: pointer">Done</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { method: 'cash', promo: false };
+  }
+  renderVals() {
+    const defs = [
+      { id: 'cash', title: 'Cash', sub: 'Pay the driver at drop-off' },
+      { id: 'card', title: 'Visa •••• 4242', sub: 'Demo card · no real charge' },
+    ];
+    const methods = defs.map((d) => {
+      const on = this.state.method === d.id;
+      return {
+        ...d, on,
+        isCash: d.id === 'cash',
+        isCard: d.id === 'card',
+        iconBg: d.id === 'cash' ? '#E3F2EA' : '#1A1F71',
+        iconFg: d.id === 'cash' ? '#17744B' : '#FFFFFF',
+        pick: () => this.setState({ method: d.id }),
+        style: 'font: inherit; color: inherit; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; cursor: pointer; background: ' + (on ? '#FFFBEF' : '#FFFFFF') + '; border: 2px solid ' + (on ? '#FFB300' : '#F0EEE8'),
+        radio: 'flex: none; width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; border: ' + (on ? '7px solid #FFB300' : '2px solid #C9C5BA'),
+      };
+    });
+    const p = this.state.promo;
+    return {
+      methods,
+      applied: p,
+      notApplied: !p,
+      fare: p ? 'Rs 470' : 'Rs 520',
+      apply: () => this.setState({ promo: true }),
+      remove: () => this.setState({ promo: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

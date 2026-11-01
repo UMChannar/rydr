@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Receipt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: Manrope, system-ui, sans-serif; color: #16150F; display: flex; flex-direction: column; padding: 56px 20px 24px; gap: 16px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <button aria-label="Close" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #E8E5DD; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16150F; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span style="font-size: 17px; font-weight: 800">Receipt</span>
+    <button aria-label="Share receipt" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #E8E5DD; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16150F; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+    </button>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 24px; border: 1px solid #E8E5DD; overflow: hidden; display: flex; flex-direction: column">
+    <div style="position: relative; height: 150px; overflow: hidden; background: #ECEAE3">
+      <div style="position: absolute; left: 52px; top: -48px; transform: scale(0.6); transform-origin: top left">
+        <dc-import name="MapLayer" route="trip" dark="{{ false }}" cars="{{ false }}" hint-size="390px,844px"></dc-import>
+      </div>
+      <span style="position: absolute; left: 12px; top: 12px; background: #FFFFFF; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800">6.4 km · 19 min</span>
+    </div>
+    <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 14px; font-weight: 700">Sat, 1 Nov · Economy</span>
+        <span style="font-size: 12px; color: #6B6860; font-weight: 600">#RD-7F3K2</span>
+      </div>
+      <div style="display: flex; gap: 12px">
+        <div style="display: flex; flex-direction: column; align-items: center; padding-top: 5px">
+          <span style="width: 10px; height: 10px; border-radius: 5px; border: 3px solid #16150F; box-sizing: border-box"></span>
+          <span style="width: 2px; flex: 1; background: #E8E5DD; margin: 3px 0"></span>
+          <span style="width: 10px; height: 10px; border-radius: 3px; background: #FFB300; border: 2px solid #16150F; box-sizing: border-box"></span>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between"><span style="font-size: 14px; font-weight: 700">Street 22, F-7/2</span><span style="font-size: 13px; color: #6B6860">7:23 PM</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="font-size: 14px; font-weight: 700">Centaurus Mall</span><span style="font-size: 13px; color: #6B6860">7:42 PM</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 24px; border: 1px solid #E8E5DD; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+    <div style="display: flex; justify-content: space-between"><span style="color: #6B6860">Base fare</span><span style="font-weight: 700">Rs 100</span></div>
+    <div style="display: flex; justify-content: space-between"><span style="color: #6B6860">Distance · 6.4 km × Rs 45</span><span style="font-weight: 700">Rs 288</span></div>
+    <div style="display: flex; justify-content: space-between"><span style="color: #6B6860">Time · 19 min × Rs 7</span><span style="font-weight: 700">Rs 133</span></div>
+    <div style="display: flex; justify-content: space-between"><span style="color: #6B6860">Rounding</span><span style="font-weight: 700">−Rs 1</span></div>
+    <div style="display: flex; justify-content: space-between"><span style="color: #6B6860">Tip for Imran</span><span style="font-weight: 700">Rs 100</span></div>
+    <div style="height: 1px; background: repeating-linear-gradient(90deg, #E8E5DD 0 6px, transparent 6px 10px); margin: 2px 0"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Total paid</span><span style="font-size: 12px; color: #6B6860; font-weight: 700">Cash</span></span>
+      <span style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em">Rs 620</span>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E8E5DD">
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: #16150F; color: #FFB300; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px">IK</div>
+    <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">Imran Khalid</span><span style="font-size: 12px; color: #6B6860">You rated 5 <span style="color: #8A5A00">★</span></span></span>
+    <a href="#" style="font-size: 14px; font-weight: 800; color: #8A5A00; text-decoration: none; padding: 12px 0">Get help</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

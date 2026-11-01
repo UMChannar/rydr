@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ride detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #16150F; background: #ECEAE3">
+  <div style="position: absolute; left: 0; top: 0">
+    <dc-import name="MapLayer" route="trip" dark="{{ false }}" cars="{{ false }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <a href="RideHistory.dc.html" aria-label="Back" style="position: absolute; top: 56px; left: 20px; width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; color: #16150F; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px -6px rgba(22,21,15,0.3)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  </a>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 28px 28px 0 0; box-shadow: 0 -12px 40px -12px rgba(22,21,15,0.25); padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em">Centaurus Mall</span>
+        <span style="font-size: 14px; color: #6B6860">Today, 7:23 PM · Economy</span>
+      </div>
+      <span style="font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: #E3F2EA; color: #17744B">Completed</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: #F7F6F2"><span style="font-size: 18px; font-weight: 800">6.4 km</span><span style="font-size: 12px; font-weight: 700; color: #6B6860">Distance</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: #F7F6F2"><span style="font-size: 18px; font-weight: 800">19 min</span><span style="font-size: 12px; font-weight: 700; color: #6B6860">Duration</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: #F7F6F2"><span style="font-size: 18px; font-weight: 800">Rs 620</span><span style="font-size: 12px; font-weight: 700; color: #6B6860">Cash</span></div>
+    </div>
+
+    <div style="display: flex; gap: 12px">
+      <div style="display: flex; flex-direction: column; align-items: center; padding-top: 5px">
+        <span style="width: 10px; height: 10px; border-radius: 5px; border: 3px solid #16150F; box-sizing: border-box"></span>
+        <span style="width: 2px; flex: 1; background: #E8E5DD; margin: 3px 0"></span>
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: #FFB300; border: 2px solid #16150F; box-sizing: border-box"></span>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between"><span style="font-size: 15px; font-weight: 700">Street 22, F-7/2</span><span style="font-size: 13px; color: #6B6860">7:23 PM</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="font-size: 15px; font-weight: 700">Centaurus Mall</span><span style="font-size: 13px; color: #6B6860">7:42 PM</span></div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #F0EEE8">
+      <div style="width: 44px; height: 44px; border-radius: 22px; background: #16150F; color: #FFB300; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">IK</div>
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">Imran Khalid</span><span style="font-size: 13px; color: #6B6860">White Corolla · LEB 4821</span></span>
+      <span style="font-size: 14px; font-weight: 800; color: #8A5A00">★ 5</span>
+    </div>
+
+    <div style="display: flex; gap: 10px">
+      <a href="Receipt.dc.html" style="flex: 1; height: 52px; border-radius: 18px; border: 1.5px solid #E8E5DD; background: #FFFFFF; color: #16150F; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">View receipt</a>
+      <button style="font: inherit; flex: 1; height: 52px; border-radius: 18px; border: none; background: #FFB300; color: #16150F; font-size: 15px; font-weight: 800; cursor: pointer">Book again</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

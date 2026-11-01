@@ -1,0 +1,79 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-01T12:00:00Z"},
+  "title": "Rydr App Design",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Splash.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Splash", "radius": 44},
+    "OnboardBook.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "Onboarding 1 · Book", "radius": 44},
+    "Main.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "Onboarding 2 · Track", "radius": 44},
+    "OnboardPay.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "Onboarding 3 · Pay", "radius": 44},
+    "Tokens.dc.html": {"x": 1880, "y": 0, "w": 600, "h": 844, "title": "Design tokens"},
+
+    "PhoneEntry.dc.html": {"x": 0, "y": 1184, "w": 390, "h": 844, "title": "Phone number", "radius": 44},
+    "PhoneLogin.dc.html": {"x": 470, "y": 1184, "w": 390, "h": 844, "title": "Phone OTP", "radius": 44},
+    "RoleSelect.dc.html": {"x": 940, "y": 1184, "w": 390, "h": 844, "title": "Choose role", "radius": 44, "is_interactive": true},
+    "RiderSetup.dc.html": {"x": 1410, "y": 1184, "w": 390, "h": 844, "title": "Rider profile setup", "radius": 44},
+    "DriverSetup.dc.html": {"x": 1880, "y": 1184, "w": 390, "h": 844, "title": "Driver setup · personal", "radius": 44},
+    "VehicleSetup.dc.html": {"x": 2350, "y": 1184, "w": 390, "h": 844, "title": "Driver setup · vehicle", "radius": 44, "is_interactive": true},
+    "LocationPermission.dc.html": {"x": 2820, "y": 1184, "w": 390, "h": 844, "title": "Location permission", "radius": 44, "is_interactive": true},
+
+    "RiderHome.dc.html": {"x": 0, "y": 2368, "w": 390, "h": 844, "title": "Rider home", "radius": 44},
+    "SearchDestination.dc.html": {"x": 470, "y": 2368, "w": 390, "h": 844, "title": "Search destination", "radius": 44},
+    "PickOnMap.dc.html": {"x": 940, "y": 2368, "w": 390, "h": 844, "title": "Pick on map", "radius": 44},
+    "RideOptions.dc.html": {"x": 1410, "y": 2368, "w": 390, "h": 844, "title": "Route + ride types", "radius": 44, "is_interactive": true},
+    "PaymentSheet.dc.html": {"x": 1880, "y": 2368, "w": 390, "h": 844, "title": "Payment + promo", "radius": 44, "is_interactive": true},
+    "Searching.dc.html": {"x": 2350, "y": 2368, "w": 390, "h": 844, "title": "Searching", "radius": 44},
+    "NoDrivers.dc.html": {"x": 2820, "y": 2368, "w": 390, "h": 844, "title": "No drivers found", "radius": 44},
+    "MapLayer.dc.html": {"x": 3290, "y": 2368, "w": 390, "h": 844, "title": "Map layer (shared component)"},
+
+    "DriverAssigned.dc.html": {"x": 0, "y": 3552, "w": 390, "h": 844, "title": "Driver arriving", "radius": 44},
+    "DriverArrived.dc.html": {"x": 470, "y": 3552, "w": 390, "h": 844, "title": "Driver arrived", "radius": 44},
+    "Chat.dc.html": {"x": 940, "y": 3552, "w": 390, "h": 844, "title": "Chat", "radius": 44, "is_interactive": true},
+    "CancelRide.dc.html": {"x": 1410, "y": 3552, "w": 390, "h": 844, "title": "Cancel ride", "radius": 44, "is_interactive": true},
+    "TripDark.dc.html": {"x": 1880, "y": 3552, "w": 390, "h": 844, "title": "On trip (dark)", "radius": 44},
+    "RateTrip.dc.html": {"x": 2350, "y": 3552, "w": 390, "h": 844, "title": "Rate + tip", "radius": 44, "is_interactive": true},
+    "Receipt.dc.html": {"x": 2820, "y": 3552, "w": 390, "h": 844, "title": "Receipt", "radius": 44},
+
+    "RiderProfile.dc.html": {"x": 0, "y": 4736, "w": 390, "h": 844, "title": "Rider account", "radius": 44},
+    "EditProfile.dc.html": {"x": 470, "y": 4736, "w": 390, "h": 844, "title": "Edit profile", "radius": 44},
+    "SavedPlaces.dc.html": {"x": 940, "y": 4736, "w": 390, "h": 844, "title": "Saved places", "radius": 44},
+    "PaymentMethods.dc.html": {"x": 1410, "y": 4736, "w": 390, "h": 844, "title": "Payment methods", "radius": 44},
+    "RideHistory.dc.html": {"x": 1880, "y": 4736, "w": 390, "h": 844, "title": "Ride history (4 states)", "radius": 44},
+    "RideDetail.dc.html": {"x": 2350, "y": 4736, "w": 390, "h": 844, "title": "Ride detail", "radius": 44},
+    "Settings.dc.html": {"x": 2820, "y": 4736, "w": 390, "h": 844, "title": "Settings (shared)", "radius": 44, "is_interactive": true},
+    "Help.dc.html": {"x": 3290, "y": 4736, "w": 390, "h": 844, "title": "Help / FAQ (shared)", "radius": 44, "is_interactive": true},
+
+    "DriverHome.dc.html": {"x": 0, "y": 5920, "w": 390, "h": 844, "title": "Driver online (dark)", "radius": 44, "is_interactive": true},
+    "IncomingRequest.dc.html": {"x": 470, "y": 5920, "w": 390, "h": 844, "title": "Incoming request (dark)", "radius": 44, "is_interactive": true},
+    "DriverToPickup.dc.html": {"x": 940, "y": 5920, "w": 390, "h": 844, "title": "Navigate to pickup", "radius": 44},
+    "DriverStartTrip.dc.html": {"x": 1410, "y": 5920, "w": 390, "h": 844, "title": "Arrived · start trip", "radius": 44},
+    "DriverOnTrip.dc.html": {"x": 1880, "y": 5920, "w": 390, "h": 844, "title": "On trip · complete", "radius": 44},
+    "CollectCash.dc.html": {"x": 2350, "y": 5920, "w": 390, "h": 844, "title": "Collect cash", "radius": 44},
+    "RateRider.dc.html": {"x": 2820, "y": 5920, "w": 390, "h": 844, "title": "Rate rider", "radius": 44, "is_interactive": true},
+
+    "Earnings.dc.html": {"x": 0, "y": 7104, "w": 390, "h": 844, "title": "Earnings", "radius": 44},
+    "DriverTrips.dc.html": {"x": 470, "y": 7104, "w": 390, "h": 844, "title": "Driver trip history", "radius": 44},
+    "DriverProfile.dc.html": {"x": 940, "y": 7104, "w": 390, "h": 844, "title": "Driver account", "radius": 44}
+  },
+  "order": [
+    "Splash.dc.html", "OnboardBook.dc.html", "Main.dc.html", "OnboardPay.dc.html", "Tokens.dc.html",
+    "PhoneEntry.dc.html", "PhoneLogin.dc.html", "RoleSelect.dc.html", "RiderSetup.dc.html", "DriverSetup.dc.html", "VehicleSetup.dc.html", "LocationPermission.dc.html",
+    "RiderHome.dc.html", "SearchDestination.dc.html", "PickOnMap.dc.html", "RideOptions.dc.html", "PaymentSheet.dc.html", "Searching.dc.html", "NoDrivers.dc.html", "MapLayer.dc.html",
+    "DriverAssigned.dc.html", "DriverArrived.dc.html", "Chat.dc.html", "CancelRide.dc.html", "TripDark.dc.html", "RateTrip.dc.html", "Receipt.dc.html",
+    "RiderProfile.dc.html", "EditProfile.dc.html", "SavedPlaces.dc.html", "PaymentMethods.dc.html", "RideHistory.dc.html", "RideDetail.dc.html", "Settings.dc.html", "Help.dc.html",
+    "DriverHome.dc.html", "IncomingRequest.dc.html", "DriverToPickup.dc.html", "DriverStartTrip.dc.html", "DriverOnTrip.dc.html", "CollectCash.dc.html", "RateRider.dc.html",
+    "Earnings.dc.html", "DriverTrips.dc.html", "DriverProfile.dc.html"
+  ],
+  "notes": {
+    "row1": {"x": 0, "y": -290, "text": "1 · Welcome", "kind": "title1", "maxW": 2480},
+    "row2": {"x": 0, "y": 894, "text": "2 · Sign in & profile setup", "kind": "title1", "maxW": 3210},
+    "row3": {"x": 0, "y": 2078, "text": "3 · Rider: book a ride", "kind": "title1", "maxW": 3680},
+    "row4": {"x": 0, "y": 3262, "text": "4 · Rider: on trip", "kind": "title1", "maxW": 3210},
+    "row5": {"x": 0, "y": 4446, "text": "5 · Rider: account (Settings + Help shared by both roles)", "kind": "title1", "maxW": 3680},
+    "row6": {"x": 0, "y": 5630, "text": "6 · Driver: trip flow", "kind": "title1", "maxW": 3210},
+    "row7": {"x": 0, "y": 6814, "text": "7 · Driver: earnings & account", "kind": "title1", "maxW": 1330}
+  },
+  "designSystems": []
+}

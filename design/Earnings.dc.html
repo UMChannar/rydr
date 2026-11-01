@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earnings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: Manrope, system-ui, sans-serif; color: #16150F; display: flex; flex-direction: column; padding: 56px 20px 24px; gap: 20px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.035em">Earnings</h1>
+    <div style="display: flex; padding: 4px; border-radius: 14px; background: #EFECE5" role="tablist" aria-label="Period">
+      <button role="tab" aria-selected="false" style="font: inherit; height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: transparent; color: #6B6860; font-size: 14px; font-weight: 700; cursor: pointer">Today</button>
+      <button role="tab" aria-selected="true" style="font: inherit; height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #FFFFFF; color: #16150F; font-size: 14px; font-weight: 800; box-shadow: 0 2px 6px -2px rgba(22,21,15,0.2); cursor: pointer">This week</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #16150F; color: #FFFFFF">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; font-weight: 700; color: #C9C5BA">Oct 26 – Nov 1</span>
+        <span style="font-size: 38px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums">Rs 18,460</span>
+      </div>
+      <span style="font-size: 13px; font-weight: 800; color: #5BD18F; background: rgba(91,209,143,0.14); padding: 6px 10px; border-radius: 999px">+12%</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 170px" role="img" aria-label="{{ chartLabel }}">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end">
+          <sc-if value="{{ d.today }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 11px; font-weight: 800; color: #FFB300; white-space: nowrap">{{ d.short }}</span>
+          </sc-if>
+          <span style="{{ d.barStyle }}"></span>
+          <span style="{{ d.labelStyle }}">{{ d.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+    <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E8E5DD">
+      <span style="font-size: 20px; font-weight: 800">46</span>
+      <span style="font-size: 12px; font-weight: 700; color: #6B6860">Trips</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E8E5DD">
+      <span style="font-size: 20px; font-weight: 800">31h 20m</span>
+      <span style="font-size: 12px; font-weight: 700; color: #6B6860">Online</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E8E5DD">
+      <span style="font-size: 20px; font-weight: 800">Rs 401</span>
+      <span style="font-size: 12px; font-weight: 700; color: #6B6860">Avg fare</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px">
+      <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #6B6860">RECENT TRIPS</span>
+      <a href="#" style="color: #8A5A00; font-size: 13px; font-weight: 800; text-decoration: none; padding: 8px 0">See all</a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ECE9E2">
+      <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #FFF3D1; color: #8A5A00; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 700">F-7/2 → Centaurus Mall</span><span style="font-size: 12px; color: #6B6860">7:24 PM · Cash</span></span>
+      <span style="font-size: 15px; font-weight: 800">Rs 620</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0">
+      <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #EFECE5; color: #16150F; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 700">Blue Area → G-9 Markaz</span><span style="font-size: 12px; color: #6B6860">6:02 PM · Card</span></span>
+      <span style="font-size: 15px; font-weight: 800">Rs 410</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const data = [['M', 2100], ['T', 2650], ['W', 1800], ['T', 3100], ['F', 3900], ['S', 2670], ['S', 2240]];
+    const todayIdx = 6;
+    const max = Math.max(...data.map((d) => d[1]));
+    const days = data.map(([label, v], i) => {
+      const today = i === todayIdx;
+      return {
+        label,
+        today,
+        short: 'Rs ' + (v / 1000).toFixed(1) + 'k',
+        barStyle: 'display: block; width: 100%; max-width: 28px; border-radius: 8px; height: ' + Math.round((v / max) * 120) + 'px; background: ' + (today ? '#FFB300' : '#3A3934'),
+        labelStyle: 'font-size: 12px; font-weight: 800; color: ' + (today ? '#FFB300' : '#A29E94'),
+      };
+    });
+    return { days, chartLabel: 'Daily earnings this week, highest on Friday at Rs 3,900' };
+  }
+}
+</script>
+</body>
+</html>

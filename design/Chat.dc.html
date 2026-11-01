@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat with driver</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+input::placeholder{color:#8D8A80}
+@keyframes pop{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+.msg{animation:pop .25s ease-out}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: Manrope, system-ui, sans-serif; color: #16150F; display: flex; flex-direction: column">
+  <div style="padding: 56px 16px 12px; background: #FFFFFF; border-bottom: 1px solid #ECE9E2; display: flex; align-items: center; gap: 12px">
+    <button aria-label="Back" style="flex: none; width: 44px; height: 44px; border-radius: 22px; border: none; background: #F3F1EC; display: flex; align-items: center; justify-content: center; color: #16150F; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    <div style="position: relative; flex: none">
+      <div style="width: 44px; height: 44px; border-radius: 22px; background: #16150F; color: #FFB300; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">IK</div>
+      <span style="position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 6px; background: #17744B; border: 2px solid #FFFFFF"></span>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+      <span style="font-size: 16px; font-weight: 800">Imran</span>
+      <span style="font-size: 12px; color: #6B6860; white-space: nowrap">White Corolla · LEB 4821</span>
+    </div>
+    <button aria-label="Call driver" style="flex: none; width: 44px; height: 44px; border-radius: 22px; border: none; background: #FFB300; color: #16150F; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; background: #16150F; color: #FFFFFF; font-size: 13px; font-weight: 700">
+    <span style="width: 6px; height: 6px; border-radius: 3px; background: #FFB300"></span>
+    Arriving in 3 min · Street 22, F-7/2
+  </div>
+
+  <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 16px">
+    <span style="align-self: center; font-size: 12px; font-weight: 700; color: #6B6860; background: #EFECE5; padding: 6px 10px; border-radius: 999px">Imran accepted your ride · 7:21 PM</span>
+    <sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
+      <div class="msg" style="{{ m.rowStyle }}">
+        <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
+        <span style="font-size: 11px; color: #6B6860; font-weight: 600; padding: 0 4px">{{ m.meta }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding: 10px 16px 28px; background: #FFFFFF; border-top: 1px solid #ECE9E2; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <sc-for list="{{ quick }}" as="q" hint-placeholder-count="3">
+        <button onClick="{{ q.send }}" style="font: inherit; flex: none; height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #F0D48A; background: #FFFBEF; color: #5C3C00; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap">{{ q.text }}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <label style="flex: 1; height: 48px; display: flex; align-items: center; padding: 0 16px; border-radius: 24px; background: #F3F1EC">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Message</span>
+        <input type="text" placeholder="Message Imran" style="width: 100%; border: none; background: transparent; font: inherit; font-size: 15px; color: #16150F; outline: none">
+      </label>
+      <button aria-label="Send" style="flex: none; width: 48px; height: 48px; border-radius: 24px; border: none; background: #16150F; color: #FFB300; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      msgs: [
+        { me: false, text: 'Assalam o alaikum! On my way, about 3 minutes.', time: '7:22 PM' },
+        { me: true, text: 'Great, I will be at the main gate.', time: '7:22 PM' },
+        { me: false, text: 'White Corolla, I will stop right outside.', time: '7:23 PM' },
+      ],
+    };
+  }
+  renderVals() {
+    const msgs = this.state.msgs.slice(-6);
+    const messages = msgs.map((m, i) => ({
+      text: m.text,
+      meta: m.me ? m.time + (i === msgs.length - 1 ? ' · Seen' : '') : m.time,
+      rowStyle: 'display: flex; flex-direction: column; gap: 3px; max-width: 78%; align-self: ' + (m.me ? 'flex-end; align-items: flex-end' : 'flex-start; align-items: flex-start'),
+      bubbleStyle: 'padding: 10px 14px; font-size: 15px; line-height: 1.4; font-weight: 500; border-radius: ' + (m.me ? '18px 18px 6px 18px' : '18px 18px 18px 6px') + '; background: ' + (m.me ? '#FFB300' : '#FFFFFF') + '; color: #16150F; ' + (m.me ? '' : 'border: 1px solid #ECE9E2'),
+    }));
+    const quick = ["I'm here", 'On my way', 'Please wait 2 min', 'Where are you?'].map((text) => ({
+      text,
+      send: () => this.setState({ msgs: [...this.state.msgs, { me: true, text, time: '7:25 PM' }] }),
+    }));
+    return { messages, quick };
+  }
+}
+</script>
+</body>
+</html>

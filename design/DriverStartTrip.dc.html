@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driver: start trip</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.knob{animation:nudge 1.4s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #F4F2EC; background: #17181B">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MapLayer" route="trip" dark="{{ true }}" cars="{{ false }}" hint-size="390px,844px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 56px; left: 20px; right: 20px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: #1A1A17; border: 1px solid #2E2D28">
+    <span style="width: 10px; height: 10px; border-radius: 5px; background: #5BD18F; box-shadow: 0 0 0 5px rgba(91,209,143,0.18)"></span>
+    <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">At pickup · waiting for Sara</span><span style="font-size: 12px; color: #A29E94">Rider notified you've arrived</span></span>
+    <span style="font-size: 18px; font-weight: 800; color: #FFB300; font-variant-numeric: tabular-nums">1:19</span>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #1A1A17; border-top: 1px solid #2E2D28; border-radius: 28px 28px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+    <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #3A3934"></span>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 52px; height: 52px; border-radius: 26px; background: #3A3934; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px">S</div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 18px; font-weight: 800">Sara</span>
+        <span style="font-size: 14px; color: #A29E94">Confirm the rider's name before starting</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; background: #24231F">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 10px; height: 10px; border-radius: 3px; background: #FFB300"></span>
+        <span style="flex: 1; font-size: 15px; font-weight: 700">Centaurus Mall, Jinnah Ave</span>
+      </div>
+      <div style="display: flex; gap: 16px; font-size: 13px; color: #A29E94; font-weight: 700; padding-left: 20px">
+        <span>6.4 km</span><span>18 min</span><span style="color: #F4F2EC">Rs 520 · Cash</span>
+      </div>
+    </div>
+
+    <div role="slider" aria-label="Slide to start trip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" style="position: relative; height: 64px; border-radius: 22px; background: #FFB300; display: flex; align-items: center; justify-content: center; overflow: hidden">
+      <span style="font-size: 17px; font-weight: 800; color: #16150F">Slide to start trip</span>
+      <span class="knob" style="position: absolute; left: 6px; top: 6px; width: 52px; height: 52px; border-radius: 18px; background: #16150F; color: #FFB300; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </span>
+    </div>
+    <button style="font: inherit; height: 44px; border: none; background: none; color: #FF8A80; font-size: 14px; font-weight: 800; cursor: pointer">Rider didn't show up</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

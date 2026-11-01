@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driver home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes halo{0%{transform:scale(0.4);opacity:0.8}100%{transform:scale(1);opacity:0}}
+.halo{animation:halo 2s ease-out infinite}
+.veil{transition:opacity .3s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #F4F2EC; background: #17181B">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MapLayer" route="none" dark="{{ true }}" cars="{{ false }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div class="veil" style="position: absolute; inset: 0; background: #0E0E0C; opacity: {{ veil }}"></div>
+
+  <sc-if value="{{ online }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 30px; top: 292px; width: 160px; height: 160px">
+      <span class="halo" style="position: absolute; inset: 0; border-radius: 50%; background: rgba(255,179,0,0.35)"></span>
+      <span style="position: absolute; left: 62px; top: 62px; width: 36px; height: 36px; border-radius: 18px; background: #FFB300; border: 4px solid #0E0E0C; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#16150F" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>
+      </span>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; top: 56px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center">
+    <button aria-label="Menu" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #2E2D28; background: #1A1A17; color: #F4F2EC; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <div style="display: flex; flex-direction: column; align-items: center; background: #1A1A17; border: 1px solid #2E2D28; border-radius: 18px; padding: 8px 18px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #A29E94">TODAY</span>
+      <span style="font-size: 20px; font-weight: 800; color: #FFB300; font-variant-numeric: tabular-nums">Rs 3,240</span>
+    </div>
+    <button aria-label="Profile" style="width: 48px; height: 48px; border-radius: 24px; border: 2px solid #2E2D28; background: #24231F; color: #F4F2EC; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer">IK</button>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #1A1A17; border-top: 1px solid #2E2D28; border-radius: 28px 28px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+    <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #3A3934"></span>
+
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="{{ dotStyle }}"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em">{{ title }}</span>
+        <span style="font-size: 14px; color: #A29E94">{{ subtitle }}</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: #24231F">
+        <span style="font-size: 22px; font-weight: 800">7</span>
+        <span style="font-size: 12px; font-weight: 700; color: #A29E94">Trips</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: #24231F">
+        <span style="font-size: 22px; font-weight: 800">4h 12m</span>
+        <span style="font-size: 12px; font-weight: 700; color: #A29E94">Online</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: #24231F">
+        <span style="font-size: 22px; font-weight: 800">4.9</span>
+        <span style="font-size: 12px; font-weight: 700; color: #A29E94">Rating</span>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid #2E2D28">
+      <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #24231F; color: #FFB300; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3.5L6 7.5A2 2 0 0 1 7.9 6h8.2A2 2 0 0 1 18 7.5l2 5V16"/><path d="M3 16h18v2a1 1 0 0 1-1 1h-2v-3M3 16v2a1 1 0 0 0 1 1h2v-3M4.5 12h15"/></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 15px; font-weight: 700">Economy · White Corolla</span>
+        <span style="font-size: 13px; color: #A29E94">LEB 4821</span>
+      </span>
+    </div>
+
+    <button aria-pressed="{{ online }}" onClick="{{ toggle }}" style="{{ btnStyle }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/></svg>
+      {{ btnLabel }}
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { online: true };
+  }
+  renderVals() {
+    const on = this.state.online;
+    return {
+      online: on,
+      veil: on ? 0 : 0.55,
+      title: on ? "You're online" : "You're offline",
+      subtitle: on ? 'Looking for trips near F-7 Markaz' : 'Go online to start receiving trips',
+      dotStyle: 'flex: none; width: 14px; height: 14px; border-radius: 7px; background: ' + (on ? '#5BD18F' : '#6B6860') + '; box-shadow: 0 0 0 6px ' + (on ? 'rgba(91,209,143,0.18)' : 'rgba(107,104,96,0.2)'),
+      btnLabel: on ? 'Go offline' : 'Go online',
+      btnStyle: 'font: inherit; height: 60px; border-radius: 20px; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: background .2s; background: ' + (on ? 'transparent' : '#FFB300') + '; color: ' + (on ? '#F4F2EC' : '#16150F') + '; border: ' + (on ? '1.5px solid #3A3934' : 'none'),
+      toggle: () => this.setState({ online: !on }),
+    };
+  }
+}
+</script>
+</body>
+</html>

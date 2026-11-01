@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cancel ride</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.r{transition:background .15s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Manrope, system-ui, sans-serif; color: #16150F; background: #ECEAE3">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MapLayer" route="approach" dark="{{ false }}" cars="{{ false }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(22,21,15,0.45)"></div>
+
+  <div role="dialog" aria-label="Cancel ride" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+    <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #D9D6CD"></span>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em">Cancel this ride?</h2>
+      <p style="margin: 0; font-size: 15px; color: #6B6860">Tell us why. It helps us match you better.</p>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #E3F2EA">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17744B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <span style="font-size: 14px; font-weight: 700; color: #17744B">No fee. Your driver hasn't arrived yet.</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column" role="radiogroup" aria-label="Reason">
+      <sc-for list="{{ reasons }}" as="r" hint-placeholder-count="5">
+        <button class="r" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="font: inherit; color: inherit; display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 4px; border: none; border-bottom: 1px solid #F0EEE8; background: none; cursor: pointer; text-align: left">
+          <span style="{{ r.radio }}"></span>
+          <span style="flex: 1; font-size: 16px; font-weight: 600">{{ r.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
+      <button style="font: inherit; height: 56px; border-radius: 18px; border: none; background: #16150F; color: #FFFFFF; font-size: 17px; font-weight: 800; cursor: pointer">Keep my ride</button>
+      <button disabled="{{ noReason }}" style="{{ cancelStyle }}">Cancel ride</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { reason: null };
+  }
+  renderVals() {
+    const labels = ['Driver is taking too long', 'My plans changed', 'Booked by mistake', 'Wrong pickup location', 'Other'];
+    const reasons = labels.map((label, i) => {
+      const on = this.state.reason === i;
+      return {
+        label, on,
+        pick: () => this.setState({ reason: i }),
+        radio: 'flex: none; width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; border: ' + (on ? '7px solid #FFB300' : '2px solid #C9C5BA'),
+      };
+    });
+    const none = this.state.reason === null;
+    return {
+      reasons,
+      noReason: none,
+      cancelStyle: 'font: inherit; height: 52px; border-radius: 18px; border: 1.5px solid ' + (none ? '#ECE9E2' : '#F3C2BD') + '; background: #FFFFFF; font-size: 16px; font-weight: 800; color: ' + (none ? '#8D8A80' : '#B3261E') + '; cursor: ' + (none ? 'not-allowed' : 'pointer'),
+    };
+  }
+}
+</script>
+</body>
+</html>
