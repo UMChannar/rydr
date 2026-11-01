@@ -17,6 +17,12 @@ class Country extends Equatable {
   final int maxLength;
   final String exampleNumber;
 
+  /// Most digits a phone field should accept for [digits]: the national
+  /// length, plus one when the user starts with the trunk prefix `0`
+  /// (e.g. `0300 1234567`), which the validator strips.
+  int maxInputLength(String digits) =>
+      digits.startsWith('0') ? maxLength + 1 : maxLength;
+
   @override
   List<Object?> get props => [
     isoCode,

@@ -39,6 +39,21 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
     super.dispose();
   }
 
+  // The cap depends on the text itself (a leading 0 earns one extra digit),
+  // so a fixed maxLength can't express it. Pasted overflow is truncated.
+  TextEditingValue _capToCountryLength(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final max = widget.country.maxInputLength(newValue.text);
+    if (newValue.text.length <= max) return newValue;
+    final text = newValue.text.substring(0, max);
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final error = widget.error;
@@ -47,13 +62,14 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.telephoneNumberNational],
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      maxLength: widget.country.maxLength + 1,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        TextInputFormatter.withFunction(_capToCountryLength),
+      ],
       style: context.textTheme.titleLarge,
       onChanged: widget.onChanged,
       onSubmitted: (_) => widget.onSubmitted(),
       decoration: InputDecoration(
-        counterText: '',
         hintText: widget.country.exampleNumber,
         errorText:
             widget.failureMessage ??
