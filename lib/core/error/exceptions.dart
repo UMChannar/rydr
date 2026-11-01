@@ -4,6 +4,9 @@ sealed class AppException implements Exception {
   const AppException([this.message]);
 
   final String? message;
+
+  @override
+  String toString() => '$runtimeType(${message ?? ''})';
 }
 
 final class ServerException extends AppException {
@@ -19,7 +22,7 @@ final class NetworkException extends AppException {
 }
 
 final class AuthException extends AppException {
-  const AuthException([super.message, this.code]);
+  const AuthException({String? message, this.code}) : super(message);
 
   final String? code;
 }
