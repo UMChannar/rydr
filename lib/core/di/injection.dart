@@ -13,9 +13,12 @@ import 'package:sqflite/sqflite.dart';
 
 final sl = GetIt.instance;
 
-Future<void> configureDependencies({required AppLogger logger}) async {
+Future<void> configureDependencies({
+  required AppLogger logger,
+  String? databasePath,
+}) async {
   final prefs = await SharedPreferences.getInstance();
-  final database = await AppDatabase.open();
+  final database = await AppDatabase.open(path: databasePath);
 
   sl
     ..registerSingleton<AppLogger>(logger)

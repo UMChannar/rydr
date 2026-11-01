@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
 
@@ -22,6 +24,12 @@ void main() {
     expect(b, ['t']);
     await subA.cancel();
     await subB.cancel();
+  });
+
+  test('notify after dispose does not throw', () async {
+    await notifier.dispose();
+
+    expect(() => notifier.notify('t'), returnsNormally);
   });
 
   group('watch', () {
@@ -61,6 +69,41 @@ void main() {
 
       expect(errors.single, isA<StateError>());
       await sub.cancel();
+    });
+
+    test('runs a second query when notified during a running one', () async {
+      final gate = Completer<int>();
+      var calls = 0;
+      final values = <int>[];
+      final sub = notifier
+          .watch('t', () {
+            calls++;
+            return calls == 1 ? gate.future : Future.value(2);
+          })
+          .listen(values.add);
+
+      await pump();
+      notifier.notify('t');
+      await pump();
+      gate.complete(1);
+      await pump();
+
+      expect(calls, 2);
+      expect(values, unorderedEquals([1, 2]));
+      await sub.cancel();
+    });
+
+    test('closes when the notifier is disposed', () async {
+      var done = false;
+      notifier
+          .watch('t', () async => 1)
+          .listen((_) {}, onDone: () => done = true);
+      await pump();
+
+      await notifier.dispose();
+      await pump();
+
+      expect(done, isTrue);
     });
 
     test('stops after cancel', () async {
