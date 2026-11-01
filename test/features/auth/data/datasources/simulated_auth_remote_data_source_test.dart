@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/core/error/auth_error_codes.dart';
 import 'package:rydr/core/error/exceptions.dart';
@@ -183,6 +185,58 @@ void main() {
 
     expect(storage.values.containsKey(key), isFalse);
     expect(emitted, [phone, null]);
+    await sub.cancel();
+  });
+
+  test('a failed first read emits an error, then later sign-ins', () async {
+    storage.readError = const CacheException();
+    final source = create();
+    final events = <Object?>[];
+    final sub = source.authStateChanges().listen(
+      (u) => events.add(u?.phoneNumber),
+      onError: events.add,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final c = await source.sendOtp(phone);
+    await source.verifyOtp(verificationId: c.verificationId, code: '123456');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(events, [isA<CacheException>(), phone]);
+    await sub.cancel();
+  });
+
+  test('concurrent subscribers share a single storage read', () async {
+    final gate = Completer<void>();
+    storage.readGate = gate.future;
+    final source = create();
+    final first = source.authStateChanges().first;
+    final second = source.authStateChanges().first;
+    await Future<void>.delayed(Duration.zero);
+
+    gate.complete();
+    await Future.wait([first, second]);
+
+    expect(storage.readCount, 1);
+  });
+
+  test('a sign-in during the load wins over the stale read', () async {
+    final gate = Completer<void>();
+    storage.readGate = gate.future;
+    final source = create();
+    final emitted = <String?>[];
+    final sub = source.authStateChanges().listen(
+      (u) => emitted.add(u?.phoneNumber),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final c = await source.sendOtp(phone);
+    await source.verifyOtp(verificationId: c.verificationId, code: '123456');
+    gate.complete();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(emitted, [phone]);
+    expect((await source.authStateChanges().first)?.phoneNumber, phone);
     await sub.cancel();
   });
 

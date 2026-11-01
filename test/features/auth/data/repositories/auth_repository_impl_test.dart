@@ -171,5 +171,20 @@ void main() {
 
       expect(failureOf(results.single), const CacheFailure());
     });
+
+    test('an error does not end the stream; the next user still arrives', () {
+      Stream<AuthUserModel?> source() async* {
+        yield* Stream<AuthUserModel?>.error(const CacheException());
+        yield model;
+      }
+
+      when(() => remote.authStateChanges()).thenAnswer((_) => source());
+
+      return repository.watchAuthState().toList().then((results) {
+        expect(results, hasLength(2));
+        expect(failureOf(results[0]), const CacheFailure());
+        expect((results[1] as Ok).value, testUser);
+      });
+    });
   });
 }

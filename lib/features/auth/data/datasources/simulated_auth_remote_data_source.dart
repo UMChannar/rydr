@@ -37,10 +37,18 @@ class SimulatedAuthRemoteDataSource
   _PendingChallenge? _pending;
   AuthUserModel? _current;
   bool _loaded = false;
+  Future<AuthUserModel?>? _loading;
+  int _writes = 0;
 
   @override
   Stream<AuthUserModel?> authStateChanges() async* {
-    yield await _currentUser();
+    // A failed first read is forwarded as an error event so the generator
+    // survives and still relays later sign-ins.
+    try {
+      yield await _currentUser();
+    } catch (e, st) {
+      yield* Stream<AuthUserModel?>.error(e, st);
+    }
     yield* _controller.stream;
   }
 
@@ -91,8 +99,7 @@ class SimulatedAuthRemoteDataSource
       jsonEncode(user.toMap()),
     );
     _pending = null;
-    _current = user;
-    _loaded = true;
+    _setCurrent(user);
     _controller.add(user);
     return user;
   }
@@ -101,8 +108,7 @@ class SimulatedAuthRemoteDataSource
   Future<void> signOut() async {
     await _simulateLatency();
     await _secureStorage.delete(SecureStorageKeys.simulatedAuthSession);
-    _current = null;
-    _loaded = true;
+    _setCurrent(null);
     _pending = null;
     _controller.add(null);
   }
@@ -112,12 +118,30 @@ class SimulatedAuthRemoteDataSource
 
   Future<void> _simulateLatency() => Future<void>.delayed(latency);
 
-  Future<AuthUserModel?> _currentUser() async {
-    if (!_loaded) {
-      _current = await _loadSession();
+  void _setCurrent(AuthUserModel? user) {
+    _writes++;
+    _current = user;
+    _loaded = true;
+  }
+
+  Future<AuthUserModel?> _currentUser() {
+    if (_loaded) return Future.value(_current);
+    return _loading ??= _load().whenComplete(() => _loading = null);
+  }
+
+  Future<AuthUserModel?> _load() async {
+    final writesAtStart = _writes;
+    try {
+      final loaded = await _loadSession();
+      // A sign-in or sign-out during the read is newer than what we read.
+      if (_writes != writesAtStart) return _current;
+      _current = loaded;
       _loaded = true;
+      return loaded;
+    } catch (_) {
+      if (_writes != writesAtStart) return _current;
+      rethrow;
     }
-    return _current;
   }
 
   Future<AuthUserModel?> _loadSession() async {

@@ -64,6 +64,17 @@ void main() {
   );
 
   blocTest<AuthBloc, AuthState>(
+    'keeps listening after an Err: unauthenticated, then authenticated',
+    setUp: () => stream(const [Err(CacheFailure()), Ok(testUser)]),
+    build: build,
+    act: (b) => b.add(const AuthSubscriptionRequested()),
+    expect: () => [
+      const AuthState(status: AuthStatus.unauthenticated),
+      const AuthState(status: AuthStatus.authenticated, user: testUser),
+    ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
     'authenticated -> unauthenticated after sign out',
     setUp: () => stream(const [Ok(testUser), Ok(null)]),
     build: build,
