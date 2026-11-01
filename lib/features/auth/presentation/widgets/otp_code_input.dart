@@ -59,31 +59,32 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
     final activeIndex = _focusNode.hasFocus
         ? code.length.clamp(0, widget.length - 1)
         : -1;
-    return Semantics(
-      label: context.l10n.otpCodeSemantics(code.length),
-      child: Stack(
-        children: [
-          ExcludeSemantics(
-            child: IgnorePointer(
-              child: Row(
-                children: [
-                  for (var i = 0; i < widget.length; i++) ...[
-                    if (i > 0) const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: OtpDigitBox(
-                        digit: i < code.length ? code[i] : null,
-                        isActive: i == activeIndex,
-                        hasError: widget.hasError,
-                      ),
+    return Stack(
+      children: [
+        ExcludeSemantics(
+          child: IgnorePointer(
+            child: Row(
+              children: [
+                for (var i = 0; i < widget.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: OtpDigitBox(
+                      digit: i < code.length ? code[i] : null,
+                      isActive: i == activeIndex,
+                      hasError: widget.hasError,
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0,
+        ),
+        Positioned.fill(
+          child: Opacity(
+            opacity: 0,
+            alwaysIncludeSemantics: true,
+            child: Semantics(
+              label: context.l10n.otpCodeSemantics(code.length),
               child: TextField(
                 controller: _controller,
                 focusNode: _focusNode,
@@ -99,8 +100,8 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

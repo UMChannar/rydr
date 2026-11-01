@@ -34,6 +34,7 @@ class CountryCodeButton extends StatelessWidget {
         context.l10n.countryName(country.isoCode),
         country.dialCode,
       ),
+      onTap: () => _pick(context),
       excludeSemantics: true,
       child: Material(
         color: context.colorScheme.surface,
