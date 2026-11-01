@@ -7,10 +7,10 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-  final manropeLicense = await rootBundle.loadString(
-    'assets/fonts/manrope/OFL.txt',
-  );
   LicenseRegistry.addLicense(() async* {
+    final manropeLicense = await rootBundle.loadString(
+      'assets/fonts/manrope/OFL.txt',
+    );
     yield LicenseEntryWithLineBreaks(['Manrope'], manropeLicense);
   });
 
