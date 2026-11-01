@@ -206,6 +206,27 @@ void main() {
     await sub.cancel();
   });
 
+  test('a failed load is retried by the next subscriber', () async {
+    final first = create();
+    final c = await first.sendOtp(phone);
+    await first.verifyOtp(verificationId: c.verificationId, code: '123456');
+
+    storage
+      ..readError = const CacheException()
+      ..readCount = 0;
+    final source = create();
+    await expectLater(
+      source.authStateChanges().first,
+      throwsA(isA<CacheException>()),
+    );
+
+    storage.readError = null;
+    final restored = await source.authStateChanges().first;
+
+    expect(restored?.phoneNumber, phone);
+    expect(storage.readCount, 2);
+  });
+
   test('concurrent subscribers share a single storage read', () async {
     final gate = Completer<void>();
     storage.readGate = gate.future;

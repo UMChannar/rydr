@@ -26,6 +26,8 @@ void main() {
       matchesSemantics(
         label: 'Country code: Pakistan +92',
         isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
         hasTapAction: true,
       ),
     );
@@ -34,6 +36,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(Countries.uae.dialCode), findsWidgets);
+    handle.dispose();
+  });
+
+  testWidgets('reads as a disabled button with no tap action when locked', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpLocalized(
+      Scaffold(
+        body: CountryCodeButton(
+          country: Countries.pakistan,
+          onChanged: (_) {},
+          enabled: false,
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.byType(CountryCodeButton)),
+      matchesSemantics(
+        label: 'Country code: Pakistan +92',
+        isButton: true,
+        hasEnabledState: true,
+      ),
+    );
     handle.dispose();
   });
 }

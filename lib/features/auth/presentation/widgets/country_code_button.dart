@@ -32,6 +32,7 @@ class CountryCodeButton extends StatelessWidget {
     final colors = context.appColors;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: context.l10n.countryCodeButtonSemantics(
         context.l10n.countryName(country.isoCode),
         country.dialCode,
