@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/database/db_change_notifier.dart';
+import 'package:rydr/core/di/injection.dart';
+import 'package:rydr/core/network/connectivity_service.dart';
+import 'package:rydr/core/storage/preferences_service.dart';
+import 'package:rydr/core/storage/secure_storage_service.dart';
+import 'package:rydr/core/utils/app_logger.dart';
+import 'package:rydr/core/utils/clock.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+class _MockLogger extends Mock implements AppLogger {}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
+
+  late _MockLogger logger;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    logger = _MockLogger();
+    await sl.reset();
+    await configureDependencies(
+      logger: logger,
+      databasePath: inMemoryDatabasePath,
+    );
+  });
+
+  tearDown(() => sl.reset());
+
+  test('registers the core singletons', () {
+    expect(sl<Clock>(), isA<SystemClock>());
+    expect(sl<Database>().isOpen, isTrue);
+    expect(sl<DbChangeNotifier>(), isA<DbChangeNotifier>());
+    expect(sl<PreferencesService>(), isA<SharedPreferencesService>());
+    expect(sl<AppLogger>(), same(logger));
+  });
+
+  test('registers the platform services lazily', () {
+    expect(sl.isRegistered<SecureStorageService>(), isTrue);
+    expect(sl.isRegistered<ConnectivityService>(), isTrue);
+  });
+
+  test('reset closes the database', () async {
+    final db = sl<Database>();
+
+    await sl.reset();
+
+    expect(db.isOpen, isFalse);
+  });
+}

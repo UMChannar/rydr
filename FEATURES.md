@@ -115,10 +115,21 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: Usage policies: CARTO free for non-commercial use with attribution; OSRM demo server is demo-only (~1 req/s); Nominatim max 1 req/s, identifying User-Agent, no autocomplete, cache results; Photon fair-use, debounce 300ms.
 - 2026-11-01: Backend is mock-first behind the remote datasource interfaces; Firebase is deferred to a swap branch.
 - 2026-11-01: Manrope is bundled as a variable TTF and styles set plain `fontWeight` only (Flutter maps it to the `wght` axis); do not set `fontVariations`.
-- 2026-11-01: Theme preview page is temporary (the router branch removes it or makes it debug-only).
-- 2026-11-01: Error handlers and logger are deferred to the core-infra branch.
+- 2026-11-01: Theme preview page is the initial route at `/dev/theme-preview` until the onboarding branch makes splash the initial route and gates the dev route with `kDebugMode`.
+- 2026-11-01: Error handlers and logger were deferred to core-infra. Done.
 - 2026-11-01: Design source (canvas and screen mockups) lives in `design/`.
 - 2026-11-01: Dark-mode tokens missing from the design (selected surface, accent/success/location containers) are derived low-alpha values, marked "derived: not in design" in `app_palette.dart`.
 - 2026-11-01: Control radius 18 (`AppRadius.control`) was added from the screens; it is not in the original token list.
 - 2026-11-01: DEMO_MODE: until the Firebase swap branch, all remote datasources are mocks regardless of the flag; afterwards DEMO_MODE=true keeps the simulated driver/mocks and false uses Firebase.
 - 2026-11-01: Light-mode control borders and the switch track are below WCAG 3:1 non-text contrast; kept intentionally for design fidelity (revisit in polish).
+- 2026-11-01: `guard`/`guardStream` live in `core/error/guard.dart`; added `UnexpectedFailure` for anything not mapped.
+- 2026-11-01: No `ValidationException`; validation returns `ValidationFailure` directly.
+- 2026-11-01: Failure messages are English defaults on the Failure classes until an l10n pass (a `failure.localized(l10n)` extension later).
+- 2026-11-01: SQLite migration v1 is an empty baseline; each feature adds its own version.
+- 2026-11-01: `SharedPreferences` uses the legacy API so reads stay synchronous.
+- 2026-11-01: `AppBlocObserver` logs bloc and event types only (no state or event contents, to avoid PII).
+- 2026-11-01: `android:allowBackup="false"` is set because `flutter_secure_storage` keys must not be restored from backup.
+- 2026-11-01: Startup failures show a minimal fallback screen (`StartupErrorApp`) with a retry that resets DI and starts again.
+- 2026-11-01: `onDowngrade` deletes and recreates the SQLite file; every table is a cache or local demo data, so this is safe when switching between branches with different migration versions.
+- 2026-11-01: PII-safe logging rule: only `AppException` objects are logged in full (`logFailure`); other errors log type name and stack trace only.
+- 2026-11-01: Android `dataExtractionRules` excludes all data from cloud backup and device transfer (API 31+), alongside `allowBackup=false` for older versions.

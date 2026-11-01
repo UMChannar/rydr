@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/app.dart';
+import 'package:rydr/core/router/app_router.dart';
 
 void main() {
   testWidgets('shows the theme preview page', (tester) async {
-    await tester.pumpWidget(const RydrApp());
+    final router = createAppRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(RydrApp(router: router));
 
     expect(find.text('Theme preview'), findsOneWidget);
   });
@@ -13,7 +16,9 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-    await tester.pumpWidget(const RydrApp());
+    final router = createAppRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(RydrApp(router: router));
 
     final context = tester.element(find.text('Theme preview'));
     expect(Theme.of(context).brightness, Brightness.dark);

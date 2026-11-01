@@ -100,6 +100,24 @@ abstract class AppLocalizations {
   /// **'Rydr'**
   String get appTitle;
 
+  /// Title of the fallback screen shown when app startup fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start Rydr'**
+  String get startupErrorTitle;
+
+  /// Message of the fallback screen shown when app startup fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while starting the app. Please try again.'**
+  String get startupErrorMessage;
+
+  /// Retry button label on the startup failure screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get startupErrorRetry;
+
   /// Title of the temporary theme preview page.
   ///
   /// In en, this message translates to:

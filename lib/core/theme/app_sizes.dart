@@ -8,6 +8,7 @@ abstract final class AppSizes {
   static const double chipHorizontal = 10;
   static const double chipVertical = 6;
   static const double progressHeight = 8;
+  static const double feedbackIcon = 64;
   static const double previewSheetHeight = 200;
   static const Size dragHandle = Size(40, 5);
 }

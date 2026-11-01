@@ -13,6 +13,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Rydr';
 
   @override
+  String get startupErrorTitle => 'Couldn\'t start Rydr';
+
+  @override
+  String get startupErrorMessage =>
+      'Something went wrong while starting the app. Please try again.';
+
+  @override
+  String get startupErrorRetry => 'Try again';
+
+  @override
   String get themePreviewTitle => 'Theme preview';
 
   @override
