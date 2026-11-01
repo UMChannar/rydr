@@ -14,11 +14,13 @@ class DbChangeNotifier {
     if (!_controller.isClosed) _controller.add(table);
   }
 
-  /// Closes the notifier and every stream returned by [watch]. After this,
-  /// [notify] does nothing.
+  /// Closes the notifier and every listened stream returned by [watch]. After
+  /// this, [notify] does nothing and [watch] returns an empty stream.
   Future<void> dispose() async {
+    // Not awaited: a single-subscription close() only completes once the done
+    // event is delivered, which never happens while a listener is paused.
     for (final output in _outputs.toList()) {
-      await output.close();
+      unawaited(output.close());
     }
     _outputs.clear();
     await _controller.close();
@@ -28,10 +30,12 @@ class DbChangeNotifier {
   /// [table].
   ///
   /// The returned stream is single-subscription. Each notification starts its
-  /// own query (notifications are not coalesced); that is fine because
-  /// sqflite serializes queries, so results arrive in order. The stream
-  /// closes when this notifier is disposed.
+  /// own query (notifications are not coalesced). Results arrive in order only
+  /// because sqflite serializes queries; a [query] that does further async work
+  /// after its SQL could deliver a stale result last. The stream closes when
+  /// this notifier is disposed.
   Stream<T> watch<T>(String table, Future<T> Function() query) {
+    if (_controller.isClosed) return const Stream.empty();
     late final StreamController<T> out;
     StreamSubscription<String>? sub;
 
@@ -46,6 +50,11 @@ class DbChangeNotifier {
 
     out = StreamController<T>(
       onListen: () {
+        if (_controller.isClosed) {
+          out.close();
+          return;
+        }
+        _outputs.add(out);
         sub = changes.where((t) => t == table).listen((_) => run());
         run();
       },
@@ -56,7 +65,6 @@ class DbChangeNotifier {
         if (!out.isClosed) await out.close();
       },
     );
-    _outputs.add(out);
     return out.stream;
   }
 }

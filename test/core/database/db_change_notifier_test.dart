@@ -106,6 +106,22 @@ void main() {
       expect(done, isTrue);
     });
 
+    test('dispose completes with a never-listened or paused stream', () async {
+      notifier.watch('t', () async => 1);
+      final paused = notifier.watch('t', () async => 2).listen((_) {});
+      await pump();
+      paused.pause();
+
+      await notifier.dispose().timeout(const Duration(seconds: 1));
+      await paused.cancel();
+    });
+
+    test('watch after dispose emits nothing and closes', () async {
+      await notifier.dispose();
+      final values = await notifier.watch('t', () async => 1).toList();
+      expect(values, isEmpty);
+    });
+
     test('stops after cancel', () async {
       var n = 0;
       final values = <int>[];
