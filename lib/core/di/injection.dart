@@ -1,0 +1,40 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get_it/get_it.dart';
+import 'package:rydr/core/database/app_database.dart';
+import 'package:rydr/core/database/db_change_notifier.dart';
+import 'package:rydr/core/network/connectivity_service.dart';
+import 'package:rydr/core/storage/preferences_service.dart';
+import 'package:rydr/core/storage/secure_storage_service.dart';
+import 'package:rydr/core/utils/app_logger.dart';
+import 'package:rydr/core/utils/clock.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+final sl = GetIt.instance;
+
+Future<void> configureDependencies({required AppLogger logger}) async {
+  final prefs = await SharedPreferences.getInstance();
+  final database = await AppDatabase.open();
+
+  sl
+    ..registerSingleton<AppLogger>(logger)
+    ..registerSingleton<Clock>(const SystemClock())
+    ..registerSingleton<Database>(database)
+    ..registerSingleton<DbChangeNotifier>(DbChangeNotifier())
+    ..registerSingleton<PreferencesService>(SharedPreferencesService(prefs))
+    ..registerLazySingleton<SecureStorageService>(
+      () => const FlutterSecureStorageService(
+        FlutterSecureStorage(
+          iOptions: IOSOptions(
+            accessibility: KeychainAccessibility.first_unlock,
+          ),
+        ),
+      ),
+    )
+    ..registerLazySingleton<ConnectivityService>(
+      () => ConnectivityPlusService(Connectivity()),
+    );
+
+  // Feature registration goes here, e.g. registerAuthFeature(sl);
+}
