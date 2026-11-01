@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/core/theme/preview/theme_preview_page.dart';
+import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
+import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
+import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
+import 'package:rydr/features/auth/presentation/pages/splash_placeholder_page.dart';
 
 typedef RouteGuard = String? Function(String location);
 
@@ -16,13 +20,36 @@ String? resolveRedirect(String location, List<RouteGuard> guards) {
 GoRouter createAppRouter({
   Listenable? refreshListenable,
   List<RouteGuard> guards = const [],
+  String initialLocation = Routes.splash,
 }) {
   return GoRouter(
-    initialLocation: Routes.themePreview,
+    initialLocation: initialLocation,
     refreshListenable: refreshListenable,
     redirect: (context, state) =>
         resolveRedirect(state.matchedLocation, guards),
     routes: [
+      GoRoute(
+        path: Routes.splash,
+        name: Routes.splashName,
+        builder: (context, state) => const SplashPlaceholderPage(),
+      ),
+      GoRoute(
+        path: Routes.phoneEntry,
+        name: Routes.phoneEntryName,
+        builder: (context, state) => const PhoneEntryPage(),
+        routes: [
+          GoRoute(
+            path: Routes.otpVerifySegment,
+            name: Routes.otpVerifyName,
+            builder: (context, state) => const OtpVerifyPage(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.home,
+        name: Routes.homeName,
+        builder: (context, state) => const HomePlaceholderPage(),
+      ),
       GoRoute(
         path: Routes.themePreview,
         name: Routes.themePreviewName,

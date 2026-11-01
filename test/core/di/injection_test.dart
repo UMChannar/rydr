@@ -7,6 +7,9 @@ import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/utils/clock.dart';
+import 'package:rydr/core/utils/ticker.dart';
+import 'package:rydr/features/auth/domain/repositories/auth_repository.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -42,6 +45,19 @@ void main() {
   test('registers the platform services lazily', () {
     expect(sl.isRegistered<SecureStorageService>(), isTrue);
     expect(sl.isRegistered<ConnectivityService>(), isTrue);
+  });
+
+  test('registers the auth feature and the ticker', () {
+    expect(sl.isRegistered<AuthRepository>(), isTrue);
+    expect(sl<Ticker>(), isA<Ticker>());
+  });
+
+  test('reset closes the auth bloc', () async {
+    final bloc = sl<AuthBloc>();
+
+    await sl.reset();
+
+    expect(bloc.isClosed, isTrue);
   });
 
   test('reset closes the database', () async {
