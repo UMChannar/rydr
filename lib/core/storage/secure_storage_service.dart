@@ -42,4 +42,9 @@ final class FlutterSecureStorageService implements SecureStorageService {
 abstract final class SecureStorageKeys {
   /// Mock auth session; removed when the Firebase datasource replaces it.
   static const simulatedAuthSession = 'simulated_auth_session';
+
+  /// Mock `users/{uid}` documents (JSON map of uid to profile). Kept on
+  /// sign-out, like a server-side document; removed when the Firebase
+  /// datasource replaces it.
+  static const simulatedUserProfiles = 'simulated_user_profiles';
 }
