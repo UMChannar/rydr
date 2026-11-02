@@ -12,12 +12,14 @@ class RideTypeOption extends StatelessWidget {
     required this.hint,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
 
   final String label;
   final String hint;
   final bool selected;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +28,17 @@ class RideTypeOption extends StatelessWidget {
     final text = context.textTheme;
     return Semantics(
       container: true,
+      label: label,
+      hint: hint,
       inMutuallyExclusiveGroup: true,
       checked: selected,
       button: true,
-      onTap: onTap,
+      enabled: enabled,
+      onTap: enabled ? onTap : null,
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             constraints: const BoxConstraints(
@@ -61,10 +66,7 @@ class RideTypeOption extends StatelessWidget {
                 ),
                 Text(
                   hint,
-                  style: text.labelSmall?.copyWith(
-                    color: colors.muted,
-                    letterSpacing: 0,
-                  ),
+                  style: text.labelSmall?.copyWith(color: colors.muted),
                   textAlign: TextAlign.center,
                 ),
               ],
