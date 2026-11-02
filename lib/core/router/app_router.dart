@@ -6,6 +6,8 @@ import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
 import 'package:rydr/features/auth/presentation/pages/splash_placeholder_page.dart';
+import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 
 typedef RouteGuard = String? Function(String location);
 
@@ -32,6 +34,16 @@ GoRouter createAppRouter({
         path: Routes.splash,
         name: Routes.splashName,
         builder: (context, state) => const SplashPlaceholderPage(),
+      ),
+      GoRoute(
+        path: Routes.onboarding,
+        name: Routes.onboardingName,
+        builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: Routes.roleSelect,
+        name: Routes.roleSelectName,
+        builder: (context, state) => const RoleSelectPage(),
       ),
       GoRoute(
         path: Routes.phoneEntry,
