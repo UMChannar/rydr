@@ -27,13 +27,20 @@ class SimulatedUserProfileRemoteDataSource
     late final StreamController<UserProfileModel?> controller;
     StreamSubscription<String>? changes;
 
+    // Each read takes a ticket; only the newest read may emit, so a slow
+    // older read can never land after a newer one with a stale value.
+    var latest = 0;
+
     Future<void> emitCurrent() async {
+      final ticket = ++latest;
       try {
         final profile = await _read(uid);
-        if (!controller.isClosed) controller.add(profile);
+        if (ticket == latest && !controller.isClosed) controller.add(profile);
       } catch (e, st) {
         // An error event keeps the stream open for later changes.
-        if (!controller.isClosed) controller.addError(e, st);
+        if (ticket == latest && !controller.isClosed) {
+          controller.addError(e, st);
+        }
       }
     }
 

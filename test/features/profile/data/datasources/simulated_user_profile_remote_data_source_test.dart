@@ -63,6 +63,9 @@ void main() {
 
     firstRead.complete();
     await settle();
+
+    // The older initial read finished last but must not overwrite the role.
+    expect(emitted, [UserRole.driver]);
     await sub.cancel();
   });
 
