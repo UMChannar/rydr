@@ -9,6 +9,7 @@ import 'package:rydr/features/profile/domain/usecases/pick_profile_photo.dart';
 import 'package:rydr/features/profile/domain/usecases/save_user_profile.dart';
 import 'package:rydr/features/profile/domain/usecases/set_user_role.dart';
 import 'package:rydr/features/profile/domain/usecases/watch_user_profile.dart';
+import 'package:rydr/features/profile/presentation/bloc/profile_form_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 
 void registerProfileFeature(GetIt sl) {
@@ -28,6 +29,7 @@ void registerProfileFeature(GetIt sl) {
     ..registerLazySingleton(() => const ProfileValidator())
     ..registerLazySingleton(() => SaveUserProfile(sl(), sl()))
     ..registerLazySingleton(() => PickProfilePhoto(sl(), sl()))
+    ..registerFactory(() => ProfileFormBloc(sl(), sl(), sl()))
     ..registerLazySingleton<UserProfileBloc>(
       () => UserProfileBloc(watchAuthState: sl(), watchUserProfile: sl()),
       dispose: (bloc) => bloc.close(),
