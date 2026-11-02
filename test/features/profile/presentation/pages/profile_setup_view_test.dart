@@ -238,8 +238,21 @@ void main() {
     final handle = tester.ensureSemantics();
     await pump(tester, driverStep2);
 
-    expect(find.bySemanticsLabel('Comfort'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Comfort'));
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Comfort')),
+      matchesSemantics(
+        label: 'Comfort',
+        hint: '2018+',
+        isButton: true,
+        isInMutuallyExclusiveGroup: true,
+        hasCheckedState: true,
+        isChecked: false,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Comfort'));
 
     expect(
       verify(() => bloc.add(captureAny())).captured.single,
@@ -271,6 +284,40 @@ void main() {
     await tester.tap(find.text('Comfort'));
     await tester.tap(find.bySemanticsLabel('Blue'));
     verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('the avatar picker is inert while submitting', (tester) async {
+    await pump(tester, rider.copyWith(status: ProfileFormStatus.submitting));
+
+    await tester.tap(find.byTooltip('Add profile photo'));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Take photo'), findsNothing);
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('step back is locked while submitting', (tester) async {
+    await pump(
+      tester,
+      driverStep2.copyWith(status: ProfileFormStatus.submitting),
+    );
+
+    expect(find.byTooltip('Back'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('system back on step two goes back when not saving', (
+    tester,
+  ) async {
+    await pump(tester, driverStep2);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+
+    verify(() => bloc.add(any(that: isA<ProfileStepBackRequested>())))
+        .called(1);
   });
 
   testWidgets('a save failure is shown in a snackbar', (tester) async {
