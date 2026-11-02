@@ -6,6 +6,7 @@ class FakeSecureStorage implements SecureStorageService {
   int readCount = 0;
   Object? readError;
   Future<void>? readGate;
+  Object? writeError;
 
   @override
   Future<String?> read(String key) async {
@@ -19,7 +20,11 @@ class FakeSecureStorage implements SecureStorageService {
   }
 
   @override
-  Future<void> write(String key, String value) async => values[key] = value;
+  Future<void> write(String key, String value) async {
+    final error = writeError;
+    if (error != null) throw error;
+    values[key] = value;
+  }
 
   @override
   Future<void> delete(String key) async => values.remove(key);

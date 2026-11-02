@@ -97,21 +97,15 @@ class SimulatedUserProfileRemoteDataSource
       throw const ServerException('Role mismatch');
     }
 
-    var photoName = stored?.photoUrl;
+    final oldName = stored?.photoUrl;
+    var photoName = oldName;
+    File? copied;
     if (newPhotoPath != null) {
       final dir = Directory(await _photoDirectory());
       await dir.create(recursive: true);
       final safeUid = profile.uid.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
       final newName = '${safeUid}_${const Uuid().v4()}.jpg';
-      await File(newPhotoPath).copy(p.join(dir.path, newName));
-      final oldName = photoName;
-      if (oldName != null) {
-        try {
-          await File(p.join(dir.path, p.basename(oldName))).delete();
-        } on FileSystemException {
-          // A missing old photo is not worth failing the save.
-        }
-      }
+      copied = await File(newPhotoPath).copy(p.join(dir.path, newName));
       photoName = newName;
     }
 
@@ -123,10 +117,21 @@ class SimulatedUserProfileRemoteDataSource
       photoUrl: photoName,
       driver: profile.driver,
     ).toMap();
-    await _secureStorage.write(
-      SecureStorageKeys.simulatedUserProfiles,
-      jsonEncode(profiles),
-    );
+    try {
+      await _secureStorage.write(
+        SecureStorageKeys.simulatedUserProfiles,
+        jsonEncode(profiles),
+      );
+    } catch (_) {
+      await _deleteQuietly(copied);
+      rethrow;
+    }
+
+    if (copied != null && oldName != null) {
+      await _deleteQuietly(
+        File(p.join(p.dirname(copied.path), p.basename(oldName))),
+      );
+    }
     if (!_changes.isClosed) _changes.add(profile.uid);
   }
 
@@ -142,6 +147,14 @@ class SimulatedUserProfileRemoteDataSource
     return profile.copyWith(
       photoUrl: Uri.file(p.join(dir, p.basename(name))).toString(),
     );
+  }
+
+  Future<void> _deleteQuietly(File? file) async {
+    try {
+      await file?.delete();
+    } on FileSystemException {
+      // A leftover photo is not worth failing the save.
+    }
   }
 
   Future<String> _photoDirectory() async =>

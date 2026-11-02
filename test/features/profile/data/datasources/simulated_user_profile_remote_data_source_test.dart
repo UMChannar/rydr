@@ -301,6 +301,32 @@ void main() {
       expect(second.readAsStringSync(), 'two');
     });
 
+    test('a failed write keeps the old photo and the stored record', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.rider);
+      await source.saveProfile(
+        riderModel(),
+        newPhotoPath: pickedPhoto('one').path,
+      );
+      final first = storedFile(await source.watchProfile('uid-1').first);
+      final recordBefore = storage.values[key];
+      final photosDir = Directory(p.dirname(first.path));
+      storage.writeError = StateError('disk full');
+
+      await expectLater(
+        source.saveProfile(
+          riderModel(),
+          newPhotoPath: pickedPhoto('two').path,
+        ),
+        throwsStateError,
+      );
+
+      expect(first.existsSync(), isTrue);
+      expect(first.readAsStringSync(), 'one');
+      expect(storage.values[key], recordBefore);
+      expect(photosDir.listSync(), hasLength(1));
+    });
+
     test('a legacy profile with only a role still reads', () async {
       storage.values[key] = '{"uid-1": {"uid": "uid-1", "role": "rider"}}';
 
