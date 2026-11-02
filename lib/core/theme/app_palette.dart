@@ -7,6 +7,14 @@ abstract final class AppPalette {
   static const Color white = Color(0xFFFFFFFF);
   static const Color transparent = Color(0x00000000);
 
+  // Vehicle colours: the real paint colour, so identical in both themes.
+  static const Color vehicleWhite = Color(0xFFFFFFFF);
+  static const Color vehicleBlack = Color(0xFF16150F);
+  static const Color vehicleSilver = Color(0xFFBDBDB8);
+  static const Color vehicleGrey = Color(0xFF6B6860);
+  static const Color vehicleRed = Color(0xFFB3261E);
+  static const Color vehicleBlue = Color(0xFF2152CC);
+
   // Light
   static const Color lightBackground = Color(0xFFF7F6F2);
   static const Color lightSurface = Color(0xFFFFFFFF);

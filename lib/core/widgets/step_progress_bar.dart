@@ -10,11 +10,15 @@ class StepProgressBar extends StatelessWidget {
     required this.current,
     required this.total,
     required this.semanticsLabel,
+    this.activeColor,
   });
 
   final int current;
   final int total;
   final String semanticsLabel;
+
+  /// Defaults to the strong ink color.
+  final Color? activeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,9 @@ class StepProgressBar extends StatelessWidget {
                   duration: const Duration(milliseconds: 250),
                   height: AppSizes.stepBarHeight,
                   decoration: BoxDecoration(
-                    color: i < current ? colors.strong : colors.outline,
+                    color: i < current
+                        ? activeColor ?? colors.strong
+                        : colors.outline,
                     borderRadius: BorderRadius.circular(
                       AppSizes.stepBarHeight / 2,
                     ),
