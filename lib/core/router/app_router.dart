@@ -5,7 +5,10 @@ import 'package:rydr/core/theme/preview/theme_preview_page.dart';
 import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
-import 'package:rydr/features/auth/presentation/pages/splash_placeholder_page.dart';
+import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
+import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:rydr/features/profile/domain/entities/user_role.dart';
 
 typedef RouteGuard = String? Function(String location);
 
@@ -31,7 +34,17 @@ GoRouter createAppRouter({
       GoRoute(
         path: Routes.splash,
         name: Routes.splashName,
-        builder: (context, state) => const SplashPlaceholderPage(),
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: Routes.onboarding,
+        name: Routes.onboardingName,
+        builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: Routes.roleSelect,
+        name: Routes.roleSelectName,
+        builder: (context, state) => const RoleSelectPage(),
       ),
       GoRoute(
         path: Routes.phoneEntry,
@@ -46,15 +59,23 @@ GoRouter createAppRouter({
         ],
       ),
       GoRoute(
-        path: Routes.home,
-        name: Routes.homeName,
-        builder: (context, state) => const HomePlaceholderPage(),
+        path: Routes.riderHome,
+        name: Routes.riderHomeName,
+        builder: (context, state) =>
+            const HomePlaceholderPage(role: UserRole.rider),
       ),
       GoRoute(
-        path: Routes.themePreview,
-        name: Routes.themePreviewName,
-        builder: (context, state) => const ThemePreviewPage(),
+        path: Routes.driverHome,
+        name: Routes.driverHomeName,
+        builder: (context, state) =>
+            const HomePlaceholderPage(role: UserRole.driver),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: Routes.themePreview,
+          name: Routes.themePreviewName,
+          builder: (context, state) => const ThemePreviewPage(),
+        ),
     ],
   );
 }

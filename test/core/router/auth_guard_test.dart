@@ -7,7 +7,8 @@ void main() {
   const splash = Routes.splash;
   const phone = Routes.phoneEntry;
   const otp = Routes.otpVerify;
-  const home = Routes.home;
+  const home = Routes.riderHome;
+  const onboarding = Routes.onboarding;
   const preview = Routes.themePreview;
   const authors = '/authors';
 
@@ -20,6 +21,7 @@ void main() {
       home: splash,
       preview: splash,
       authors: splash,
+      onboarding: null,
     },
     AuthStatus.unauthenticated: {
       splash: phone,
@@ -28,14 +30,16 @@ void main() {
       home: phone,
       preview: phone,
       authors: phone,
+      onboarding: null,
     },
     AuthStatus.authenticated: {
-      splash: home,
-      phone: home,
-      otp: home,
+      splash: null,
+      phone: splash,
+      otp: splash,
       home: null,
       preview: null,
       authors: null,
+      onboarding: null,
     },
   };
 

@@ -7,6 +7,7 @@ import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
+import 'package:rydr/features/profile/domain/entities/user_role.dart';
 
 import '../../../../helpers/pump_localized.dart';
 import '../../auth_fixtures.dart';
@@ -19,12 +20,16 @@ void main() {
 
   setUp(() => bloc = _MockAuthBloc());
 
-  Future<void> pump(WidgetTester tester, AuthState state) {
+  Future<void> pump(
+    WidgetTester tester,
+    AuthState state, {
+    UserRole role = UserRole.rider,
+  }) {
     when(() => bloc.state).thenReturn(state);
     return tester.pumpLocalized(
       BlocProvider<AuthBloc>.value(
         value: bloc,
-        child: const HomePlaceholderPage(),
+        child: HomePlaceholderPage(role: role),
       ),
     );
   }
@@ -52,4 +57,19 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Sign out'), findsNothing);
   });
+
+  for (final entry in {
+    UserRole.rider: 'Signed in as a rider',
+    UserRole.driver: 'Signed in as a driver',
+  }.entries) {
+    testWidgets('shows the ${entry.key.name} role', (tester) async {
+      await pump(
+        tester,
+        const AuthState(status: AuthStatus.authenticated, user: testUser),
+        role: entry.key,
+      );
+
+      expect(find.text(entry.value), findsOneWidget);
+    });
+  }
 }

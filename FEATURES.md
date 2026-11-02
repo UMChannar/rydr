@@ -10,9 +10,9 @@
 ---
 
 ## 1. Onboarding & Auth
-- [ ] Splash → 3-slide onboarding (book, track, pay)
+- [x] Splash → 3-slide onboarding (book, track, pay)
 - [x] Phone OTP login (Firebase Auth); country code picker
-- [ ] First login: choose role **Rider** or **Driver**
+- [x] First login: choose role **Rider** or **Driver**
 - [ ] Rider profile: name, photo, email (optional)
 - [ ] Driver profile: name, photo, CNIC/licence no. (text only), vehicle make/model/color/plate, ride type
 - [ ] Location permission screen with rationale + "open settings" fallback
@@ -115,7 +115,7 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: Usage policies: CARTO free for non-commercial use with attribution; OSRM demo server is demo-only (~1 req/s); Nominatim max 1 req/s, identifying User-Agent, no autocomplete, cache results; Photon fair-use, debounce 300ms.
 - 2026-11-01: Backend is mock-first behind the remote datasource interfaces; Firebase is deferred to a swap branch.
 - 2026-11-01: Manrope is bundled as a variable TTF and styles set plain `fontWeight` only (Flutter maps it to the `wght` axis); do not set `fontVariations`.
-- 2026-11-01: Theme preview page is the initial route at `/dev/theme-preview` until the onboarding branch makes splash the initial route and gates the dev route with `kDebugMode`.
+- 2026-11-01: Theme preview page is the initial route at `/dev/theme-preview` until the onboarding branch makes splash the initial route and gates the dev route with `kDebugMode`. Resolved 2026-11-02: splash is the initial route and the dev route is debug-only.
 - 2026-11-01: Error handlers and logger were deferred to core-infra. Done.
 - 2026-11-01: Design source (canvas and screen mockups) lives in `design/`.
 - 2026-11-01: Dark-mode tokens missing from the design (selected surface, accent/success/location containers) are derived low-alpha values, marked "derived: not in design" in `app_palette.dart`.
@@ -139,3 +139,11 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-01: `AuthBloc` is used instead of `AuthCubit` (section 7 of the project conventions) because it consumes the auth stream; it is an app-scoped lazy singleton.
 - 2026-11-01: `AuthFailure` messages for auth error codes are English strings in core, not ARB, matching the other failure messages.
 - 2026-11-01: On a startup retry the router and `GoRouterRefreshStream` are not disposed. This is harmless because a retry only happens when startup failed before `runApp`, and `sl.reset()` closes `AuthBloc`.
+- 2026-11-02: A minimal `profile` feature owns the user role for now (`UserProfile(uid, role)`, app-scoped `UserProfileBloc`); the rest of the profile (name, photo, vehicle) comes in the profile branches.
+- 2026-11-02: The simulated `users/{uid}` document lives in secure storage and survives sign-out (like a server document). It is temporary and becomes Firestore `users/{uid}` in the Firebase swap; the write-once role rule must be enforced in `firestore.rules` then.
+- 2026-11-02: Onboarding comes before auth: splash, then slides (only if not seen), then phone login, then role select (only if the profile has no role), then the role home. Skip and Get started both set `onboarding_seen`. There is no artificial minimum splash delay; a profile load failure shows a message with retry on the splash.
+- 2026-11-02: `/home` is split into TEMPORARY `/rider` and `/driver` placeholders until the shells exist.
+- 2026-11-02: The onboarding repository uses `PreferencesService` directly (it is already the storage abstraction), so there is no onboarding datasource.
+- 2026-11-02: Onboarding slide previews are decorative: they use a fixed canvas scaled down to fit, ignore text scale and are hidden from screen readers.
+- 2026-11-02: If saving the `onboarding_seen` flag fails, onboarding still continues to the phone screen (the cubit completes with the failure attached and `guard` has logged it). Worst case, the slides show again on the next launch.
+- 2026-11-02: At the Firebase swap, `UserProfileBloc` should keep the last good profile on a transient stream error instead of turning the gate unknown, which would currently boot a signed-in user back to the splash.

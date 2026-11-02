@@ -10,6 +10,8 @@ import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/auth_injection.dart';
+import 'package:rydr/features/onboarding/onboarding_injection.dart';
+import 'package:rydr/features/profile/profile_injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -43,4 +45,6 @@ Future<void> configureDependencies({
     );
 
   registerAuthFeature(sl);
+  registerProfileFeature(sl);
+  registerOnboardingFeature(sl);
 }
