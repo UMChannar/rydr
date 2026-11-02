@@ -50,11 +50,12 @@ GoRouter createAppRouter({
         name: Routes.homeName,
         builder: (context, state) => const HomePlaceholderPage(),
       ),
-      GoRoute(
-        path: Routes.themePreview,
-        name: Routes.themePreviewName,
-        builder: (context, state) => const ThemePreviewPage(),
-      ),
+      if (kDebugMode)
+        GoRoute(
+          path: Routes.themePreview,
+          name: Routes.themePreviewName,
+          builder: (context, state) => const ThemePreviewPage(),
+        ),
     ],
   );
 }

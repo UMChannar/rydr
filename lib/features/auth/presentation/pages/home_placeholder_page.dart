@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -49,10 +50,11 @@ class HomePlaceholderPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                TextButton(
-                  onPressed: () => context.push(Routes.themePreview),
-                  child: Text(l10n.homePlaceholderThemePreview),
-                ),
+                if (kDebugMode)
+                  TextButton(
+                    onPressed: () => context.push(Routes.themePreview),
+                    child: Text(l10n.homePlaceholderThemePreview),
+                  ),
               ],
             ),
           ),
