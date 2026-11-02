@@ -34,7 +34,7 @@ class DriverEtaPreviewCard extends StatelessWidget {
                   child: Text(
                     l10n.onboardingPreviewDriverInitials,
                     style: text.titleMedium?.copyWith(
-                      color: context.colorScheme.primary,
+                      color: colors.onStrongAccent,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

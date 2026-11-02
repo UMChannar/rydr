@@ -21,7 +21,7 @@ class TrackSlideVisual extends StatelessWidget {
             Positioned.fill(
               child: CustomPaint(
                 painter: MockMapPainter(
-                  roadColor: colors.surface,
+                  roadColor: colors.mapRouteTravelled,
                   routeColor: colors.mapRoute,
                   routeCasingColor: colors.mapRouteCasing,
                 ),

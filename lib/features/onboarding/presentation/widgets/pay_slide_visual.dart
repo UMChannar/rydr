@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rydr/core/theme/app_opacity.dart';
 import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
@@ -26,7 +27,9 @@ class PaySlideVisual extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: scheme.primary.withValues(alpha: 0.18),
+                  color: scheme.primary.withValues(
+                    alpha: AppOpacity.tintStrong,
+                  ),
                 ),
                 child: const SizedBox.square(
                   dimension: AppSizes.previewDecorLarge,

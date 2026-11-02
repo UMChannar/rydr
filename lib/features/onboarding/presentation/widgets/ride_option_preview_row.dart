@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rydr/core/theme/app_opacity.dart';
 import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
@@ -31,7 +32,7 @@ class RideOptionPreviewRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: highlighted
             ? scheme.primary
-            : colors.onStrong.withValues(alpha: 0.08),
+            : colors.onStrong.withValues(alpha: AppOpacity.tintFaint),
         borderRadius: BorderRadius.circular(AppRadius.control),
       ),
       child: Padding(
@@ -42,14 +43,14 @@ class RideOptionPreviewRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: highlighted
                     ? colors.strong
-                    : colors.onStrong.withValues(alpha: 0.1),
+                    : colors.onStrong.withValues(alpha: AppOpacity.tintSoft),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: SizedBox.square(
                 dimension: AppSizes.previewIconTile,
                 child: Icon(
                   icon,
-                  color: highlighted ? scheme.primary : colors.onStrong,
+                  color: highlighted ? colors.onStrongAccent : colors.onStrong,
                 ),
               ),
             ),
@@ -69,7 +70,9 @@ class RideOptionPreviewRow extends StatelessWidget {
                     Text(
                       subtitle!,
                       style: text.bodySmall?.copyWith(
-                        color: foreground.withValues(alpha: 0.7),
+                        color: foreground.withValues(
+                          alpha: AppOpacity.secondaryText,
+                        ),
                       ),
                     ),
                 ],

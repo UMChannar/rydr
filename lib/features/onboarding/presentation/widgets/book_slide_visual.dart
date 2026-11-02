@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rydr/core/theme/app_opacity.dart';
 import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
@@ -26,7 +27,7 @@ class BookSlideVisual extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: scheme.primary.withValues(alpha: 0.1),
+                  color: scheme.primary.withValues(alpha: AppOpacity.tintSoft),
                 ),
                 child: const SizedBox.square(
                   dimension: AppSizes.previewDecorLarge,
@@ -40,7 +41,9 @@ class BookSlideVisual extends StatelessWidget {
                 children: [
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.onStrong.withValues(alpha: 0.12),
+                      color: colors.onStrong.withValues(
+                        alpha: AppOpacity.tintMedium,
+                      ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: SizedBox(
@@ -51,7 +54,7 @@ class BookSlideVisual extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.search, color: scheme.primary),
+                            Icon(Icons.search, color: colors.onStrongAccent),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Text(

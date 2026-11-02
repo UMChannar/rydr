@@ -1,0 +1,8 @@
+/// Named alpha values for tints drawn over theme-adaptive colors.
+abstract final class AppOpacity {
+  static const double tintFaint = 0.08;
+  static const double tintSoft = 0.1;
+  static const double tintMedium = 0.12;
+  static const double tintStrong = 0.18;
+  static const double secondaryText = 0.7;
+}
