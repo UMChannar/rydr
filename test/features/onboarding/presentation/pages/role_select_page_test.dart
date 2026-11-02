@@ -9,32 +9,31 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
-import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
-import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/widgets/role_option_card.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
 import 'package:rydr/features/profile/domain/usecases/set_user_role.dart';
 import 'package:rydr/features/profile/domain/usecases/set_user_role_params.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_state.dart';
 
 import '../../../../helpers/pump_localized.dart';
-import '../../../auth/auth_fixtures.dart';
 
-class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
-    implements AuthBloc {}
+class _MockUserProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
+    implements UserProfileBloc {}
 
 class _MockSetUserRole extends Mock implements SetUserRole {}
 
 void main() {
-  late _MockAuthBloc authBloc;
+  late _MockUserProfileBloc profileBloc;
   late _MockSetUserRole setUserRole;
 
   setUp(() async {
-    authBloc = _MockAuthBloc();
-    when(() => authBloc.state).thenReturn(
-      const AuthState(status: AuthStatus.authenticated, user: testUser),
+    profileBloc = _MockUserProfileBloc();
+    when(() => profileBloc.state).thenReturn(
+      const UserProfileState(status: UserProfileStatus.success, uid: 'uid-1'),
     );
     setUserRole = _MockSetUserRole();
     registerFallbackValue(
@@ -61,8 +60,8 @@ void main() {
     bool dark = false,
     double textScale = 1,
   }) => tester.pumpLocalized(
-    BlocProvider<AuthBloc>.value(
-      value: authBloc,
+    BlocProvider<UserProfileBloc>.value(
+      value: profileBloc,
       child: const RoleSelectPage(),
     ),
     dark: dark,

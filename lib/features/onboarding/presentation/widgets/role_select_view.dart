@@ -4,11 +4,11 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/widgets/app_button.dart';
 import 'package:rydr/core/widgets/step_progress_bar.dart';
-import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_state.dart';
 import 'package:rydr/features/onboarding/presentation/widgets/role_option_card.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 
 class RoleSelectView extends StatelessWidget {
   const RoleSelectView({super.key});
@@ -75,7 +75,7 @@ class RoleSelectView extends StatelessWidget {
                             : l10n.roleContinueAsDriver,
                         isLoading: state.isBusy,
                         onPressed: () {
-                          final uid = context.read<AuthBloc>().state.user?.uid;
+                          final uid = context.read<UserProfileBloc>().state.uid;
                           if (uid != null) cubit.submitted(uid: uid);
                         },
                       ),

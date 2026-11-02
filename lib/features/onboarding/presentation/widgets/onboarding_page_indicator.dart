@@ -18,6 +18,7 @@ class OnboardingPageIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Semantics(
+      liveRegion: true,
       label: context.l10n.onboardingSlideSemantics(current + 1, count),
       child: ExcludeSemantics(
         child: Row(
