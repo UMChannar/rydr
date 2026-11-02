@@ -9,10 +9,13 @@ import 'package:rydr/core/widgets/app_button.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
+import 'package:rydr/features/profile/domain/entities/user_role.dart';
 
 /// TEMPORARY: replaced by the role-based home shells in a later branch.
 class HomePlaceholderPage extends StatelessWidget {
-  const HomePlaceholderPage({super.key});
+  const HomePlaceholderPage({super.key, required this.role});
+
+  final UserRole role;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +41,16 @@ class HomePlaceholderPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  l10n.homePlaceholderSignedInAs(phone),
+                  switch (role) {
+                    UserRole.rider => l10n.homeSignedInAsRider,
+                    UserRole.driver => l10n.homeSignedInAsDriver,
+                  },
                   style: context.textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.homePlaceholderSignedInAs(phone),
+                  style: context.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 AppButton(

@@ -9,8 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/router/app_router.dart';
-import 'package:rydr/core/router/auth_guard.dart';
-import 'package:rydr/core/router/go_router_refresh_stream.dart';
+import 'package:rydr/core/router/app_guards.dart';
 import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/core/theme/app_theme.dart';
 import 'package:rydr/core/usecase/usecase.dart';
@@ -27,13 +26,29 @@ import 'package:rydr/features/auth/presentation/bloc/phone_entry_bloc.dart';
 import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
-import 'package:rydr/features/auth/presentation/pages/splash_placeholder_page.dart';
+import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
+import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
+import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
+import 'package:rydr/features/profile/domain/entities/user_profile.dart';
+import 'package:rydr/features/profile/domain/entities/user_role.dart';
+import 'package:rydr/features/profile/domain/usecases/set_user_role.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_state.dart';
+import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/l10n/app_localizations.dart';
 
 import '../../features/auth/auth_fixtures.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
+
+class _MockProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
+    implements UserProfileBloc {}
+
+class _MockPreferences extends Mock implements PreferencesService {}
+
+class _MockSetUserRole extends Mock implements SetUserRole {}
 
 class _MockSendOtp extends Mock implements SendOtp {}
 
@@ -59,10 +74,28 @@ void main() {
     user: testUser,
   );
 
+  const profileLoading = UserProfileState(
+    status: UserProfileStatus.loading,
+    uid: 'uid-1',
+  );
+  const needsRole = UserProfileState(
+    status: UserProfileStatus.success,
+    uid: 'uid-1',
+    profile: UserProfile(uid: 'uid-1'),
+  );
+  const riderProfile = UserProfileState(
+    status: UserProfileStatus.success,
+    uid: 'uid-1',
+    profile: UserProfile(uid: 'uid-1', role: UserRole.rider),
+  );
+
   late _MockAuthBloc authBloc;
+  late _MockProfileBloc profileBloc;
   late StreamController<AuthState> states;
+  late StreamController<UserProfileState> profileStates;
   late AuthState current;
-  late GoRouterRefreshStream refresh;
+  late UserProfileState currentProfile;
+  late Listenable refresh;
   late GoRouter router;
 
   setUp(() async {
@@ -85,7 +118,8 @@ void main() {
           sendOtp: _MockSendOtp(),
           ticker: const _SilentTicker(),
         ),
-      );
+      )
+      ..registerFactory(() => RoleSelectCubit(setUserRole: _MockSetUserRole()));
 
     current = unknown;
     states = StreamController<AuthState>.broadcast();
@@ -93,20 +127,34 @@ void main() {
     when(() => authBloc.state).thenAnswer((_) => current);
     when(() => authBloc.stream).thenAnswer((_) => states.stream);
 
+    currentProfile = const UserProfileState();
+    profileStates = StreamController<UserProfileState>.broadcast();
+    profileBloc = _MockProfileBloc();
+    when(() => profileBloc.state).thenAnswer((_) => currentProfile);
+    when(() => profileBloc.stream).thenAnswer((_) => profileStates.stream);
+
+    final prefs = _MockPreferences();
+    when(() => prefs.onboardingSeen).thenReturn(true);
+
     // Same wiring as bootstrap.dart.
-    refresh = GoRouterRefreshStream(
-      authBloc.stream.map((state) => state.status).distinct(),
+    refresh = appRefreshListenable(
+      authBloc: authBloc,
+      profileBloc: profileBloc,
     );
     router = createAppRouter(
       refreshListenable: refresh,
-      guards: [authGuard(() => authBloc.state.status)],
+      guards: appGuards(
+        authBloc: authBloc,
+        profileBloc: profileBloc,
+        prefs: prefs,
+      ),
     );
   });
 
   tearDown(() async {
     router.dispose();
-    refresh.dispose();
     await states.close();
+    await profileStates.close();
     await sl.reset();
   });
 
@@ -116,14 +164,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('auth status drives the whole redirect flow', (tester) async {
+  Future<void> emitProfile(WidgetTester tester, UserProfileState state) async {
+    currentProfile = state;
+    profileStates.add(state);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('auth and profile state drive the whole redirect flow', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      BlocProvider<AuthBloc>.value(
-        value: authBloc,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<UserProfileBloc>.value(value: profileBloc),
+        ],
         child: MaterialApp.router(
           theme: AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -135,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Session still loading: stay on the splash.
-    expect(find.byType(SplashPlaceholderPage), findsOneWidget);
+    expect(find.byType(SplashPage), findsOneWidget);
 
     await emit(tester, unauthenticated);
     expect(find.byType(PhoneEntryPage), findsOneWidget);
@@ -144,11 +203,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(OtpVerifyPage), findsOneWidget);
 
+    // Signed in but the profile is still loading: back to the splash.
     await emit(tester, authenticated);
-    expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.byType(SplashPage), findsOneWidget);
     expect(find.byType(OtpVerifyPage), findsNothing);
 
+    await emitProfile(tester, profileLoading);
+    expect(find.byType(SplashPage), findsOneWidget);
+
+    // Profile without a role: role select.
+    await emitProfile(tester, needsRole);
+    expect(find.byType(RoleSelectPage), findsOneWidget);
+
+    // Role saved: the matching home.
+    await emitProfile(tester, riderProfile);
+    expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.byType(RoleSelectPage), findsNothing);
+
     await emit(tester, unauthenticated);
+    await emitProfile(tester, const UserProfileState());
     expect(find.byType(PhoneEntryPage), findsOneWidget);
     expect(find.byType(HomePlaceholderPage), findsNothing);
   });

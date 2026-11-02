@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rydr/core/router/role_gate.dart';
+import 'package:rydr/core/router/role_guard.dart';
+import 'package:rydr/core/router/routes.dart';
+
+void main() {
+  const splash = Routes.splash;
+  const role = Routes.roleSelect;
+  const rider = Routes.riderHome;
+  const riderDeep = '/rider/trips';
+  const driver = Routes.driverHome;
+  const driverDeep = '/driver/earnings';
+
+  // Locations the role guard never touches.
+  const outside = [
+    Routes.phoneEntry,
+    Routes.otpVerify,
+    Routes.themePreview,
+    Routes.onboarding,
+    '/authors',
+    '/riders',
+    '/roles',
+    '/drivers',
+  ];
+
+  // gate -> location (inside the signed-in area) -> expected redirect.
+  final table = <RoleGate, Map<String, String?>>{
+    RoleGate.signedOut: {
+      splash: null,
+      role: null,
+      rider: null,
+      riderDeep: null,
+      driver: null,
+      driverDeep: null,
+    },
+    RoleGate.unknown: {
+      splash: null,
+      role: splash,
+      rider: splash,
+      riderDeep: splash,
+      driver: splash,
+      driverDeep: splash,
+    },
+    RoleGate.needsRole: {
+      splash: role,
+      role: null,
+      rider: role,
+      riderDeep: role,
+      driver: role,
+      driverDeep: role,
+    },
+    RoleGate.rider: {
+      splash: rider,
+      role: rider,
+      rider: null,
+      riderDeep: null,
+      driver: rider,
+      driverDeep: rider,
+    },
+    RoleGate.driver: {
+      splash: driver,
+      role: driver,
+      rider: driver,
+      riderDeep: driver,
+      driver: null,
+      driverDeep: null,
+    },
+  };
+
+  for (final gate in table.entries) {
+    group('${gate.key}', () {
+      for (final entry in gate.value.entries) {
+        test('${entry.key} -> ${entry.value}', () {
+          expect(
+            roleRedirect(location: entry.key, gate: gate.key),
+            entry.value,
+          );
+        });
+      }
+
+      for (final location in outside) {
+        test('$location is left alone', () {
+          expect(roleRedirect(location: location, gate: gate.key), isNull);
+        });
+      }
+    });
+  }
+
+  test('roleGuard reads the gate on every call', () {
+    var gate = RoleGate.unknown;
+    final guard = roleGuard(() => gate);
+
+    expect(guard(rider), splash);
+
+    gate = RoleGate.rider;
+    expect(guard(rider), isNull);
+  });
+}

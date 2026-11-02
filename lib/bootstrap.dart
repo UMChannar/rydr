@@ -5,14 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rydr/app.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/router/app_router.dart';
-import 'package:rydr/core/router/auth_guard.dart';
-import 'package:rydr/core/router/go_router_refresh_stream.dart';
+import 'package:rydr/core/router/app_guards.dart';
 import 'package:rydr/core/storage/first_run_cleanup.dart';
 import 'package:rydr/core/utils/app_bloc_observer.dart';
 import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/widgets/startup_error_app.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,16 +64,26 @@ Future<void> _start(AppLogger logger) async {
     // The session is read from secure storage, so this must come after the
     // first-run reset above.
     final authBloc = sl<AuthBloc>()..add(const AuthSubscriptionRequested());
+    final profileBloc = sl<UserProfileBloc>()
+      ..add(const UserProfileSubscriptionRequested());
     final router = createAppRouter(
-      refreshListenable: GoRouterRefreshStream(
-        authBloc.stream.map((state) => state.status).distinct(),
+      refreshListenable: appRefreshListenable(
+        authBloc: authBloc,
+        profileBloc: profileBloc,
       ),
-      guards: [authGuard(() => authBloc.state.status)],
+      guards: appGuards(
+        authBloc: authBloc,
+        profileBloc: profileBloc,
+        prefs: sl(),
+      ),
     );
 
     runApp(
-      BlocProvider<AuthBloc>.value(
-        value: authBloc,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<UserProfileBloc>.value(value: profileBloc),
+        ],
         child: RydrApp(router: router),
       ),
     );
