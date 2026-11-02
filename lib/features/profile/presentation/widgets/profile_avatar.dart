@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 
 /// Up to two initials from [name], or an empty string.
@@ -52,7 +53,7 @@ class ProfileAvatar extends StatelessWidget {
             : Text(
                 initials,
                 style:
-                    (size >= 80
+                    (size >= AppSizes.avatarInitialsLarge
                             ? context.textTheme.headlineMedium
                             : context.textTheme.titleLarge)
                         ?.copyWith(color: colors.onStrongAccent),

@@ -59,7 +59,7 @@ class DriverSetupHeader extends StatelessWidget {
                   color: colors.muted,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm - 2),
+              const SizedBox(height: AppSizes.stepLabelGap),
               StepProgressBar(
                 current: step,
                 total: _total,

@@ -40,5 +40,8 @@ abstract final class AppSizes {
   static const double colorSwatchRing = 44;
   static const double colorSwatchDot = 36;
   static const double backButton = 48;
+  static const double stepLabelGap = 6;
+  static const double avatarBadgeBorder = 3;
+  static const double avatarInitialsLarge = 80;
   static const Size dragHandle = Size(40, 5);
 }
