@@ -10,6 +10,8 @@ import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/domain/repositories/auth_repository.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/profile/domain/repositories/user_profile_repository.dart';
+import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -50,6 +52,11 @@ void main() {
   test('registers the auth feature and the ticker', () {
     expect(sl.isRegistered<AuthRepository>(), isTrue);
     expect(sl<Ticker>(), isA<Ticker>());
+  });
+
+  test('registers the profile feature as an app-scoped bloc', () {
+    expect(sl.isRegistered<UserProfileRepository>(), isTrue);
+    expect(sl<UserProfileBloc>(), same(sl<UserProfileBloc>()));
   });
 
   test('reset closes the auth bloc', () async {
