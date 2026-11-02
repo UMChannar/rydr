@@ -7,4 +7,9 @@ abstract interface class UserProfileRemoteDataSource {
 
   /// Throws a `ServerException` when the user already has a role.
   Future<void> setRole(String uid, UserRole role);
+
+  /// Stores the profile details and keeps the stored role. Throws a
+  /// `ServerException` when no role is stored yet or [profile] has another
+  /// one. A non-null [newPhotoPath] replaces the stored photo.
+  Future<void> saveProfile(UserProfileModel profile, {String? newPhotoPath});
 }

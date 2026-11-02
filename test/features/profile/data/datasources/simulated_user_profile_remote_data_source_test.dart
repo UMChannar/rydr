@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/features/profile/data/datasources/simulated_user_profile_remote_data_source.dart';
+import 'package:rydr/features/profile/data/models/user_profile_model.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
 
 import '../../../../helpers/fake_secure_storage.dart';
+import '../../profile_fixtures.dart';
 
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
@@ -14,14 +18,36 @@ void main() {
   const key = SecureStorageKeys.simulatedUserProfiles;
 
   late FakeSecureStorage storage;
+  late Directory documents;
+  late Directory scratch;
 
   SimulatedUserProfileRemoteDataSource create() =>
       SimulatedUserProfileRemoteDataSource(
         secureStorage: storage,
+        documentsPath: () async => documents.path,
         latency: Duration.zero,
       );
 
-  setUp(() => storage = FakeSecureStorage());
+  setUp(() async {
+    storage = FakeSecureStorage();
+    scratch = await Directory.systemTemp.createTemp('profile_test');
+    documents = Directory(p.join(scratch.path, 'documents'));
+  });
+
+  tearDown(() => scratch.delete(recursive: true));
+
+  File pickedPhoto([String content = 'jpeg']) =>
+      File(p.join(scratch.path, 'picked.jpg'))..writeAsStringSync(content);
+
+  UserProfileModel riderModel() => const UserProfileModel(
+    uid: 'uid-1',
+    role: UserRole.rider,
+    name: 'Sara Ahmed',
+    email: 'sara@example.com',
+  );
+
+  File storedFile(UserProfileModel? model) =>
+      File.fromUri(Uri.parse(model!.photoUrl!));
 
   test('an unknown uid reads as null', () async {
     expect(await create().watchProfile('uid-1').first, isNull);
@@ -160,4 +186,129 @@ void main() {
       await source.setRole('uid-1', UserRole.rider);
     },
   );
+
+  group('saveProfile', () {
+    test('persists the details and an open watch emits them', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.rider);
+      final emitted = <UserProfileModel?>[];
+      final sub = source.watchProfile('uid-1').listen(emitted.add);
+      await settle();
+
+      await source.saveProfile(riderModel());
+      await settle();
+      await sub.cancel();
+
+      expect(emitted.last?.name, 'Sara Ahmed');
+      expect(emitted.last?.email, 'sara@example.com');
+      expect(emitted.last?.role, UserRole.rider);
+      expect(emitted.last?.photoUrl, isNull);
+    });
+
+    test('persists driver details', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.driver);
+
+      await source.saveProfile(
+        UserProfileModel.fromEntity(completeDriverProfile),
+      );
+
+      final model = await create().watchProfile('uid-1').first;
+      expect(model?.toEntity(), completeDriverProfile);
+    });
+
+    test('throws when no role is stored', () async {
+      expect(
+        create().saveProfile(riderModel()),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('throws on a role mismatch and keeps the stored role', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.driver);
+
+      await expectLater(
+        source.saveProfile(riderModel()),
+        throwsA(isA<ServerException>()),
+      );
+
+      final model = await source.watchProfile('uid-1').first;
+      expect(model?.role, UserRole.driver);
+      expect(model?.name, isNull);
+    });
+
+    test('copies the photo and reads it back as a file URI', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.rider);
+
+      await source.saveProfile(
+        riderModel(),
+        newPhotoPath: pickedPhoto('abc').path,
+      );
+
+      final model = await source.watchProfile('uid-1').first;
+      expect(model!.photoUrl, startsWith('file://'));
+      expect(storedFile(model).existsSync(), isTrue);
+      expect(storedFile(model).readAsStringSync(), 'abc');
+      expect(
+        p.dirname(storedFile(model).path),
+        p.join(documents.path, 'profile_photos'),
+      );
+      expect(storage.values[key], isNot(contains(documents.path)));
+    });
+
+    test('saving without a new photo keeps the old one', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.rider);
+      await source.saveProfile(
+        riderModel(),
+        newPhotoPath: pickedPhoto().path,
+      );
+      final before = await source.watchProfile('uid-1').first;
+
+      await source.saveProfile(
+        const UserProfileModel(
+          uid: 'uid-1',
+          role: UserRole.rider,
+          name: 'Sara A',
+        ),
+      );
+
+      final after = await source.watchProfile('uid-1').first;
+      expect(after?.name, 'Sara A');
+      expect(after?.photoUrl, before?.photoUrl);
+      expect(storedFile(after).existsSync(), isTrue);
+    });
+
+    test('replacing the photo deletes the previous file', () async {
+      final source = create();
+      await source.setRole('uid-1', UserRole.rider);
+      await source.saveProfile(
+        riderModel(),
+        newPhotoPath: pickedPhoto('one').path,
+      );
+      final first = storedFile(await source.watchProfile('uid-1').first);
+
+      await source.saveProfile(
+        riderModel(),
+        newPhotoPath: pickedPhoto('two').path,
+      );
+
+      final second = storedFile(await source.watchProfile('uid-1').first);
+      expect(first.existsSync(), isFalse);
+      expect(second.existsSync(), isTrue);
+      expect(second.readAsStringSync(), 'two');
+    });
+
+    test('a legacy profile with only a role still reads', () async {
+      storage.values[key] = '{"uid-1": {"uid": "uid-1", "role": "rider"}}';
+
+      final model = await create().watchProfile('uid-1').first;
+
+      expect(model?.role, UserRole.rider);
+      expect(model?.name, isNull);
+      expect(model?.driver, isNull);
+    });
+  });
 }

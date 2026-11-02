@@ -9,4 +9,11 @@ abstract interface class UserProfileRepository {
 
   /// The role can only be set once per user.
   Future<Result<void>> setRole({required String uid, required UserRole role});
+
+  /// Stores the profile details. The stored role is never changed. When
+  /// [newPhotoPath] is set the file becomes the profile photo.
+  Future<Result<void>> saveProfile(
+    UserProfile profile, {
+    String? newPhotoPath,
+  });
 }

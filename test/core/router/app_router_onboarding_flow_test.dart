@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +106,7 @@ void main() {
         ..registerLazySingleton<UserProfileRemoteDataSource>(
           () => SimulatedUserProfileRemoteDataSource(
             secureStorage: sl(),
+            documentsPath: () async => Directory.systemTemp.path,
             latency: Duration.zero,
           ),
         );
