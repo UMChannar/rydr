@@ -54,10 +54,15 @@ class RoleOptionCard extends StatelessWidget {
                 width: AppSizes.roleIconTile,
                 height: AppSizes.roleIconTile,
                 decoration: BoxDecoration(
-                  color: selected ? scheme.primary : colors.raised,
+                  color: selected
+                      ? scheme.primary
+                      : scheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
-                child: Icon(icon, color: scheme.onPrimary),
+                child: Icon(
+                  icon,
+                  color: selected ? scheme.onPrimary : colors.ink,
+                ),
               ),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
