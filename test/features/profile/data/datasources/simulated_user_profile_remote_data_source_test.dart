@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
@@ -39,6 +41,29 @@ void main() {
 
     expect(emitted, [null, UserRole.driver]);
     expect(storage.values[key], contains('driver'));
+  });
+
+  test('a write during the initial read is still observed', () async {
+    final source = create();
+    final firstRead = Completer<void>();
+    storage.readGate = firstRead.future;
+    final emitted = <UserRole?>[];
+    final sub = source
+        .watchProfile('uid-1')
+        .listen((m) => emitted.add(m?.role));
+    await settle();
+    expect(storage.readCount, 1);
+    expect(emitted, isEmpty);
+
+    storage.readGate = null;
+    await source.setRole('uid-1', UserRole.driver);
+    await settle();
+
+    expect(emitted, [UserRole.driver]);
+
+    firstRead.complete();
+    await settle();
+    await sub.cancel();
   });
 
   test('a new instance on the same storage reads the role', () async {

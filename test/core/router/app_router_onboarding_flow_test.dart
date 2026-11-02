@@ -55,10 +55,12 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  /// Lets the blocs' async work run. They are created inside `runAsync`, in
-  /// the real zone: under the tester's fake-async zone a restartable bloc can
-  /// stall when its event stream is paused mid-cancel, so a sign-out followed
-  /// by a sign-in is never handled.
+  /// Lets the blocs' async work run. The blocs are created inside `runAsync`,
+  /// in the real zone. This is a test-environment limit, not an app bug:
+  /// bloc_concurrency's `restartable()` uses stream_transform's `switchLatest`,
+  /// which awaits `cancel()` on bloc's sync broadcast controller. That future
+  /// completes in the root zone, and FakeAsync never flushes root-zone
+  /// microtasks, so the handler stays paused until a real event-loop turn.
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(
