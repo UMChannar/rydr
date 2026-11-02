@@ -33,7 +33,7 @@ class ProfileSetupView extends StatelessWidget {
         builder: (context, state) => PopScope(
           canPop: state.step == ProfileFormStep.personal,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) {
+            if (!didPop && !state.isSaving) {
               context.read<ProfileFormBloc>().add(
                 const ProfileStepBackRequested(),
               );

@@ -44,7 +44,9 @@ class DriverVehicleStep extends StatelessWidget {
         children: [
           DriverSetupHeader(
             step: 2,
-            onBack: () => bloc.add(const ProfileStepBackRequested()),
+            onBack: state.isSaving
+                ? null
+                : () => bloc.add(const ProfileStepBackRequested()),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(l10n.driverVehicleTitle, style: text.headlineMedium),
