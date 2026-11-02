@@ -38,8 +38,10 @@ void main() {
     UserProfileState state, {
     bool dark = false,
     double textScale = 1,
+    AuthState authState = const AuthState(),
   }) {
     when(() => bloc.state).thenReturn(state);
+    when(() => authBloc.state).thenReturn(authState);
     return tester.pumpLocalized(
       MultiBlocProvider(
         providers: [
@@ -112,6 +114,21 @@ void main() {
       () => authBloc.add(any(that: isA<AuthSignOutRequested>())),
     ).called(1);
     verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('sign out is disabled while signing out', (tester) async {
+    await pump(
+      tester,
+      const UserProfileState(
+        status: UserProfileStatus.failure,
+        uid: 'u',
+        failure: CacheFailure(),
+      ),
+      authState: const AuthState(isSigningOut: true),
+    );
+
+    final button = tester.widget<TextButton>(find.byType(TextButton));
+    expect(button.onPressed, isNull);
   });
 
   testWidgets('no sign out while loading', (tester) async {

@@ -8,6 +8,7 @@ import 'package:rydr/core/widgets/app_button.dart';
 import 'package:rydr/core/widgets/app_logo.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
 
@@ -73,11 +74,16 @@ class SplashPage extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         height: AppSizes.buttonHeight,
-                        child: TextButton(
-                          onPressed: () => context.read<AuthBloc>().add(
-                            const AuthSignOutRequested(),
+                        child: BlocSelector<AuthBloc, AuthState, bool>(
+                          selector: (state) => state.isSigningOut,
+                          builder: (context, isSigningOut) => TextButton(
+                            onPressed: isSigningOut
+                                ? null
+                                : () => context.read<AuthBloc>().add(
+                                    const AuthSignOutRequested(),
+                                  ),
+                            child: Text(l10n.startupErrorSignOut),
                           ),
-                          child: Text(l10n.startupErrorSignOut),
                         ),
                       ),
                     ],

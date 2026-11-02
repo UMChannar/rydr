@@ -28,6 +28,10 @@ final class SharedPreferencesService implements PreferencesService {
       _prefs.getBool(PreferenceKeys.onboardingSeen) ?? false;
 
   @override
+  // OnboardingCubit continues even if this write fails. That is safe only
+  // because legacy SharedPreferences updates its in-memory cache before the
+  // platform write, so the onboarding guard still reads true. Revisit if this
+  // moves to SharedPreferencesAsync (no cache).
   Future<void> setOnboardingSeen(bool value) =>
       _prefs.setBool(PreferenceKeys.onboardingSeen, value);
 
