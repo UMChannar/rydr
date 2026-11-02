@@ -411,6 +411,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme preview'**
   String get homePlaceholderThemePreview;
+
+  /// Tagline under the logo on the splash screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your city, on demand.'**
+  String get splashTagline;
+
+  /// Button that skips the onboarding slides.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Button that shows the next onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Button on the last onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingGetStarted;
+
+  /// Screen reader label of the onboarding page indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {current} of {total}'**
+  String onboardingSlideSemantics(int current, int total);
+
+  /// Title of the first onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a ride in three taps.'**
+  String get onboardingBookTitle;
+
+  /// Body of the first onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick where you\'re going, compare bike, economy and comfort, and see the fare before you confirm.'**
+  String get onboardingBookBody;
+
+  /// Title of the second onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Track every turn, live.'**
+  String get onboardingTrackTitle;
+
+  /// Body of the second onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch your driver come to you in real time, then share the trip with anyone in one tap.'**
+  String get onboardingTrackBody;
+
+  /// Title of the third onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay your way. No surprises.'**
+  String get onboardingPayTitle;
+
+  /// Body of the third onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash or card, with a clear fare breakdown and a receipt for every trip.'**
+  String get onboardingPayBody;
+
+  /// Sample destination in the book slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Centaurus Mall'**
+  String get onboardingPreviewDestination;
+
+  /// Name of the bike ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get rideTypeBike;
+
+  /// Name of the economy ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'Economy'**
+  String get rideTypeEconomy;
+
+  /// Name of the comfort ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort'**
+  String get rideTypeComfort;
+
+  /// Sample pickup ETA in the book slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'4 min away'**
+  String get onboardingPreviewEconomyEta;
+
+  /// Sample bike fare in the book slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs 240'**
+  String get onboardingPreviewFareBike;
+
+  /// Sample economy fare in the book slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs 520'**
+  String get onboardingPreviewFareEconomy;
+
+  /// Sample comfort fare in the book slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs 780'**
+  String get onboardingPreviewFareComfort;
+
+  /// Sample driver initials in the track slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'IK'**
+  String get onboardingPreviewDriverInitials;
+
+  /// Sample driver status in the track slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Imran is 3 min away'**
+  String get onboardingPreviewDriverArriving;
+
+  /// Sample vehicle in the track slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'White Corolla · LEB 4821'**
+  String get onboardingPreviewVehicle;
+
+  /// Sample ETA chip in the track slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'3 min'**
+  String get onboardingPreviewEtaChip;
+
+  /// Heading of the sample fare card in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip fare'**
+  String get onboardingPreviewTripFare;
+
+  /// Chip on the sample fare card in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo applied'**
+  String get onboardingPreviewPromoApplied;
+
+  /// Sample fare line in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Base + distance'**
+  String get onboardingPreviewBaseDistance;
+
+  /// Sample base fare amount in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs 388'**
+  String get onboardingPreviewBaseDistanceAmount;
+
+  /// Sample fare line in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time · 18 min'**
+  String get onboardingPreviewTime;
+
+  /// Sample time fare amount in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs 126'**
+  String get onboardingPreviewTimeAmount;
+
+  /// Sample promo code in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'RYDR50'**
+  String get onboardingPreviewPromoCode;
+
+  /// Sample promo discount in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'−Rs 50'**
+  String get onboardingPreviewPromoAmount;
+
+  /// Total label on the sample fare card in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get onboardingPreviewTotal;
+
+  /// Sample total in the pay slide illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs 464'**
+  String get onboardingPreviewTotalAmount;
+
+  /// Cash payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentMethodCash;
+
+  /// Card payment method.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentMethodCard;
+
+  /// Title of the role selection screen.
+  ///
+  /// In en, this message translates to:
+  /// **'How will you use Rydr?'**
+  String get roleSelectTitle;
+
+  /// Subtitle of the role selection screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t switch later from this account.'**
+  String get roleSelectSubtitle;
+
+  /// Title of the rider role option.
+  ///
+  /// In en, this message translates to:
+  /// **'I need rides'**
+  String get roleRiderTitle;
+
+  /// Body of the rider role option.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a bike, economy or comfort ride and track it live.'**
+  String get roleRiderBody;
+
+  /// Title of the driver role option.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to drive'**
+  String get roleDriverTitle;
+
+  /// Body of the driver role option.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online when you like, accept nearby trips and track earnings.'**
+  String get roleDriverBody;
+
+  /// Continue button when the rider role is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as rider'**
+  String get roleContinueAsRider;
+
+  /// Continue button when the driver role is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as driver'**
+  String get roleContinueAsDriver;
+
+  /// Screen reader label of the sign-up progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String roleSelectStepSemantics(int current, int total);
+
+  /// Temporary home placeholder text for riders.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as a rider'**
+  String get homeSignedInAsRider;
+
+  /// Temporary home placeholder text for drivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as a driver'**
+  String get homeSignedInAsDriver;
 }
 
 class _AppLocalizationsDelegate

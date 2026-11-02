@@ -15,5 +15,19 @@ abstract final class AppSizes {
   static const double progressHeight = 8;
   static const double feedbackIcon = 64;
   static const double previewSheetHeight = 200;
+  static const double onboardingVisualWidth = 342;
+  static const double onboardingVisualHeight = 380;
+  static const double indicatorDot = 8;
+  static const double indicatorPill = 28;
+  static const double stepBarHeight = 4;
+  static const double previewIconTile = 44;
+  static const double previewAvatar = 44;
+  static const double previewDecorLarge = 240;
+  static const double previewDecorSmall = 140;
+  static const double previewRoadStroke = 10;
+  static const double previewRouteStroke = 4;
+  static const double roleIconTile = 60;
+  static const double roleRadio = 24;
+  static const double roleCheckIcon = 16;
   static const Size dragHandle = Size(40, 5);
 }

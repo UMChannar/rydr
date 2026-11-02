@@ -263,5 +263,205 @@
   "homePlaceholderThemePreview": "Theme preview",
   "@homePlaceholderThemePreview": {
     "description": "Temporary home placeholder link to the theme preview."
+  },
+  "splashTagline": "Your city, on demand.",
+  "@splashTagline": {
+    "description": "Tagline under the logo on the splash screen."
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Button that skips the onboarding slides."
+  },
+  "onboardingNext": "Next",
+  "@onboardingNext": {
+    "description": "Button that shows the next onboarding slide."
+  },
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": {
+    "description": "Button on the last onboarding slide."
+  },
+  "onboardingSlideSemantics": "Slide {current} of {total}",
+  "@onboardingSlideSemantics": {
+    "description": "Screen reader label of the onboarding page indicator.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingBookTitle": "Book a ride in three taps.",
+  "@onboardingBookTitle": {
+    "description": "Title of the first onboarding slide."
+  },
+  "onboardingBookBody": "Pick where you're going, compare bike, economy and comfort, and see the fare before you confirm.",
+  "@onboardingBookBody": {
+    "description": "Body of the first onboarding slide."
+  },
+  "onboardingTrackTitle": "Track every turn, live.",
+  "@onboardingTrackTitle": {
+    "description": "Title of the second onboarding slide."
+  },
+  "onboardingTrackBody": "Watch your driver come to you in real time, then share the trip with anyone in one tap.",
+  "@onboardingTrackBody": {
+    "description": "Body of the second onboarding slide."
+  },
+  "onboardingPayTitle": "Pay your way. No surprises.",
+  "@onboardingPayTitle": {
+    "description": "Title of the third onboarding slide."
+  },
+  "onboardingPayBody": "Cash or card, with a clear fare breakdown and a receipt for every trip.",
+  "@onboardingPayBody": {
+    "description": "Body of the third onboarding slide."
+  },
+  "onboardingPreviewDestination": "Centaurus Mall",
+  "@onboardingPreviewDestination": {
+    "description": "Sample destination in the book slide illustration."
+  },
+  "rideTypeBike": "Bike",
+  "@rideTypeBike": {
+    "description": "Name of the bike ride type."
+  },
+  "rideTypeEconomy": "Economy",
+  "@rideTypeEconomy": {
+    "description": "Name of the economy ride type."
+  },
+  "rideTypeComfort": "Comfort",
+  "@rideTypeComfort": {
+    "description": "Name of the comfort ride type."
+  },
+  "onboardingPreviewEconomyEta": "4 min away",
+  "@onboardingPreviewEconomyEta": {
+    "description": "Sample pickup ETA in the book slide illustration."
+  },
+  "onboardingPreviewFareBike": "Rs 240",
+  "@onboardingPreviewFareBike": {
+    "description": "Sample bike fare in the book slide illustration."
+  },
+  "onboardingPreviewFareEconomy": "Rs 520",
+  "@onboardingPreviewFareEconomy": {
+    "description": "Sample economy fare in the book slide illustration."
+  },
+  "onboardingPreviewFareComfort": "Rs 780",
+  "@onboardingPreviewFareComfort": {
+    "description": "Sample comfort fare in the book slide illustration."
+  },
+  "onboardingPreviewDriverInitials": "IK",
+  "@onboardingPreviewDriverInitials": {
+    "description": "Sample driver initials in the track slide illustration."
+  },
+  "onboardingPreviewDriverArriving": "Imran is 3 min away",
+  "@onboardingPreviewDriverArriving": {
+    "description": "Sample driver status in the track slide illustration."
+  },
+  "onboardingPreviewVehicle": "White Corolla · LEB 4821",
+  "@onboardingPreviewVehicle": {
+    "description": "Sample vehicle in the track slide illustration."
+  },
+  "onboardingPreviewEtaChip": "3 min",
+  "@onboardingPreviewEtaChip": {
+    "description": "Sample ETA chip in the track slide illustration."
+  },
+  "onboardingPreviewTripFare": "Trip fare",
+  "@onboardingPreviewTripFare": {
+    "description": "Heading of the sample fare card in the pay slide illustration."
+  },
+  "onboardingPreviewPromoApplied": "Promo applied",
+  "@onboardingPreviewPromoApplied": {
+    "description": "Chip on the sample fare card in the pay slide illustration."
+  },
+  "onboardingPreviewBaseDistance": "Base + distance",
+  "@onboardingPreviewBaseDistance": {
+    "description": "Sample fare line in the pay slide illustration."
+  },
+  "onboardingPreviewBaseDistanceAmount": "Rs 388",
+  "@onboardingPreviewBaseDistanceAmount": {
+    "description": "Sample base fare amount in the pay slide illustration."
+  },
+  "onboardingPreviewTime": "Time · 18 min",
+  "@onboardingPreviewTime": {
+    "description": "Sample fare line in the pay slide illustration."
+  },
+  "onboardingPreviewTimeAmount": "Rs 126",
+  "@onboardingPreviewTimeAmount": {
+    "description": "Sample time fare amount in the pay slide illustration."
+  },
+  "onboardingPreviewPromoCode": "RYDR50",
+  "@onboardingPreviewPromoCode": {
+    "description": "Sample promo code in the pay slide illustration."
+  },
+  "onboardingPreviewPromoAmount": "−Rs 50",
+  "@onboardingPreviewPromoAmount": {
+    "description": "Sample promo discount in the pay slide illustration."
+  },
+  "onboardingPreviewTotal": "Total",
+  "@onboardingPreviewTotal": {
+    "description": "Total label on the sample fare card in the pay slide illustration."
+  },
+  "onboardingPreviewTotalAmount": "Rs 464",
+  "@onboardingPreviewTotalAmount": {
+    "description": "Sample total in the pay slide illustration."
+  },
+  "paymentMethodCash": "Cash",
+  "@paymentMethodCash": {
+    "description": "Cash payment method."
+  },
+  "paymentMethodCard": "Card",
+  "@paymentMethodCard": {
+    "description": "Card payment method."
+  },
+  "roleSelectTitle": "How will you use Rydr?",
+  "@roleSelectTitle": {
+    "description": "Title of the role selection screen."
+  },
+  "roleSelectSubtitle": "You can't switch later from this account.",
+  "@roleSelectSubtitle": {
+    "description": "Subtitle of the role selection screen."
+  },
+  "roleRiderTitle": "I need rides",
+  "@roleRiderTitle": {
+    "description": "Title of the rider role option."
+  },
+  "roleRiderBody": "Book a bike, economy or comfort ride and track it live.",
+  "@roleRiderBody": {
+    "description": "Body of the rider role option."
+  },
+  "roleDriverTitle": "I want to drive",
+  "@roleDriverTitle": {
+    "description": "Title of the driver role option."
+  },
+  "roleDriverBody": "Go online when you like, accept nearby trips and track earnings.",
+  "@roleDriverBody": {
+    "description": "Body of the driver role option."
+  },
+  "roleContinueAsRider": "Continue as rider",
+  "@roleContinueAsRider": {
+    "description": "Continue button when the rider role is selected."
+  },
+  "roleContinueAsDriver": "Continue as driver",
+  "@roleContinueAsDriver": {
+    "description": "Continue button when the driver role is selected."
+  },
+  "roleSelectStepSemantics": "Step {current} of {total}",
+  "@roleSelectStepSemantics": {
+    "description": "Screen reader label of the sign-up progress bar.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSignedInAsRider": "Signed in as a rider",
+  "@homeSignedInAsRider": {
+    "description": "Temporary home placeholder text for riders."
+  },
+  "homeSignedInAsDriver": "Signed in as a driver",
+  "@homeSignedInAsDriver": {
+    "description": "Temporary home placeholder text for drivers."
   }
 }
