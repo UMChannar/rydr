@@ -4,6 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:rydr/core/database/app_database.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
+import 'package:rydr/core/services/image_picker_photo_picker.dart';
+import 'package:rydr/core/services/photo_picker.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/core/utils/app_logger.dart';
@@ -40,6 +42,7 @@ Future<void> configureDependencies({
         ),
       ),
     )
+    ..registerLazySingleton<PhotoPicker>(() => ImagePickerPhotoPicker())
     ..registerLazySingleton<ConnectivityService>(
       () => ConnectivityPlusService(Connectivity()),
     );

@@ -8,6 +8,9 @@ abstract final class Routes {
   static const roleSelect = '/role';
   static const roleSelectName = 'roleSelect';
 
+  static const profileSetup = '/profile/setup';
+  static const profileSetupName = 'profileSetup';
+
   static const authPrefix = '/auth';
   static const phoneEntry = '/auth/phone';
   static const phoneEntryName = 'phoneEntry';

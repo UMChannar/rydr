@@ -37,7 +37,14 @@ Listenable appRefreshListenable({
   ),
   GoRouterRefreshStream(
     profileBloc.stream
-        .map((state) => (state.uid, state.status, state.profile?.role))
+        .map(
+          (state) => (
+            state.uid,
+            state.status,
+            state.profile?.role,
+            state.profile?.isComplete,
+          ),
+        )
         .distinct(),
   ),
 ]);

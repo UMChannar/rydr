@@ -467,5 +467,265 @@
   "homeSignedInAsDriver": "Signed in as a driver",
   "@homeSignedInAsDriver": {
     "description": "Temporary home placeholder text for drivers."
+  },
+  "profileSetupStepSemantics": "Step {current} of {total}",
+  "@profileSetupStepSemantics": {
+    "description": "Screen reader label of the sign-up progress bar on the profile setup screen.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "riderSetupTitle": "Tell us about you",
+  "@riderSetupTitle": {
+    "description": "Title of the rider profile setup screen."
+  },
+  "riderSetupSubtitle": "Drivers see your first name and photo when you book.",
+  "@riderSetupSubtitle": {
+    "description": "Subtitle of the rider profile setup screen."
+  },
+  "profileNameLabel": "FULL NAME",
+  "@profileNameLabel": {
+    "description": "Label above the full name field."
+  },
+  "profileEmailLabel": "EMAIL",
+  "@profileEmailLabel": {
+    "description": "Label above the email field."
+  },
+  "profileEmailOptional": "(optional, for receipts)",
+  "@profileEmailOptional": {
+    "description": "Hint next to the email label that the field is optional."
+  },
+  "profileEmailHint": "you@example.com",
+  "@profileEmailHint": {
+    "description": "Placeholder of the email field."
+  },
+  "profilePhoneLabel": "PHONE",
+  "@profilePhoneLabel": {
+    "description": "Label above the verified phone number."
+  },
+  "profilePhoneVerified": "Verified",
+  "@profilePhoneVerified": {
+    "description": "Badge next to the phone number the user signed in with."
+  },
+  "profileFinishSetup": "Finish setup",
+  "@profileFinishSetup": {
+    "description": "Button that saves the profile."
+  },
+  "profileAddPhoto": "Add profile photo",
+  "@profileAddPhoto": {
+    "description": "Tooltip and screen reader label of the avatar button when there is no photo."
+  },
+  "profileChangePhoto": "Change photo",
+  "@profileChangePhoto": {
+    "description": "Tooltip and screen reader label of the avatar button when there is a photo."
+  },
+  "profilePhotoTake": "Take photo",
+  "@profilePhotoTake": {
+    "description": "Option in the photo source sheet that opens the camera."
+  },
+  "profilePhotoChoose": "Choose from library",
+  "@profilePhotoChoose": {
+    "description": "Option in the photo source sheet that opens the photo library."
+  },
+  "profilePhotoError": "We couldn't get that photo. Please try again.",
+  "@profilePhotoError": {
+    "description": "Snackbar shown when picking a profile photo failed."
+  },
+  "driverSetupStepLabel": "DRIVER SETUP · STEP {current} OF {total}",
+  "@driverSetupStepLabel": {
+    "description": "Caption above the driver setup progress bar.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "driverSetupBack": "Back",
+  "@driverSetupBack": {
+    "description": "Tooltip of the back button on the second driver setup step."
+  },
+  "driverPersonalTitle": "About you",
+  "@driverPersonalTitle": {
+    "description": "Title of the first driver setup step."
+  },
+  "driverPersonalSubtitle": "Riders see your photo, first name and rating.",
+  "@driverPersonalSubtitle": {
+    "description": "Subtitle of the first driver setup step."
+  },
+  "profileCnicLabel": "CNIC NUMBER",
+  "@profileCnicLabel": {
+    "description": "Label above the CNIC field."
+  },
+  "profileCnicHint": "61101-4829173-5",
+  "@profileCnicHint": {
+    "description": "Placeholder of the CNIC field."
+  },
+  "profileLicenceLabel": "DRIVING LICENCE NO.",
+  "@profileLicenceLabel": {
+    "description": "Label above the driving licence number field."
+  },
+  "driverDemoNotice": "Demo build: details are stored as text only and are never verified.",
+  "@driverDemoNotice": {
+    "description": "Notice that driver documents are not verified."
+  },
+  "driverNextVehicle": "Next: your vehicle",
+  "@driverNextVehicle": {
+    "description": "Button that moves to the vehicle step."
+  },
+  "driverVehicleTitle": "Your vehicle",
+  "@driverVehicleTitle": {
+    "description": "Title of the second driver setup step."
+  },
+  "profileRideTypeLabel": "RIDE TYPE",
+  "@profileRideTypeLabel": {
+    "description": "Label above the ride type options."
+  },
+  "rideTypeBikeHint": "1 seat",
+  "@rideTypeBikeHint": {
+    "description": "Short hint under the bike ride type option."
+  },
+  "rideTypeEconomyHint": "4 seats",
+  "@rideTypeEconomyHint": {
+    "description": "Short hint under the economy ride type option."
+  },
+  "rideTypeComfortHint": "2018+",
+  "@rideTypeComfortHint": {
+    "description": "Short hint under the comfort ride type option."
+  },
+  "vehicleMakeLabel": "MAKE",
+  "@vehicleMakeLabel": {
+    "description": "Label above the vehicle make field."
+  },
+  "vehicleModelLabel": "MODEL",
+  "@vehicleModelLabel": {
+    "description": "Label above the vehicle model field."
+  },
+  "vehicleColorLabel": "COLOUR · {color}",
+  "@vehicleColorLabel": {
+    "description": "Label above the vehicle colour swatches, with the selected colour name.",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleColorWhite": "White",
+  "@vehicleColorWhite": {
+    "description": "Name of the white vehicle colour."
+  },
+  "vehicleColorBlack": "Black",
+  "@vehicleColorBlack": {
+    "description": "Name of the black vehicle colour."
+  },
+  "vehicleColorSilver": "Silver",
+  "@vehicleColorSilver": {
+    "description": "Name of the silver vehicle colour."
+  },
+  "vehicleColorGrey": "Grey",
+  "@vehicleColorGrey": {
+    "description": "Name of the grey vehicle colour."
+  },
+  "vehicleColorRed": "Red",
+  "@vehicleColorRed": {
+    "description": "Name of the red vehicle colour."
+  },
+  "vehicleColorBlue": "Blue",
+  "@vehicleColorBlue": {
+    "description": "Name of the blue vehicle colour."
+  },
+  "vehiclePlateLabel": "NUMBER PLATE",
+  "@vehiclePlateLabel": {
+    "description": "Label above the number plate field."
+  },
+  "profileErrorNameRequired": "Enter your full name.",
+  "@profileErrorNameRequired": {
+    "description": "Inline error for an empty name."
+  },
+  "profileErrorNameTooShort": "Your name needs at least 2 letters.",
+  "@profileErrorNameTooShort": {
+    "description": "Inline error for a too short name."
+  },
+  "profileErrorNameTooLong": "Keep your name under 50 characters.",
+  "@profileErrorNameTooLong": {
+    "description": "Inline error for a too long name."
+  },
+  "profileErrorNameInvalid": "Use letters, spaces, dots, hyphens and apostrophes only.",
+  "@profileErrorNameInvalid": {
+    "description": "Inline error for a name with unsupported characters."
+  },
+  "profileErrorEmailInvalid": "Enter a valid email, like you@example.com.",
+  "@profileErrorEmailInvalid": {
+    "description": "Inline error for a malformed email."
+  },
+  "profileErrorCnicRequired": "Enter your CNIC number.",
+  "@profileErrorCnicRequired": {
+    "description": "Inline error for an empty CNIC."
+  },
+  "profileErrorCnicInvalid": "Enter all 13 digits, like 61101-4829173-5",
+  "@profileErrorCnicInvalid": {
+    "description": "Inline error for an incomplete or malformed CNIC."
+  },
+  "profileErrorLicenceRequired": "Enter your driving licence number.",
+  "@profileErrorLicenceRequired": {
+    "description": "Inline error for an empty licence number."
+  },
+  "profileErrorLicenceInvalid": "Use 4 to 20 letters, digits, spaces, dashes or slashes.",
+  "@profileErrorLicenceInvalid": {
+    "description": "Inline error for a malformed licence number."
+  },
+  "vehicleErrorMakeRequired": "Enter the vehicle make.",
+  "@vehicleErrorMakeRequired": {
+    "description": "Inline error for an empty vehicle make."
+  },
+  "vehicleErrorModelRequired": "Enter the vehicle model.",
+  "@vehicleErrorModelRequired": {
+    "description": "Inline error for an empty vehicle model."
+  },
+  "vehicleErrorTooLong": "Use 30 characters or fewer.",
+  "@vehicleErrorTooLong": {
+    "description": "Inline error for a too long vehicle make or model."
+  },
+  "vehicleErrorPlateRequired": "Enter the number plate.",
+  "@vehicleErrorPlateRequired": {
+    "description": "Inline error for an empty number plate."
+  },
+  "vehicleErrorPlateInvalid": "Use 2 to 12 letters, digits, spaces or dashes.",
+  "@vehicleErrorPlateInvalid": {
+    "description": "Inline error for a malformed number plate."
+  },
+  "homeVehicleSummary": "{color} {make} {model} · {plate}",
+  "@homeVehicleSummary": {
+    "description": "Temporary home card line describing the driver vehicle.",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      },
+      "make": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDriverRideType": "{rideType} driver",
+  "@homeDriverRideType": {
+    "description": "Temporary home card line with the driver ride type.",
+    "placeholders": {
+      "rideType": {
+        "type": "String"
+      }
+    }
   }
 }

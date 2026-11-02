@@ -348,4 +348,194 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSignedInAsDriver => 'Signed in as a driver';
+
+  @override
+  String profileSetupStepSemantics(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get riderSetupTitle => 'Tell us about you';
+
+  @override
+  String get riderSetupSubtitle =>
+      'Drivers see your first name and photo when you book.';
+
+  @override
+  String get profileNameLabel => 'FULL NAME';
+
+  @override
+  String get profileEmailLabel => 'EMAIL';
+
+  @override
+  String get profileEmailOptional => '(optional, for receipts)';
+
+  @override
+  String get profileEmailHint => 'you@example.com';
+
+  @override
+  String get profilePhoneLabel => 'PHONE';
+
+  @override
+  String get profilePhoneVerified => 'Verified';
+
+  @override
+  String get profileFinishSetup => 'Finish setup';
+
+  @override
+  String get profileAddPhoto => 'Add profile photo';
+
+  @override
+  String get profileChangePhoto => 'Change photo';
+
+  @override
+  String get profilePhotoTake => 'Take photo';
+
+  @override
+  String get profilePhotoChoose => 'Choose from library';
+
+  @override
+  String get profilePhotoError =>
+      'We couldn\'t get that photo. Please try again.';
+
+  @override
+  String driverSetupStepLabel(int current, int total) {
+    return 'DRIVER SETUP · STEP $current OF $total';
+  }
+
+  @override
+  String get driverSetupBack => 'Back';
+
+  @override
+  String get driverPersonalTitle => 'About you';
+
+  @override
+  String get driverPersonalSubtitle =>
+      'Riders see your photo, first name and rating.';
+
+  @override
+  String get profileCnicLabel => 'CNIC NUMBER';
+
+  @override
+  String get profileCnicHint => '61101-4829173-5';
+
+  @override
+  String get profileLicenceLabel => 'DRIVING LICENCE NO.';
+
+  @override
+  String get driverDemoNotice =>
+      'Demo build: details are stored as text only and are never verified.';
+
+  @override
+  String get driverNextVehicle => 'Next: your vehicle';
+
+  @override
+  String get driverVehicleTitle => 'Your vehicle';
+
+  @override
+  String get profileRideTypeLabel => 'RIDE TYPE';
+
+  @override
+  String get rideTypeBikeHint => '1 seat';
+
+  @override
+  String get rideTypeEconomyHint => '4 seats';
+
+  @override
+  String get rideTypeComfortHint => '2018+';
+
+  @override
+  String get vehicleMakeLabel => 'MAKE';
+
+  @override
+  String get vehicleModelLabel => 'MODEL';
+
+  @override
+  String vehicleColorLabel(String color) {
+    return 'COLOUR · $color';
+  }
+
+  @override
+  String get vehicleColorWhite => 'White';
+
+  @override
+  String get vehicleColorBlack => 'Black';
+
+  @override
+  String get vehicleColorSilver => 'Silver';
+
+  @override
+  String get vehicleColorGrey => 'Grey';
+
+  @override
+  String get vehicleColorRed => 'Red';
+
+  @override
+  String get vehicleColorBlue => 'Blue';
+
+  @override
+  String get vehiclePlateLabel => 'NUMBER PLATE';
+
+  @override
+  String get profileErrorNameRequired => 'Enter your full name.';
+
+  @override
+  String get profileErrorNameTooShort => 'Your name needs at least 2 letters.';
+
+  @override
+  String get profileErrorNameTooLong => 'Keep your name under 50 characters.';
+
+  @override
+  String get profileErrorNameInvalid =>
+      'Use letters, spaces, dots, hyphens and apostrophes only.';
+
+  @override
+  String get profileErrorEmailInvalid =>
+      'Enter a valid email, like you@example.com.';
+
+  @override
+  String get profileErrorCnicRequired => 'Enter your CNIC number.';
+
+  @override
+  String get profileErrorCnicInvalid =>
+      'Enter all 13 digits, like 61101-4829173-5';
+
+  @override
+  String get profileErrorLicenceRequired =>
+      'Enter your driving licence number.';
+
+  @override
+  String get profileErrorLicenceInvalid =>
+      'Use 4 to 20 letters, digits, spaces, dashes or slashes.';
+
+  @override
+  String get vehicleErrorMakeRequired => 'Enter the vehicle make.';
+
+  @override
+  String get vehicleErrorModelRequired => 'Enter the vehicle model.';
+
+  @override
+  String get vehicleErrorTooLong => 'Use 30 characters or fewer.';
+
+  @override
+  String get vehicleErrorPlateRequired => 'Enter the number plate.';
+
+  @override
+  String get vehicleErrorPlateInvalid =>
+      'Use 2 to 12 letters, digits, spaces or dashes.';
+
+  @override
+  String homeVehicleSummary(
+    String color,
+    String make,
+    String model,
+    String plate,
+  ) {
+    return '$color $make $model · $plate';
+  }
+
+  @override
+  String homeDriverRideType(String rideType) {
+    return '$rideType driver';
+  }
 }

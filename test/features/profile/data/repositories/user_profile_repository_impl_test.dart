@@ -110,4 +110,62 @@ void main() {
       expect((result as Err).failure, isA<UnexpectedFailure>());
     });
   });
+
+  group('saveProfile', () {
+    setUpAll(() => registerFallbackValue(const UserProfileModel(uid: 'x')));
+
+    test('success returns Ok and sends a model without a photo', () async {
+      when(
+        () => remote.saveProfile(
+          any(),
+          newPhotoPath: any(named: 'newPhotoPath'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final result = await repository.saveProfile(completeDriverProfile);
+
+      expect(result, isA<Ok<void>>());
+      final model =
+          verify(
+                () => remote.saveProfile(
+                  captureAny(),
+                  newPhotoPath: captureAny(named: 'newPhotoPath'),
+                ),
+              ).captured
+              as List<Object?>;
+      expect((model[0] as UserProfileModel).toEntity(), completeDriverProfile);
+      expect(model[1], isNull);
+    });
+
+    test('forwards the new photo path', () async {
+      when(
+        () => remote.saveProfile(
+          any(),
+          newPhotoPath: any(named: 'newPhotoPath'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await repository.saveProfile(
+        completeRiderProfile,
+        newPhotoPath: '/tmp/a.jpg',
+      );
+
+      verify(
+        () => remote.saveProfile(any(), newPhotoPath: '/tmp/a.jpg'),
+      ).called(1);
+    });
+
+    test('a ServerException becomes a ServerFailure', () async {
+      when(
+        () => remote.saveProfile(
+          any(),
+          newPhotoPath: any(named: 'newPhotoPath'),
+        ),
+      ).thenThrow(const ServerException());
+
+      final result = await repository.saveProfile(completeRiderProfile);
+
+      expect((result as Err).failure, const ServerFailure());
+    });
+  });
 }

@@ -693,6 +693,341 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in as a driver'**
   String get homeSignedInAsDriver;
+
+  /// Screen reader label of the sign-up progress bar on the profile setup screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String profileSetupStepSemantics(int current, int total);
+
+  /// Title of the rider profile setup screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about you'**
+  String get riderSetupTitle;
+
+  /// Subtitle of the rider profile setup screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers see your first name and photo when you book.'**
+  String get riderSetupSubtitle;
+
+  /// Label above the full name field.
+  ///
+  /// In en, this message translates to:
+  /// **'FULL NAME'**
+  String get profileNameLabel;
+
+  /// Label above the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'EMAIL'**
+  String get profileEmailLabel;
+
+  /// Hint next to the email label that the field is optional.
+  ///
+  /// In en, this message translates to:
+  /// **'(optional, for receipts)'**
+  String get profileEmailOptional;
+
+  /// Placeholder of the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get profileEmailHint;
+
+  /// Label above the verified phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'PHONE'**
+  String get profilePhoneLabel;
+
+  /// Badge next to the phone number the user signed in with.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get profilePhoneVerified;
+
+  /// Button that saves the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get profileFinishSetup;
+
+  /// Tooltip and screen reader label of the avatar button when there is no photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add profile photo'**
+  String get profileAddPhoto;
+
+  /// Tooltip and screen reader label of the avatar button when there is a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profileChangePhoto;
+
+  /// Option in the photo source sheet that opens the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get profilePhotoTake;
+
+  /// Option in the photo source sheet that opens the photo library.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get profilePhotoChoose;
+
+  /// Snackbar shown when picking a profile photo failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t get that photo. Please try again.'**
+  String get profilePhotoError;
+
+  /// Caption above the driver setup progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'DRIVER SETUP · STEP {current} OF {total}'**
+  String driverSetupStepLabel(int current, int total);
+
+  /// Tooltip of the back button on the second driver setup step.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get driverSetupBack;
+
+  /// Title of the first driver setup step.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get driverPersonalTitle;
+
+  /// Subtitle of the first driver setup step.
+  ///
+  /// In en, this message translates to:
+  /// **'Riders see your photo, first name and rating.'**
+  String get driverPersonalSubtitle;
+
+  /// Label above the CNIC field.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC NUMBER'**
+  String get profileCnicLabel;
+
+  /// Placeholder of the CNIC field.
+  ///
+  /// In en, this message translates to:
+  /// **'61101-4829173-5'**
+  String get profileCnicHint;
+
+  /// Label above the driving licence number field.
+  ///
+  /// In en, this message translates to:
+  /// **'DRIVING LICENCE NO.'**
+  String get profileLicenceLabel;
+
+  /// Notice that driver documents are not verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo build: details are stored as text only and are never verified.'**
+  String get driverDemoNotice;
+
+  /// Button that moves to the vehicle step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: your vehicle'**
+  String get driverNextVehicle;
+
+  /// Title of the second driver setup step.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicle'**
+  String get driverVehicleTitle;
+
+  /// Label above the ride type options.
+  ///
+  /// In en, this message translates to:
+  /// **'RIDE TYPE'**
+  String get profileRideTypeLabel;
+
+  /// Short hint under the bike ride type option.
+  ///
+  /// In en, this message translates to:
+  /// **'1 seat'**
+  String get rideTypeBikeHint;
+
+  /// Short hint under the economy ride type option.
+  ///
+  /// In en, this message translates to:
+  /// **'4 seats'**
+  String get rideTypeEconomyHint;
+
+  /// Short hint under the comfort ride type option.
+  ///
+  /// In en, this message translates to:
+  /// **'2018+'**
+  String get rideTypeComfortHint;
+
+  /// Label above the vehicle make field.
+  ///
+  /// In en, this message translates to:
+  /// **'MAKE'**
+  String get vehicleMakeLabel;
+
+  /// Label above the vehicle model field.
+  ///
+  /// In en, this message translates to:
+  /// **'MODEL'**
+  String get vehicleModelLabel;
+
+  /// Label above the vehicle colour swatches, with the selected colour name.
+  ///
+  /// In en, this message translates to:
+  /// **'COLOUR · {color}'**
+  String vehicleColorLabel(String color);
+
+  /// Name of the white vehicle colour.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get vehicleColorWhite;
+
+  /// Name of the black vehicle colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get vehicleColorBlack;
+
+  /// Name of the silver vehicle colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get vehicleColorSilver;
+
+  /// Name of the grey vehicle colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get vehicleColorGrey;
+
+  /// Name of the red vehicle colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get vehicleColorRed;
+
+  /// Name of the blue vehicle colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get vehicleColorBlue;
+
+  /// Label above the number plate field.
+  ///
+  /// In en, this message translates to:
+  /// **'NUMBER PLATE'**
+  String get vehiclePlateLabel;
+
+  /// Inline error for an empty name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name.'**
+  String get profileErrorNameRequired;
+
+  /// Inline error for a too short name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name needs at least 2 letters.'**
+  String get profileErrorNameTooShort;
+
+  /// Inline error for a too long name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your name under 50 characters.'**
+  String get profileErrorNameTooLong;
+
+  /// Inline error for a name with unsupported characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters, spaces, dots, hyphens and apostrophes only.'**
+  String get profileErrorNameInvalid;
+
+  /// Inline error for a malformed email.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email, like you@example.com.'**
+  String get profileErrorEmailInvalid;
+
+  /// Inline error for an empty CNIC.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your CNIC number.'**
+  String get profileErrorCnicRequired;
+
+  /// Inline error for an incomplete or malformed CNIC.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all 13 digits, like 61101-4829173-5'**
+  String get profileErrorCnicInvalid;
+
+  /// Inline error for an empty licence number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your driving licence number.'**
+  String get profileErrorLicenceRequired;
+
+  /// Inline error for a malformed licence number.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 4 to 20 letters, digits, spaces, dashes or slashes.'**
+  String get profileErrorLicenceInvalid;
+
+  /// Inline error for an empty vehicle make.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the vehicle make.'**
+  String get vehicleErrorMakeRequired;
+
+  /// Inline error for an empty vehicle model.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the vehicle model.'**
+  String get vehicleErrorModelRequired;
+
+  /// Inline error for a too long vehicle make or model.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 30 characters or fewer.'**
+  String get vehicleErrorTooLong;
+
+  /// Inline error for an empty number plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number plate.'**
+  String get vehicleErrorPlateRequired;
+
+  /// Inline error for a malformed number plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 2 to 12 letters, digits, spaces or dashes.'**
+  String get vehicleErrorPlateInvalid;
+
+  /// Temporary home card line describing the driver vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'{color} {make} {model} · {plate}'**
+  String homeVehicleSummary(
+    String color,
+    String make,
+    String model,
+    String plate,
+  );
+
+  /// Temporary home card line with the driver ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'{rideType} driver'**
+  String homeDriverRideType(String rideType);
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
+import 'package:rydr/features/profile/presentation/widgets/profile_summary_card.dart';
 
 /// TEMPORARY: replaced by the role-based home shells in a later branch.
 class HomePlaceholderPage extends StatelessWidget {
@@ -40,6 +41,8 @@ class HomePlaceholderPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const ProfileSummaryCard(),
+                const SizedBox(height: AppSpacing.lg),
                 Text(
                   switch (role) {
                     UserRole.rider => l10n.homeSignedInAsRider,

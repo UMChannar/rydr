@@ -29,5 +29,19 @@ abstract final class AppSizes {
   static const double roleIconTile = 60;
   static const double roleRadio = 24;
   static const double roleCheckIcon = 16;
+  static const double avatarLarge = 112;
+  static const double avatarMedium = 84;
+  static const double avatarSmall = 56;
+  static const double avatarBadge = 36;
+  static const double avatarBadgeIcon = 16;
+  static const double avatarPlaceholderIcon = 40;
+  static const double rideTypeOptionHeight = 64;
+  static const double colorSwatch = 48;
+  static const double colorSwatchRing = 44;
+  static const double colorSwatchDot = 36;
+  static const double backButton = 48;
+  static const double stepLabelGap = 6;
+  static const double avatarBadgeBorder = 3;
+  static const double avatarInitialsLarge = 80;
   static const Size dragHandle = Size(40, 5);
 }

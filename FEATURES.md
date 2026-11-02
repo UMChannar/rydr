@@ -13,8 +13,8 @@
 - [x] Splash → 3-slide onboarding (book, track, pay)
 - [x] Phone OTP login (Firebase Auth); country code picker
 - [x] First login: choose role **Rider** or **Driver**
-- [ ] Rider profile: name, photo, email (optional)
-- [ ] Driver profile: name, photo, CNIC/licence no. (text only), vehicle make/model/color/plate, ride type
+- [x] Rider profile: name, photo, email (optional)
+- [x] Driver profile: name, photo, CNIC/licence no. (text only), vehicle make/model/color/plate, ride type
 - [ ] Location permission screen with rationale + "open settings" fallback
 
 ## 2. Rider: Home & Booking
@@ -147,3 +147,10 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-02: Onboarding slide previews are decorative: they use a fixed canvas scaled down to fit, ignore text scale and are hidden from screen readers.
 - 2026-11-02: If saving the `onboarding_seen` flag fails, onboarding still continues to the phone screen (the cubit completes with the failure attached and `guard` has logged it). Worst case, the slides show again on the next launch.
 - 2026-11-02: At the Firebase swap, `UserProfileBloc` should keep the last good profile on a transient stream error instead of turning the gate unknown, which would currently boot a signed-in user back to the splash.
+- 2026-11-02: `RideType { bike, economy, comfort }` lives in the profile feature (`features/profile/domain/entities/ride_type.dart`) because the driver profile owns it first; the booking feature will reuse it through the profile domain.
+- 2026-11-02: Driver setup is two steps inside one page and one bloc (Personal, then Vehicle) as in `design/DriverSetup` and `design/VehicleSetup`; the rider form is one screen (step 3 of 3 of sign-up). A role without a complete profile is routed to `/profile/setup` (`RoleGate.needsProfile`).
+- 2026-11-02: Edit profile is deferred to section 7 (Profile & Settings) and will reuse `ProfileFormBloc`. Role stays write-once.
+- 2026-11-02: The profile photo is copied into `<documents>/profile_photos/` and only the file name is stored; it becomes a `file://` URI when read, because the iOS app container path changes between installs and updates. The avatar outline is solid (the design shows a dashed one) because Flutter has no built-in dashed border and a custom painter was not worth it for the MVP.
+- 2026-11-02: Added `image_picker` (camera and gallery, resizes to 1080px and compresses on pick) and `path_provider` (app documents folder). iOS camera and photo library usage descriptions were added to `Info.plist`; Android needs nothing.
+- 2026-11-02: For the Firebase swap: `users/{uid}` holds name, email, photoUrl, role and the private `cnic` / `licenceNumber` (owner-only read); `drivers/{uid}` holds `vehicle{}` and `rideType` (readable by signed-in users). Rules: role immutable once set, owner-only writes, type and length checks matching `ProfileValidator`. Storage `users/{uid}/avatar.jpg`, owner write only.
+- 2026-11-02: The profile setup page has no loading state of its own: the router guard opens it only after the profile has loaded. The placeholder homes show a temporary `ProfileSummaryCard` until the real home screens exist.

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,8 @@ import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/router/app_guards.dart';
 import 'package:rydr/core/router/app_router.dart';
 import 'package:rydr/core/router/routes.dart';
+import 'package:rydr/core/services/photo_picker.dart';
+import 'package:rydr/core/services/photo_source.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/core/utils/app_logger.dart';
@@ -22,6 +26,7 @@ import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
+import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rydr/features/profile/data/datasources/simulated_user_profile_remote_data_source.dart';
 import 'package:rydr/features/profile/data/datasources/user_profile_remote_data_source.dart';
 import 'package:rydr/features/profile/profile_injection.dart';
@@ -31,6 +36,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_clock.dart';
 import '../../helpers/fake_secure_storage.dart';
+
+class _NoPhotoPicker implements PhotoPicker {
+  @override
+  Future<String?> pick(PhotoSource source) async => null;
+}
 
 class _SilentTicker extends Ticker {
   const _SilentTicker();
@@ -89,7 +99,8 @@ void main() {
         ..registerSingleton<Clock>(FakeClock())
         ..registerSingleton<Ticker>(const _SilentTicker())
         ..registerSingleton<PreferencesService>(prefs)
-        ..registerSingleton<SecureStorageService>(storage);
+        ..registerSingleton<SecureStorageService>(storage)
+        ..registerSingleton<PhotoPicker>(_NoPhotoPicker());
       registerAuthFeature(sl);
       registerProfileFeature(sl);
       registerOnboardingFeature(sl);
@@ -104,6 +115,7 @@ void main() {
         ..registerLazySingleton<UserProfileRemoteDataSource>(
           () => SimulatedUserProfileRemoteDataSource(
             secureStorage: sl(),
+            documentsPath: () async => Directory.systemTemp.path,
             latency: Duration.zero,
           ),
         );
@@ -179,7 +191,28 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue as driver'));
     await settle(tester);
+
+    // A role alone is not enough: the two-step driver profile comes next.
+    expect(find.byType(ProfileSetupPage), findsOneWidget);
+    expect(visited.last, Routes.profileSetup);
+    expect(find.text('DRIVER SETUP · STEP 1 OF 2'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Imran Khalid');
+    await tester.enterText(find.byType(TextField).at(1), '6110148291735');
+    await tester.enterText(find.byType(TextField).at(2), 'ict-2019-88214');
+    await tester.ensureVisible(find.text('Next: your vehicle'));
+    await tester.tap(find.text('Next: your vehicle'));
+    await tester.pumpAndSettle();
+    expect(find.text('DRIVER SETUP · STEP 2 OF 2'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Toyota');
+    await tester.enterText(find.byType(TextField).at(1), 'Corolla');
+    await tester.enterText(find.byType(TextField).at(2), 'leb 4821');
+    await tester.ensureVisible(find.text('Finish setup'));
+    await tester.tap(find.text('Finish setup'));
+    await settle(tester);
+
     expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.text('Imran Khalid'), findsOneWidget);
+    expect(find.text('White Toyota Corolla · LEB 4821'), findsOneWidget);
     expect(find.text('Signed in as a driver'), findsOneWidget);
     expect(visited.last, Routes.driverHome);
 
