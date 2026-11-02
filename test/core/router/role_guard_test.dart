@@ -6,6 +6,7 @@ import 'package:rydr/core/router/routes.dart';
 void main() {
   const splash = Routes.splash;
   const role = Routes.roleSelect;
+  const profile = Routes.profileSetup;
   const rider = Routes.riderHome;
   const riderDeep = '/rider/trips';
   const driver = Routes.driverHome;
@@ -20,6 +21,8 @@ void main() {
     '/authors',
     '/riders',
     '/roles',
+    '/profiles',
+    '/profile',
     '/drivers',
   ];
 
@@ -28,6 +31,7 @@ void main() {
     RoleGate.signedOut: {
       splash: null,
       role: null,
+      profile: null,
       rider: null,
       riderDeep: null,
       driver: null,
@@ -36,6 +40,7 @@ void main() {
     RoleGate.unknown: {
       splash: null,
       role: splash,
+      profile: splash,
       rider: splash,
       riderDeep: splash,
       driver: splash,
@@ -44,14 +49,25 @@ void main() {
     RoleGate.needsRole: {
       splash: role,
       role: null,
+      profile: role,
       rider: role,
       riderDeep: role,
       driver: role,
       driverDeep: role,
     },
+    RoleGate.needsProfile: {
+      splash: profile,
+      role: profile,
+      profile: null,
+      rider: profile,
+      riderDeep: profile,
+      driver: profile,
+      driverDeep: profile,
+    },
     RoleGate.rider: {
       splash: rider,
       role: rider,
+      profile: rider,
       rider: null,
       riderDeep: null,
       driver: rider,
@@ -60,6 +76,7 @@ void main() {
     RoleGate.driver: {
       splash: driver,
       role: driver,
+      profile: driver,
       rider: driver,
       riderDeep: driver,
       driver: null,

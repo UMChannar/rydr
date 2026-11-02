@@ -31,7 +31,12 @@ import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dar
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:rydr/features/profile/domain/entities/user_profile.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
+import 'package:rydr/features/profile/domain/services/profile_validator.dart';
+import 'package:rydr/features/profile/domain/usecases/pick_profile_photo.dart';
+import 'package:rydr/features/profile/domain/usecases/save_user_profile.dart';
 import 'package:rydr/features/profile/domain/usecases/set_user_role.dart';
+import 'package:rydr/features/profile/presentation/bloc/profile_form_bloc.dart';
+import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_state.dart';
@@ -39,6 +44,7 @@ import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/l10n/app_localizations.dart';
 
 import '../../features/auth/auth_fixtures.dart';
+import '../../features/profile/profile_fixtures.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -49,6 +55,10 @@ class _MockProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
 class _MockPreferences extends Mock implements PreferencesService {}
 
 class _MockSetUserRole extends Mock implements SetUserRole {}
+
+class _MockSaveProfile extends Mock implements SaveUserProfile {}
+
+class _MockPickPhoto extends Mock implements PickProfilePhoto {}
 
 class _MockSendOtp extends Mock implements SendOtp {}
 
@@ -88,6 +98,11 @@ void main() {
     uid: 'uid-1',
     profile: UserProfile(uid: 'uid-1', role: UserRole.rider),
   );
+  const riderComplete = UserProfileState(
+    status: UserProfileStatus.success,
+    uid: 'uid-1',
+    profile: completeRiderProfile,
+  );
 
   late _MockAuthBloc authBloc;
   late _MockProfileBloc profileBloc;
@@ -119,7 +134,14 @@ void main() {
           ticker: const _SilentTicker(),
         ),
       )
-      ..registerFactory(() => RoleSelectCubit(setUserRole: _MockSetUserRole()));
+      ..registerFactory(() => RoleSelectCubit(setUserRole: _MockSetUserRole()))
+      ..registerFactory(
+        () => ProfileFormBloc(
+          _MockSaveProfile(),
+          _MockPickPhoto(),
+          const ProfileValidator(),
+        ),
+      );
 
     current = unknown;
     states = StreamController<AuthState>.broadcast();
@@ -215,10 +237,16 @@ void main() {
     await emitProfile(tester, needsRole);
     expect(find.byType(RoleSelectPage), findsOneWidget);
 
-    // Role saved: the matching home.
+    // Role saved but no details yet: profile setup.
     await emitProfile(tester, riderProfile);
-    expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.byType(ProfileSetupPage), findsOneWidget);
     expect(find.byType(RoleSelectPage), findsNothing);
+    expect(find.text('Tell us about you'), findsOneWidget);
+
+    // Details saved: the matching home.
+    await emitProfile(tester, riderComplete);
+    expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.byType(ProfileSetupPage), findsNothing);
 
     await emit(tester, unauthenticated);
     await emitProfile(tester, const UserProfileState());
