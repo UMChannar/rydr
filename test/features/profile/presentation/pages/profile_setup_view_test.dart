@@ -232,6 +232,47 @@ void main() {
     expect(events.whereType<ProfileStepBackRequested>(), hasLength(1));
   });
 
+  testWidgets('a ride type option is found and tapped by its semantics', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, driverStep2);
+
+    expect(find.bySemanticsLabel('Comfort'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Comfort'));
+
+    expect(
+      verify(() => bloc.add(captureAny())).captured.single,
+      isA<ProfileRideTypeSelected>().having(
+        (e) => e.rideType,
+        'rideType',
+        RideType.comfort,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('rider fields are read-only while submitting', (tester) async {
+    await pump(tester, rider.copyWith(status: ProfileFormStatus.submitting));
+
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields, hasLength(2));
+    expect(fields.every((field) => field.readOnly), isTrue);
+  });
+
+  testWidgets('driver step two ignores taps while submitting', (tester) async {
+    await pump(
+      tester,
+      driverStep2.copyWith(status: ProfileFormStatus.submitting),
+    );
+
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields.every((field) => field.readOnly), isTrue);
+    await tester.tap(find.text('Comfort'));
+    await tester.tap(find.bySemanticsLabel('Blue'));
+    verifyNever(() => bloc.add(any()));
+  });
+
   testWidgets('a save failure is shown in a snackbar', (tester) async {
     whenListen(
       bloc,

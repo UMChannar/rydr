@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 
 /// Keeps only digits (at most 13) and formats them as `#####-#######-#`. A
-/// dash shows up once a digit follows it, so deleting across a dash just
-/// removes the digit before it.
+/// dash shows up once a digit follows it. At the end of the text, backspacing
+/// over a dash removes the digit before it; mid-text, it only moves the cursor
+/// past the dash.
 class CnicInputFormatter extends TextInputFormatter {
   const CnicInputFormatter();
 

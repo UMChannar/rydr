@@ -515,7 +515,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleErrorModelRequired => 'Enter the vehicle model.';
 
   @override
-  String get vehicleErrorTooLong => 'Keep this under 30 characters.';
+  String get vehicleErrorTooLong => 'Use 30 characters or fewer.';
 
   @override
   String get vehicleErrorPlateRequired => 'Enter the number plate.';

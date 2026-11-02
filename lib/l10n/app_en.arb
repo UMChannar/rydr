@@ -689,7 +689,7 @@
   "@vehicleErrorModelRequired": {
     "description": "Inline error for an empty vehicle model."
   },
-  "vehicleErrorTooLong": "Keep this under 30 characters.",
+  "vehicleErrorTooLong": "Use 30 characters or fewer.",
   "@vehicleErrorTooLong": {
     "description": "Inline error for a too long vehicle make or model."
   },

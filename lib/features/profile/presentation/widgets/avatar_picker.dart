@@ -15,6 +15,7 @@ class AvatarPicker extends StatelessWidget {
     required this.name,
     required this.size,
     required this.isBusy,
+    this.enabled = true,
     required this.onSourceSelected,
   });
 
@@ -22,6 +23,9 @@ class AvatarPicker extends StatelessWidget {
   final String? name;
   final double size;
   final bool isBusy;
+
+  /// When false the photo cannot be changed.
+  final bool enabled;
   final ValueChanged<PhotoSource> onSourceSelected;
 
   Future<void> _pick(BuildContext context) async {
@@ -38,18 +42,19 @@ class AvatarPicker extends StatelessWidget {
     final l10n = context.l10n;
     final hasPhoto = photoUrl != null;
     final label = hasPhoto ? l10n.profileChangePhoto : l10n.profileAddPhoto;
+    final canPick = enabled && !isBusy;
     final isEmpty = !hasPhoto && profileInitials(name).isEmpty;
     return Tooltip(
       message: label,
       child: Semantics(
         button: true,
         label: label,
-        enabled: !isBusy,
-        onTap: isBusy ? null : () => _pick(context),
+        enabled: canPick,
+        onTap: canPick ? () => _pick(context) : null,
         child: ExcludeSemantics(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: isBusy ? null : () => _pick(context),
+            onTap: canPick ? () => _pick(context) : null,
             child: SizedBox.square(
               dimension: size,
               child: Stack(
@@ -114,7 +119,7 @@ class AvatarPicker extends StatelessWidget {
                         color: context.colorScheme.primary,
                         border: Border.all(
                           color: colors.background,
-                          width: AppSizes.borderFocus + 1,
+                          width: AppSizes.avatarBadgeBorder,
                         ),
                       ),
                       child: Icon(

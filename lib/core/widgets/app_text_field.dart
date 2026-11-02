@@ -20,6 +20,7 @@ class AppTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.inputFormatters,
     this.autofillHints,
+    this.enabled = true,
   });
 
   final String label;
@@ -35,6 +36,9 @@ class AppTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
+
+  /// When false the text stays visible but cannot be edited.
+  final bool enabled;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -88,6 +92,7 @@ class _AppTextFieldState extends State<AppTextField> {
             textCapitalization: widget.textCapitalization,
             inputFormatters: widget.inputFormatters,
             autofillHints: widget.autofillHints,
+            readOnly: !widget.enabled,
             style: text.titleLarge,
             onChanged: widget.onChanged,
             decoration: InputDecoration(

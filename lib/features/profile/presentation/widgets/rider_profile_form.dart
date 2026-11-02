@@ -61,12 +61,14 @@ class RiderProfileForm extends StatelessWidget {
               name: state.draft.name,
               size: AppSizes.avatarLarge,
               isBusy: state.isPickingPhoto,
+              enabled: !state.isSaving,
               onSourceSelected: (source) =>
                   bloc.add(ProfilePhotoRequested(source)),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
           AppTextField(
+            enabled: !state.isSaving,
             label: l10n.profileNameLabel,
             initialValue: state.draft.name,
             errorText: errorFor(ProfileField.name),
@@ -79,6 +81,7 @@ class RiderProfileForm extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
+            enabled: !state.isSaving,
             label: l10n.profileEmailLabel,
             labelSuffix: l10n.profileEmailOptional,
             initialValue: state.draft.email,

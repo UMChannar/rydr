@@ -997,7 +997,7 @@ abstract class AppLocalizations {
   /// Inline error for a too long vehicle make or model.
   ///
   /// In en, this message translates to:
-  /// **'Keep this under 30 characters.'**
+  /// **'Use 30 characters or fewer.'**
   String get vehicleErrorTooLong;
 
   /// Inline error for an empty number plate.

@@ -47,6 +47,7 @@ class DriverPersonalStep extends StatelessWidget {
                 name: state.draft.name,
                 size: AppSizes.avatarMedium,
                 isBusy: state.isPickingPhoto,
+                enabled: !state.isSaving,
                 onSourceSelected: (source) =>
                     bloc.add(ProfilePhotoRequested(source)),
               ),
@@ -70,6 +71,7 @@ class DriverPersonalStep extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           AppTextField(
+            enabled: !state.isSaving,
             label: l10n.profileNameLabel,
             initialValue: state.draft.name,
             errorText: errorFor(ProfileField.name),
@@ -82,6 +84,7 @@ class DriverPersonalStep extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
+            enabled: !state.isSaving,
             label: l10n.profileCnicLabel,
             initialValue: state.draft.cnic,
             hintText: l10n.profileCnicHint,
@@ -94,6 +97,7 @@ class DriverPersonalStep extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
+            enabled: !state.isSaving,
             label: l10n.profileLicenceLabel,
             initialValue: state.draft.licenceNumber,
             errorText: errorFor(ProfileField.licence),

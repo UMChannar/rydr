@@ -12,12 +12,14 @@ class VehicleColorSwatch extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
 
   final Color color;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +29,12 @@ class VehicleColorSwatch extends StatelessWidget {
       checked: selected,
       button: true,
       label: label,
-      onTap: onTap,
+      enabled: enabled,
+      onTap: enabled ? onTap : null,
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           child: SizedBox.square(
             dimension: AppSizes.colorSwatch,
             child: Center(

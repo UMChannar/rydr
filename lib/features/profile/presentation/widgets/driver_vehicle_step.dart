@@ -68,6 +68,7 @@ class DriverVehicleStep extends StatelessWidget {
                       label: type.label(l10n),
                       hint: type.hint(l10n),
                       selected: draft.rideType == type,
+                      enabled: !state.isSaving,
                       onTap: () => bloc.add(ProfileRideTypeSelected(type)),
                     ),
                   ),
@@ -81,6 +82,7 @@ class DriverVehicleStep extends StatelessWidget {
             children: [
               Expanded(
                 child: AppTextField(
+                  enabled: !state.isSaving,
                   label: l10n.vehicleMakeLabel,
                   initialValue: draft.vehicleMake,
                   errorText: errorFor(ProfileField.vehicleMake),
@@ -94,6 +96,7 @@ class DriverVehicleStep extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: AppTextField(
+                  enabled: !state.isSaving,
                   label: l10n.vehicleModelLabel,
                   initialValue: draft.vehicleModel,
                   errorText: errorFor(ProfileField.vehicleModel),
@@ -122,6 +125,7 @@ class DriverVehicleStep extends StatelessWidget {
                     color: color.swatch,
                     label: color.label(l10n),
                     selected: draft.vehicleColor == color,
+                    enabled: !state.isSaving,
                     onTap: () => bloc.add(ProfileVehicleColorSelected(color)),
                   ),
               ],
@@ -129,6 +133,7 @@ class DriverVehicleStep extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           AppTextField(
+            enabled: !state.isSaving,
             label: l10n.vehiclePlateLabel,
             initialValue: draft.plate,
             errorText: errorFor(ProfileField.plate),
