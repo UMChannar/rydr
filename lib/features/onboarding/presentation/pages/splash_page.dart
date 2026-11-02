@@ -6,6 +6,8 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/widgets/app_button.dart';
 import 'package:rydr/core/widgets/app_logo.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
 
@@ -65,6 +67,17 @@ class SplashPage extends StatelessWidget {
                         label: l10n.startupErrorRetry,
                         onPressed: () => context.read<UserProfileBloc>().add(
                           const UserProfileRetryRequested(),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        height: AppSizes.buttonHeight,
+                        child: TextButton(
+                          onPressed: () => context.read<AuthBloc>().add(
+                            const AuthSignOutRequested(),
+                          ),
+                          child: Text(l10n.startupErrorSignOut),
                         ),
                       ),
                     ],

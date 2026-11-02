@@ -16,6 +16,10 @@
   "@startupErrorRetry": {
     "description": "Retry button label on the startup failure screen."
   },
+  "startupErrorSignOut": "Sign out",
+  "@startupErrorSignOut": {
+    "description": "Secondary button on the startup failure screen that signs the user out."
+  },
   "themePreviewTitle": "Theme preview",
   "@themePreviewTitle": {
     "description": "Title of the temporary theme preview page."

@@ -118,6 +118,12 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get startupErrorRetry;
 
+  /// Secondary button on the startup failure screen that signs the user out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get startupErrorSignOut;
+
   /// Title of the temporary theme preview page.
   ///
   /// In en, this message translates to:

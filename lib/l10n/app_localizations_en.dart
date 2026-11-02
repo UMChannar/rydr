@@ -23,6 +23,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startupErrorRetry => 'Try again';
 
   @override
+  String get startupErrorSignOut => 'Sign out';
+
+  @override
   String get themePreviewTitle => 'Theme preview';
 
   @override

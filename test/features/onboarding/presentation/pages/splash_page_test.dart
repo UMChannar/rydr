@@ -1,8 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
@@ -13,11 +17,21 @@ import '../../../../helpers/pump_localized.dart';
 class _MockUserProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
     implements UserProfileBloc {}
 
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
 void main() {
   late _MockUserProfileBloc bloc;
+  late _MockAuthBloc authBloc;
 
-  setUpAll(() => registerFallbackValue(const UserProfileRetryRequested()));
-  setUp(() => bloc = _MockUserProfileBloc());
+  setUpAll(() {
+    registerFallbackValue(const UserProfileRetryRequested());
+    registerFallbackValue(const AuthSignOutRequested());
+  });
+  setUp(() {
+    bloc = _MockUserProfileBloc();
+    authBloc = _MockAuthBloc();
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -27,8 +41,11 @@ void main() {
   }) {
     when(() => bloc.state).thenReturn(state);
     return tester.pumpLocalized(
-      BlocProvider<UserProfileBloc>.value(
-        value: bloc,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<UserProfileBloc>.value(value: bloc),
+          BlocProvider<AuthBloc>.value(value: authBloc),
+        ],
         child: const SplashPage(),
       ),
       dark: dark,
@@ -68,6 +85,39 @@ void main() {
     verify(
       () => bloc.add(any(that: isA<UserProfileRetryRequested>())),
     ).called(1);
+  });
+
+  testWidgets('a failure also offers sign out, which signs the user out', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const UserProfileState(
+        status: UserProfileStatus.failure,
+        uid: 'u',
+        failure: CacheFailure(),
+      ),
+    );
+
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(TextButton)).height,
+      greaterThanOrEqualTo(48),
+    );
+
+    await tester.tap(find.text('Sign out'));
+
+    verify(
+      () => authBloc.add(any(that: isA<AuthSignOutRequested>())),
+    ).called(1);
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('no sign out while loading', (tester) async {
+    await pump(tester, const UserProfileState());
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out'), findsNothing);
   });
 
   for (final dark in [false, true]) {
