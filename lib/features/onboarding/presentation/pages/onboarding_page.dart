@@ -17,15 +17,8 @@ class OnboardingPage extends StatelessWidget {
       child: BlocListener<OnboardingCubit, OnboardingState>(
         listenWhen: (previous, current) => previous.status != current.status,
         listener: (context, state) {
-          switch (state.status) {
-            case OnboardingStatus.completed:
-              context.go(Routes.phoneEntry);
-            case OnboardingStatus.failure:
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.failure!.message)));
-            case OnboardingStatus.initial || OnboardingStatus.completing:
-              break;
+          if (state.status == OnboardingStatus.completed) {
+            context.go(Routes.phoneEntry);
           }
         },
         child: const OnboardingView(),

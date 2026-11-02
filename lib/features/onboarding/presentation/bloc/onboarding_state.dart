@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:rydr/core/error/failures.dart';
 
-enum OnboardingStatus { initial, completing, completed, failure }
+enum OnboardingStatus { initial, completing, completed }
 
 final class OnboardingState extends Equatable {
   const OnboardingState({
@@ -14,6 +14,9 @@ final class OnboardingState extends Equatable {
 
   final int pageIndex;
   final OnboardingStatus status;
+
+  /// Set when saving the flag failed. The user continues regardless, so this
+  /// is informational (the slides may show again on next launch).
   final Failure? failure;
 
   bool get isLastPage => pageIndex == pageCount - 1;

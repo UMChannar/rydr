@@ -13,7 +13,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   void pageChanged(int index) => emit(state.copyWith(pageIndex: index));
 
   /// Used by both Skip and Get started. Ignored while already completing or
-  /// completed.
+  /// completed. Always ends in `completed`: a failed flag write only means the
+  /// slides may show again next launch, so it must not block sign-in.
   Future<void> completeRequested() async {
     if (state.status == OnboardingStatus.completing ||
         state.status == OnboardingStatus.completed) {
@@ -24,7 +25,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     emit(switch (result) {
       Ok() => state.copyWith(status: OnboardingStatus.completed),
       Err(:final failure) => state.copyWith(
-        status: OnboardingStatus.failure,
+        status: OnboardingStatus.completed,
         failure: failure,
       ),
     });

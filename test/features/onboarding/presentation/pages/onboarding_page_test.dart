@@ -136,7 +136,7 @@ void main() {
     expect(find.text('phone screen'), findsOneWidget);
   });
 
-  testWidgets('a failure shows a snackbar and stays on the page', (
+  testWidgets('a failed save still continues to the phone screen', (
     tester,
   ) async {
     when(
@@ -145,11 +145,10 @@ void main() {
     await pumpRouted(tester);
 
     await tester.tap(find.text('Skip'));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text(const CacheFailure().message), findsOneWidget);
-    expect(find.text('Book a ride in three taps.'), findsOneWidget);
+    expect(find.text('phone screen'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   for (final dark in [false, true]) {

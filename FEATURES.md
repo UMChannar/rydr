@@ -145,3 +145,4 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-02: `/home` is split into TEMPORARY `/rider` and `/driver` placeholders until the shells exist.
 - 2026-11-02: The onboarding repository uses `PreferencesService` directly (it is already the storage abstraction), so there is no onboarding datasource.
 - 2026-11-02: Onboarding slide previews are decorative: they use a fixed canvas scaled down to fit, ignore text scale and are hidden from screen readers.
+- 2026-11-02: If saving the `onboarding_seen` flag fails, onboarding still continues to the phone screen (the cubit completes with the failure attached and `guard` has logged it). Worst case, the slides show again on the next launch.

@@ -52,7 +52,7 @@ void main() {
   );
 
   blocTest<OnboardingCubit, OnboardingState>(
-    'completeRequested failure keeps the page and carries the failure',
+    'completeRequested failure still completes and carries the failure',
     setUp: () => when(
       () => completeOnboarding(const NoParams()),
     ).thenAnswer((_) async => const Err(CacheFailure())),
@@ -66,33 +66,9 @@ void main() {
       ),
       const OnboardingState(
         pageIndex: 1,
-        status: OnboardingStatus.failure,
+        status: OnboardingStatus.completed,
         failure: CacheFailure(),
       ),
-    ],
-  );
-
-  blocTest<OnboardingCubit, OnboardingState>(
-    'a retry after failure runs again and clears the failure',
-    setUp: () {
-      var calls = 0;
-      when(() => completeOnboarding(const NoParams())).thenAnswer(
-        (_) async => calls++ == 0 ? const Err(CacheFailure()) : const Ok(null),
-      );
-    },
-    build: build,
-    act: (c) async {
-      await c.completeRequested();
-      await c.completeRequested();
-    },
-    expect: () => [
-      const OnboardingState(status: OnboardingStatus.completing),
-      const OnboardingState(
-        status: OnboardingStatus.failure,
-        failure: CacheFailure(),
-      ),
-      const OnboardingState(status: OnboardingStatus.completing),
-      const OnboardingState(status: OnboardingStatus.completed),
     ],
   );
 
