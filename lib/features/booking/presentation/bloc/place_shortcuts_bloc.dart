@@ -1,5 +1,6 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/usecase/usecase.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
@@ -32,21 +33,32 @@ class PlaceShortcutsBloc
     emit(state.copyWith(status: PlaceShortcutsStatus.loading));
     var savedLoaded = false;
     var recentsLoaded = false;
+    Failure? savedFailure;
+    Failure? recentsFailure;
 
-    PlaceShortcutsStatus loadedStatus() => savedLoaded && recentsLoaded
-        ? PlaceShortcutsStatus.success
-        : PlaceShortcutsStatus.loading;
+    // Status comes from both streams' latest results, so one stream's data
+    // never hides the other's failure or loading.
+    PlaceShortcutsState derive(PlaceShortcutsState next) {
+      final failure = savedFailure ?? recentsFailure;
+      return next.copyWith(
+        status: failure != null
+            ? PlaceShortcutsStatus.failure
+            : savedLoaded && recentsLoaded
+            ? PlaceShortcutsStatus.success
+            : PlaceShortcutsStatus.loading,
+        failure: failure,
+      );
+    }
 
     PlaceShortcutsState onSaved(Result<List<SavedPlace>> result) {
       switch (result) {
         case Ok(:final value):
           savedLoaded = true;
-          return _withSaved(value, loadedStatus());
+          savedFailure = null;
+          return derive(_withSaved(value));
         case Err(:final failure):
-          return state.copyWith(
-            status: PlaceShortcutsStatus.failure,
-            failure: failure,
-          );
+          savedFailure = failure;
+          return derive(state);
       }
     }
 
@@ -54,12 +66,11 @@ class PlaceShortcutsBloc
       switch (result) {
         case Ok(:final value):
           recentsLoaded = true;
-          return state.copyWith(status: loadedStatus(), recents: value);
+          recentsFailure = null;
+          return derive(state.copyWith(recents: value));
         case Err(:final failure):
-          return state.copyWith(
-            status: PlaceShortcutsStatus.failure,
-            failure: failure,
-          );
+          recentsFailure = failure;
+          return derive(state);
       }
     }
 
@@ -75,10 +86,7 @@ class PlaceShortcutsBloc
     ]);
   }
 
-  PlaceShortcutsState _withSaved(
-    List<SavedPlace> saved,
-    PlaceShortcutsStatus status,
-  ) {
+  PlaceShortcutsState _withSaved(List<SavedPlace> saved) {
     SavedPlace? slot(SavedPlaceKind kind) {
       for (final item in saved) {
         if (item.kind == kind) return item;
@@ -89,7 +97,6 @@ class PlaceShortcutsBloc
     final home = slot(SavedPlaceKind.home);
     final work = slot(SavedPlaceKind.work);
     return state.copyWith(
-      status: status,
       home: home,
       clearHome: home == null,
       work: work,

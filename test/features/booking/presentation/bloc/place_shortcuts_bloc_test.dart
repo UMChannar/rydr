@@ -138,4 +138,28 @@ void main() {
       ),
     ],
   );
+
+  blocTest<PlaceShortcutsBloc, PlaceShortcutsState>(
+    'data from one stream does not hide the other stream failing',
+    build: build,
+    act: (bloc) async {
+      bloc.add(const PlaceShortcutsSubscriptionRequested());
+      await pumpEventQueue();
+      saved.add(const Err(CacheFailure()));
+      await pumpEventQueue();
+      recents.add(const Ok([centaurus]));
+    },
+    expect: () => [
+      const PlaceShortcutsState(status: PlaceShortcutsStatus.loading),
+      const PlaceShortcutsState(
+        status: PlaceShortcutsStatus.failure,
+        failure: CacheFailure(),
+      ),
+      const PlaceShortcutsState(
+        status: PlaceShortcutsStatus.failure,
+        recents: [centaurus],
+        failure: CacheFailure(),
+      ),
+    ],
+  );
 }
