@@ -8,10 +8,10 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/coordinates_lat_lng.dart';
 import 'package:rydr/core/widgets/map_round_button.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
-import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/widgets/trip_summary_sheet.dart';
 import 'package:rydr/features/rider_home/domain/services/greeting_period.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
@@ -36,9 +36,6 @@ class RiderMapView extends StatefulWidget {
 }
 
 class _RiderMapViewState extends State<RiderMapView> {
-  /// The share of the screen the trip summary sheet covers, kept clear when
-  /// fitting both pins.
-  static const double _sheetShare = 0.4;
   static const double _tripZoom = 16;
 
   final MapController _controller = MapController();
@@ -81,7 +78,15 @@ class _RiderMapViewState extends State<RiderMapView> {
         previous.pickup != current.pickup;
   }
 
-  void _fitTrip(BuildContext context, BookingState state) {
+  /// Fits after the frame so the map has already been resized for the sheet
+  /// that replaces the Where to sheet.
+  void _fitTripAfterLayout(BuildContext context, BookingState state) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fitTrip(state);
+    });
+  }
+
+  void _fitTrip(BookingState state) {
     final dropoff = state.dropoff;
     if (dropoff == null) {
       final chosen = state.pickupSource == PickupSource.chosen
@@ -98,18 +103,19 @@ class _RiderMapViewState extends State<RiderMapView> {
       _controller.move(dropoff.coordinates.toLatLng(), _tripZoom);
       return;
     }
-    final size = MediaQuery.sizeOf(context);
     _controller.fitCamera(
       CameraFit.coordinates(
         coordinates: [
           pickup.coordinates.toLatLng(),
           dropoff.coordinates.toLatLng(),
         ],
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.xxl,
           AppSizes.fitTopInset,
           AppSpacing.xxl,
-          size.height * _sheetShare,
+          // The map already ends where the sheet starts, apart from the
+          // corner overlap, so only that plus a margin stays clear.
+          AppRadius.sheet + AppSpacing.xl,
         ),
         maxZoom: _tripZoom,
       ),
@@ -139,7 +145,7 @@ class _RiderMapViewState extends State<RiderMapView> {
         ),
         BlocListener<BookingBloc, BookingState>(
           listenWhen: _tripChanged,
-          listener: _fitTrip,
+          listener: _fitTripAfterLayout,
         ),
       ],
       child: PopScope(
