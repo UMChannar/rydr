@@ -1,0 +1,1 @@
+enum LocationPinKind { pickup, dropoff }
