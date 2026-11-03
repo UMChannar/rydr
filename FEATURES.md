@@ -20,11 +20,11 @@
 ## 2. Rider: Home & Booking
 - [x] Full-screen map centred on current location (blue dot)
 - [x] Nearby online drivers shown as car markers (live)
-- [ ] "Where to?" bottom sheet:
-  - [ ] Pickup (defaults to current location, editable)
-  - [ ] Drop-off search with place search autocomplete (Photon)
-  - [ ] Saved places: Home, Work + recent destinations
-  - [ ] Pick location by dragging map pin
+- [x] "Where to?" bottom sheet:
+  - [x] Pickup (defaults to current location, editable)
+  - [x] Drop-off search with place search autocomplete (Photon)
+  - [x] Saved places: Home, Work + recent destinations
+  - [x] Pick location by dragging map pin
 - [ ] Route preview: polyline, distance, duration
 - [ ] Ride type cards: **Bike / Economy / Comfort** with icon, ETA, fare estimate
 - [ ] Fare formula: `base + (perKm × km) + (perMin × min)`, min fare, rate per ride type (config doc in Firestore)
@@ -167,3 +167,13 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-03: For the Firebase swap: nearby drivers become a geohash range query on `drivers` with `isOnline == true` (composite index needed), and rules must let signed-in riders read online drivers' location only.
 - 2026-11-03: `geolocator` stays on `^14.0.1`: 14.1.x (from 14.0.3) needs `dbus ^0.7.3` through `geolocator_linux`, which conflicts with `connectivity_plus` 7.3.x (`nm` needs `dbus ^0.8.0`). Revisit when either package moves; `fake_async` was added as a dev dependency for the simulated drivers tests.
 - 2026-11-03: A position stream error leaves the status at `failure` while the stream keeps running; recovery is via Retry or the next resume check. The Android re-check after a request keeps `deniedForever` because `checkPermission` can only report `denied`. Trade-off: if the rider switches the app to "Ask every time" in Android Settings, the blocked view stays until the page is rebuilt; "Allow" in Settings or "Enter pickup manually" gets them out.
+- 2026-11-03: The `booking` feature owns place search, reverse geocoding, saved places, recents and the trip draft. Milestone 3 adds route, fare and confirm to its `BookingBloc`.
+- 2026-11-03: Deviation from one bloc per screen: `BookingBloc` (trip draft), `PlaceShortcutsBloc` (Home, Work, recents) are scoped to the rider area, `PlaceSearchBloc` and `PickOnMapBloc` to their pages.
+- 2026-11-03: The rider area is a go_router `ShellRoute` that only provides `BookingScope` (no bottom nav, so it is not the two-shell plan). `/rider/search/:target` and `/rider/pick-on-map/:target` are its children; `target` is pickup, dropoff, home or work and an unknown value redirects to `/rider`. A pick returns its `Place` through `context.pop`, never through `extra`.
+- 2026-11-03: Saved places (Home, Work) and recents are local-only SQLite (`saved_places`, `recent_searches`, migration v2), which differs from `users/{uid}.savedPlaces[]` in the data model. These tables have no uid column, so `UserDataCleaner` clears them on sign out before the remote sign out; if that fails the sign out fails and the session stays.
+- 2026-11-03: Demo mode (`DEMO_MODE=true`) searches and reverse-geocodes the bundled `assets/content/places.json` (about 20 Islamabad places, 250ms latency). Real mode uses Photon and Nominatim: set `DEMO_MODE` to false in `env/dev.json`.
+- 2026-11-03: Photon is limited to Pakistan with `bbox=60.87,23.69,77.84,37.08`, `lang=en`, limit 8 and biased to the pickup (else the GPS fix, else the default centre). Results without a name or street are dropped. Queries wait 300ms after the last keystroke and need 2 characters; an in-flight request is not aborted, its answer is ignored.
+- 2026-11-03: Nominatim follows its usage policy in the datasource: requests never overlap, start at least one second apart, send the identifying User-Agent, and the last 50 answers are cached by coordinates rounded to 4 decimals.
+- 2026-11-03: With location on, the pickup follows GPS and its address is looked up on the first fix and again only after moving 100 m. Picking a drop-off adds it to the 10 newest recents. Android back on the home screen with a drop-off set clears the trip.
+- 2026-11-03: Deferred to section 7: the Saved places management screen, custom places (Gym, "Add a place") and "Save as a place" on the map pick screen. Route preview, fares and ride types are Milestone 3: the trip summary sheet only shows the two ends and says so.
+- 2026-11-03: Choosing on the map confirms as soon as the map has stopped, even while the address is still loading (the name falls back to "Pinned location"); the pin position is always what is returned.
