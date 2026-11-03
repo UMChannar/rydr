@@ -16,6 +16,8 @@
 	<string>6.0</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Rydr uses the camera so you can take a profile photo.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Rydr uses your location while the app is open to set your pickup point and show drivers near you.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Rydr uses your photo library so you can choose a profile photo.</string>
 	<key>CFBundleName</key>
