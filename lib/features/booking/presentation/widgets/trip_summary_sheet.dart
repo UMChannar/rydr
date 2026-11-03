@@ -100,7 +100,9 @@ class TripSummarySheet extends StatelessWidget {
                                 subtitle: pickup == null
                                     ? null
                                     : isCurrent
-                                    ? pickup.name
+                                    ? (pickup.name.isEmpty
+                                          ? l10n.tripSummaryFindingAddress
+                                          : pickup.name)
                                     : pickup.address,
                                 titleColor: isCurrent && pickup != null
                                     ? colors.onLocationContainer

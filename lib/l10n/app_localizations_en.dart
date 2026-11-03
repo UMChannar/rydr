@@ -798,6 +798,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Route preview, fares and ride types arrive in the next update.';
 
   @override
+  String get tripSummaryFindingAddress => 'Finding address…';
+
+  @override
   String get tripSummaryClear => 'Clear trip';
 
   @override

@@ -1049,6 +1049,10 @@
   "@tripSummaryComingNext": {
     "description": "Note in the trip summary about upcoming features."
   },
+  "tripSummaryFindingAddress": "Finding address…",
+  "@tripSummaryFindingAddress": {
+    "description": "Subtitle of the current-location pickup while its address is still being looked up."
+  },
   "tripSummaryClear": "Clear trip",
   "@tripSummaryClear": {
     "description": "Tooltip of the button that clears the trip."

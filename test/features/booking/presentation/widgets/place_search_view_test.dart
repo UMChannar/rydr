@@ -233,6 +233,18 @@ void main() {
     expect(find.text('RESULTS'), findsNothing);
   });
 
+  testWidgets('without a fix the pickup field is empty, not Current location', (
+    tester,
+  ) async {
+    when(() => booking.state).thenReturn(const BookingState());
+    await pump(tester);
+
+    expect(find.text('Current location'), findsNothing);
+    final pickupField = tester.widget<TextField>(find.byType(TextField).first);
+    expect(pickupField.controller!.text, isEmpty);
+    expect(find.text('Search pickup'), findsWidgets);
+  });
+
   testWidgets('focusing the pickup offers the current location', (
     tester,
   ) async {

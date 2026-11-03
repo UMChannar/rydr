@@ -62,6 +62,26 @@ void main() {
     expect(find.textContaining('arrive in the next update'), findsOneWidget);
   });
 
+  testWidgets('shows Finding address while the current address is unresolved', (
+    tester,
+  ) async {
+    when(() => booking.state).thenReturn(
+      const BookingState(
+        pickup: Place(
+          id: BookingBloc.currentPlaceId,
+          name: '',
+          address: '',
+          coordinates: Coordinates(33.7, 73.05),
+        ),
+        dropoff: centaurus,
+      ),
+    );
+    await pump(tester);
+
+    expect(find.text('Current location'), findsOneWidget);
+    expect(find.text('Finding address…'), findsOneWidget);
+  });
+
   testWidgets('a chosen pickup shows its name and address', (tester) async {
     when(() => booking.state).thenReturn(
       const BookingState(

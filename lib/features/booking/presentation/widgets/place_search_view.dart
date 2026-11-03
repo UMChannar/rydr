@@ -57,8 +57,11 @@ class _PlaceSearchViewState extends State<PlaceSearchView> {
     if (_initialized) return;
     _initialized = true;
     final booking = context.read<BookingBloc>().state;
+    // Without a fix there is no current location to name, so the field stays
+    // empty and shows its hint.
     _pickupIsCurrentLocation =
-        booking.pickupSource == PickupSource.currentLocation;
+        booking.pickupSource == PickupSource.currentLocation &&
+        booking.pickup != null;
     _pickupController.text = _pickupIsCurrentLocation
         ? context.l10n.placeSearchCurrentLocation
         : booking.pickup?.name ?? '';

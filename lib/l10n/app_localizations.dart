@@ -1461,6 +1461,12 @@ abstract class AppLocalizations {
   /// **'Route preview, fares and ride types arrive in the next update.'**
   String get tripSummaryComingNext;
 
+  /// Subtitle of the current-location pickup while its address is still being looked up.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding address…'**
+  String get tripSummaryFindingAddress;
+
   /// Tooltip of the button that clears the trip.
   ///
   /// In en, this message translates to:
