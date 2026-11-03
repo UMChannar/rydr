@@ -69,8 +69,9 @@ final class LocationState extends Equatable {
     LocationStatus.serviceDisabled => LocationScreenMode.servicesOff,
   };
 
-  /// Omitting [failure] or [settingsFailure] clears it, so a repeated
-  /// identical failure still reaches listeners. [clearPosition] drops the fix.
+  /// Omitting [failure] or [settingsFailure] clears it. Emitting the same
+  /// failure twice in a row still needs a cleared state in between to reach
+  /// listeners. [clearPosition] drops the fix.
   LocationState copyWith({
     LocationStatus? status,
     Coordinates? position,

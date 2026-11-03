@@ -67,6 +67,7 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
           _watchPosition(const NoParams()),
           onData: (result) => switch (result) {
             Ok(:final value) => state.copyWith(position: value),
+            // Recovery from a stream error is via Retry or the resume check.
             Err(:final failure) => state.copyWith(
               status: LocationStatus.failure,
               failure: failure,
@@ -74,8 +75,19 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
           },
         );
       case Ok(:final value):
+        // geolocator_android only reports deniedForever from a request, and
+        // the request result lands before the resume check, which would
+        // downgrade it to denied.
+        final keepBlocked =
+            state.status == LocationStatus.deniedForever &&
+            value == LocationAvailability.denied;
         emit(
-          state.copyWith(status: _statusOf(value), clearPosition: true),
+          state.copyWith(
+            status: keepBlocked
+                ? LocationStatus.deniedForever
+                : _statusOf(value),
+            clearPosition: true,
+          ),
         );
     }
   }
@@ -107,6 +119,8 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     Emitter<LocationState> emit,
   ) async {
     final result = await _openSettings(event.target);
+    // Clear the last failure so an identical one is a state change again.
+    emit(state.copyWith());
     switch (result) {
       case Err(:final failure):
         emit(state.copyWith(settingsFailure: failure));

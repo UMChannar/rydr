@@ -37,6 +37,7 @@ void main() {
   late _MockRequest request;
   late _MockWatch watch;
   late _MockOpen open;
+  late StreamController<Result<Coordinates>> streamController;
 
   setUpAll(() => registerFallbackValue(LocationSettingsTarget.app));
 
@@ -119,6 +120,54 @@ void main() {
         LocationState(status: LocationStatus.granted),
         LocationState(status: LocationStatus.failure, failure: failure),
       ],
+    );
+
+    blocTest<LocationBloc, LocationState>(
+      'denied keeps deniedForever (Android re-check after a request)',
+      setUp: () => checkReturns(LocationAvailability.denied),
+      build: build,
+      seed: () => const LocationState(status: LocationStatus.deniedForever),
+      act: (bloc) => bloc.add(const LocationCheckRequested()),
+      expect: () => const <LocationState>[],
+    );
+
+    blocTest<LocationBloc, LocationState>(
+      'granted replaces deniedForever after the rider changes settings',
+      setUp: () => checkReturns(LocationAvailability.granted),
+      build: build,
+      seed: () => const LocationState(status: LocationStatus.deniedForever),
+      act: (bloc) => bloc.add(const LocationCheckRequested()),
+      expect: () => const [LocationState(status: LocationStatus.granted)],
+    );
+
+    blocTest<LocationBloc, LocationState>(
+      'losing permission cancels the position stream and clears the fix',
+      setUp: () {
+        final controller = StreamController<Result<Coordinates>>();
+        addTearDown(controller.close);
+        streamController = controller;
+        checkReturns(LocationAvailability.granted);
+        when(() => watch(const NoParams()))
+            .thenAnswer((_) => controller.stream);
+      },
+      build: build,
+      act: (bloc) async {
+        bloc.add(const LocationCheckRequested());
+        await _tick();
+        streamController.add(const Ok(point));
+        await _tick();
+        expect(streamController.hasListener, isTrue);
+        checkReturns(LocationAvailability.denied);
+        bloc.add(const LocationCheckRequested());
+        await _tick();
+      },
+      expect: () => const [
+        LocationState(status: LocationStatus.checking),
+        LocationState(status: LocationStatus.granted),
+        LocationState(status: LocationStatus.granted, position: point),
+        LocationState(status: LocationStatus.denied),
+      ],
+      verify: (_) => expect(streamController.hasListener, isFalse),
     );
 
     blocTest<LocationBloc, LocationState>(
@@ -252,6 +301,31 @@ void main() {
         const LocationSettingsRequested(LocationSettingsTarget.app),
       ),
       expect: () => const [
+        LocationState(
+          status: LocationStatus.deniedForever,
+          settingsFailure: failure,
+        ),
+      ],
+    );
+
+    blocTest<LocationBloc, LocationState>(
+      'two failures in a row each reach listeners',
+      setUp: () => when(
+        () => open(LocationSettingsTarget.app),
+      ).thenAnswer((_) async => const Err(failure)),
+      build: build,
+      seed: () => const LocationState(status: LocationStatus.deniedForever),
+      act: (bloc) async {
+        bloc.add(const LocationSettingsRequested(LocationSettingsTarget.app));
+        await _tick();
+        bloc.add(const LocationSettingsRequested(LocationSettingsTarget.app));
+      },
+      expect: () => const [
+        LocationState(
+          status: LocationStatus.deniedForever,
+          settingsFailure: failure,
+        ),
+        LocationState(status: LocationStatus.deniedForever),
         LocationState(
           status: LocationStatus.deniedForever,
           settingsFailure: failure,
