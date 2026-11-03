@@ -3,12 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
+import 'package:rydr/core/widgets/location_pin.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
+import 'package:rydr/features/booking/domain/entities/place.dart';
+import 'package:rydr/features/booking/domain/entities/place_target.dart';
+import 'package:rydr/features/booking/domain/entities/saved_place.dart';
+import 'package:rydr/features/booking/domain/entities/saved_place_kind.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
@@ -25,6 +38,7 @@ import 'package:rydr/features/rider_home/presentation/widgets/rider_home_view.da
 
 import '../../../../helpers/fake_tile_provider.dart';
 import '../../../../helpers/pump_localized.dart';
+import '../../../booking/booking_fixtures.dart';
 import '../../../profile/profile_fixtures.dart';
 
 class _MockLocationBloc extends MockBloc<LocationEvent, LocationState>
@@ -35,6 +49,13 @@ class _MockNearbyBloc extends MockBloc<NearbyDriversEvent, NearbyDriversState>
 
 class _MockProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
     implements UserProfileBloc {}
+
+class _MockBookingBloc extends MockBloc<BookingEvent, BookingState>
+    implements BookingBloc {}
+
+class _MockShortcutsBloc
+    extends MockBloc<PlaceShortcutsEvent, PlaceShortcutsState>
+    implements PlaceShortcutsBloc {}
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
@@ -52,12 +73,15 @@ void main() {
   late _MockNearbyBloc nearby;
   late _MockProfileBloc profile;
   late _MockAuthBloc auth;
+  late _MockBookingBloc booking;
+  late _MockShortcutsBloc shortcuts;
 
   setUpAll(() {
     registerFallbackValue(const LocationCheckRequested());
     registerFallbackValue(
       const NearbyDriversSubscriptionRequested(Coordinates(0, 0)),
     );
+    registerFallbackValue(const BookingCleared());
   });
 
   setUp(() {
@@ -65,6 +89,8 @@ void main() {
     nearby = _MockNearbyBloc();
     profile = _MockProfileBloc();
     auth = _MockAuthBloc();
+    booking = _MockBookingBloc();
+    shortcuts = _MockShortcutsBloc();
     when(() => location.state).thenReturn(
       const LocationState(status: LocationStatus.granted, position: point),
     );
@@ -83,6 +109,10 @@ void main() {
       ),
     );
     when(() => auth.state).thenReturn(const AuthState());
+    when(() => booking.state).thenReturn(const BookingState());
+    when(() => shortcuts.state).thenReturn(
+      const PlaceShortcutsState(status: PlaceShortcutsStatus.success),
+    );
   });
 
   Future<void> pump(
@@ -90,18 +120,44 @@ void main() {
     bool dark = false,
     double textScale = 1,
   }) async {
-    await tester.pumpLocalized(
-      MultiBlocProvider(
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => RiderHomeView(
+            period: GreetingPeriod.evening,
+            tileProvider: FakeTileProvider(),
+          ),
+        ),
+        GoRoute(
+          path: '/rider/search/:target',
+          builder: (_, state) => Scaffold(
+            body: Text('search ${state.pathParameters['target']}'),
+          ),
+        ),
+        GoRoute(
+          path: '/rider/pick-on-map/:target',
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pop(centaurus),
+              child: Text('pick ${state.pathParameters['target']}'),
+            ),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpLocalizedRouter(
+      router,
+      wrap: (child) => MultiBlocProvider(
         providers: [
           BlocProvider<LocationBloc>.value(value: location),
           BlocProvider<NearbyDriversBloc>.value(value: nearby),
           BlocProvider<UserProfileBloc>.value(value: profile),
           BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<BookingBloc>.value(value: booking),
+          BlocProvider<PlaceShortcutsBloc>.value(value: shortcuts),
         ],
-        child: RiderHomeView(
-          period: GreetingPeriod.evening,
-          tileProvider: FakeTileProvider(),
-        ),
+        child: child,
       ),
       dark: dark,
       textScale: textScale,
@@ -191,16 +247,182 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
-  testWidgets('tapping the search row says search is coming', (tester) async {
+  testWidgets('tapping the search row opens the drop-off search', (
+    tester,
+  ) async {
     await pump(tester);
 
     await tester.tap(find.text('Search destination'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('search dropoff'), findsOneWidget);
+  });
+
+  testWidgets('the Map button picks a drop-off on the map', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Map'));
+    await tester.pumpAndSettle();
+    expect(find.text('pick dropoff'), findsOneWidget);
+    await tester.tap(find.text('pick dropoff'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () =>
+          booking.add(const BookingPlaceChosen(PlaceTarget.dropoff, centaurus)),
+    ).called(1);
+  });
+
+  testWidgets('the sheet shows Home, Work and two recent places', (
+    tester,
+  ) async {
+    when(() => shortcuts.state).thenReturn(
+      const PlaceShortcutsState(
+        status: PlaceShortcutsStatus.success,
+        home: SavedPlace(
+          id: 'h',
+          kind: SavedPlaceKind.home,
+          place: faisalMosque,
+        ),
+        recents: [centaurus, faisalMosque, centaurus],
+      ),
+    );
+    await pump(tester);
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Faisal Mosque'), findsNWidgets(2));
+    expect(find.text('Work'), findsOneWidget);
+    expect(find.text('Tap to set'), findsOneWidget);
+    expect(find.text('Centaurus Mall'), findsOneWidget);
+  });
+
+  testWidgets('choosing a recent sets the drop-off', (tester) async {
+    when(() => shortcuts.state).thenReturn(
+      const PlaceShortcutsState(
+        status: PlaceShortcutsStatus.success,
+        recents: [centaurus],
+      ),
+    );
+    await pump(tester);
+
+    await tester.tap(find.text('Centaurus Mall'));
+
+    verify(
+      () =>
+          booking.add(const BookingPlaceChosen(PlaceTarget.dropoff, centaurus)),
+    ).called(1);
+  });
+
+  testWidgets('an unset Work card opens the search for Work', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('search work'), findsOneWidget);
+  });
+
+  testWidgets('a GPS fix is forwarded to the trip draft', (tester) async {
+    const fix = Coordinates(33.8, 73.2);
+    const noFix = LocationState(status: LocationStatus.granted);
+    when(() => location.state).thenReturn(noFix);
+    whenListen(
+      location,
+      Stream.fromIterable(const [
+        LocationState(status: LocationStatus.granted, position: fix),
+      ]),
+      initialState: noFix,
+    );
+    await pump(tester);
     await tester.pump();
 
-    expect(
-      find.text('Destination search is coming in the next update.'),
-      findsOneWidget,
+    verify(
+      () => booking.add(const BookingCurrentPositionChanged(fix)),
+    ).called(1);
+  });
+
+  testWidgets('a fix that predates the view is forwarded once on mount', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    verify(
+      () => booking.add(const BookingCurrentPositionChanged(point)),
+    ).called(1);
+  });
+
+  group('with a drop-off chosen', () {
+    // Close to the map centre, so its pin is inside the viewport.
+    const nearby = Place(
+      id: 'seed:near',
+      name: 'Nearby Cafe',
+      address: 'Next door',
+      coordinates: Coordinates(33.701, 73.101),
     );
+    const nearbyPickup = Place(
+      id: 'seed:near-pickup',
+      name: 'Nearby Gate',
+      address: 'Next door',
+      coordinates: Coordinates(33.699, 73.099),
+    );
+
+    setUp(() {
+      when(() => booking.state).thenReturn(
+        const BookingState(
+          currentPosition: point,
+          pickup: Place(
+            id: BookingBloc.currentPlaceId,
+            name: '',
+            address: '',
+            coordinates: point,
+          ),
+          dropoff: nearby,
+        ),
+      );
+    });
+
+    testWidgets('the trip summary replaces the Where to sheet', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(find.text('Your trip'), findsOneWidget);
+      expect(find.text('Where to?'), findsNothing);
+      expect(find.text('Nearby Cafe'), findsOneWidget);
+      expect(find.byType(LocationPin), findsOneWidget);
+    });
+
+    testWidgets('a chosen pickup gets its own pin', (tester) async {
+      when(() => booking.state).thenReturn(
+        const BookingState(
+          pickup: nearbyPickup,
+          pickupSource: PickupSource.chosen,
+          dropoff: nearby,
+        ),
+      );
+      await pump(tester);
+
+      expect(find.byType(LocationPin), findsNWidgets(2));
+    });
+
+    testWidgets('the back button clears the trip instead of leaving', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      verify(() => booking.add(const BookingCleared())).called(1);
+    });
+
+    testWidgets('no overflow at 360dp with 1.3 text in dark mode', (
+      tester,
+    ) async {
+      await pump(tester, dark: true, textScale: 1.3);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('the location-off chip reopens the prompt', (tester) async {

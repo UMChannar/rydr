@@ -829,10 +829,6 @@
   "@riderHomePickOnMap": {
     "description": "Label of the pick-on-map affordance in the search row."
   },
-  "riderHomeSearchComingSoon": "Destination search is coming in the next update.",
-  "@riderHomeSearchComingSoon": {
-    "description": "Snackbar shown when the destination search row is tapped."
-  },
   "riderHomeDriversNearby": "{count, plural, =1{1 driver nearby} other{{count} drivers nearby}}",
   "@riderHomeDriversNearby": {
     "description": "Pill on the map showing how many drivers are close.",

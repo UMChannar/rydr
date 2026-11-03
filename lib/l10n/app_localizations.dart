@@ -1161,12 +1161,6 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get riderHomePickOnMap;
 
-  /// Snackbar shown when the destination search row is tapped.
-  ///
-  /// In en, this message translates to:
-  /// **'Destination search is coming in the next update.'**
-  String get riderHomeSearchComingSoon;
-
   /// Pill on the map showing how many drivers are close.
   ///
   /// In en, this message translates to:

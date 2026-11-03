@@ -632,10 +632,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riderHomePickOnMap => 'Map';
 
   @override
-  String get riderHomeSearchComingSoon =>
-      'Destination search is coming in the next update.';
-
-  @override
   String riderHomeDriversNearby(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

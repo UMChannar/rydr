@@ -87,4 +87,5 @@ abstract final class AppSizes {
   static const double routeConnectorWidth = 2;
   static const double skeletonTitle = 16;
   static const double skeletonSubtitle = 12;
+  static const double fitTopInset = 160;
 }
