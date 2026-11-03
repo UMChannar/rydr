@@ -7,12 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
+import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/router/app_router.dart';
 import 'package:rydr/core/router/app_guards.dart';
 import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/core/theme/app_theme.dart';
 import 'package:rydr/core/usecase/usecase.dart';
+import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/domain/services/phone_number_validator.dart';
 import 'package:rydr/features/auth/domain/usecases/get_pending_otp_challenge.dart';
@@ -23,7 +25,6 @@ import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/auth/presentation/bloc/otp_verify_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/phone_entry_bloc.dart';
-import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
@@ -40,17 +41,31 @@ import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_state.dart';
+import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
+import 'package:rydr/features/rider_home/presentation/bloc/location_event.dart';
+import 'package:rydr/features/rider_home/presentation/bloc/location_state.dart';
+import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_bloc.dart';
+import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_event.dart';
+import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_state.dart';
+import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/l10n/app_localizations.dart';
 
 import '../../features/auth/auth_fixtures.dart';
 import '../../features/profile/profile_fixtures.dart';
+import '../../helpers/fake_clock.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 class _MockProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
     implements UserProfileBloc {}
+
+class _MockLocationBloc extends MockBloc<LocationEvent, LocationState>
+    implements LocationBloc {}
+
+class _MockNearbyBloc extends MockBloc<NearbyDriversEvent, NearbyDriversState>
+    implements NearbyDriversBloc {}
 
 class _MockPreferences extends Mock implements PreferencesService {}
 
@@ -119,7 +134,21 @@ void main() {
       () => getPending(const NoParams()),
     ).thenAnswer((_) async => const Ok(testChallenge));
     await sl.reset();
+    final locationBloc = _MockLocationBloc();
+    // A failed location check renders a static screen, so the page settles
+    // without the map, its tiles or any animation.
+    when(() => locationBloc.state).thenReturn(
+      const LocationState(
+        status: LocationStatus.failure,
+        failure: UnexpectedFailure(),
+      ),
+    );
+    final nearbyBloc = _MockNearbyBloc();
+    when(() => nearbyBloc.state).thenReturn(const NearbyDriversState());
     sl
+      ..registerSingleton<Clock>(FakeClock())
+      ..registerFactory<LocationBloc>(() => locationBloc)
+      ..registerFactory<NearbyDriversBloc>(() => nearbyBloc)
       ..registerFactory(
         () => PhoneEntryBloc(
           sendOtp: _MockSendOtp(),
@@ -245,12 +274,12 @@ void main() {
 
     // Details saved: the matching home.
     await emitProfile(tester, riderComplete);
-    expect(find.byType(HomePlaceholderPage), findsOneWidget);
+    expect(find.byType(RiderHomePage), findsOneWidget);
     expect(find.byType(ProfileSetupPage), findsNothing);
 
     await emit(tester, unauthenticated);
     await emitProfile(tester, const UserProfileState());
     expect(find.byType(PhoneEntryPage), findsOneWidget);
-    expect(find.byType(HomePlaceholderPage), findsNothing);
+    expect(find.byType(RiderHomePage), findsNothing);
   });
 }
