@@ -11,6 +11,10 @@ import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/domain/repositories/auth_repository.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/booking/data/datasources/photon_place_search_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/place_search_remote_data_source.dart';
+import 'package:rydr/features/booking/domain/repositories/places_repository.dart';
+import 'package:rydr/features/booking/domain/repositories/saved_places_repository.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/profile/domain/repositories/user_profile_repository.dart';
@@ -61,6 +65,15 @@ void main() {
   test('registers the profile feature as an app-scoped bloc', () {
     expect(sl.isRegistered<UserProfileRepository>(), isTrue);
     expect(sl<UserProfileBloc>(), same(sl<UserProfileBloc>()));
+  });
+
+  test('registers the booking feature with live places by default', () {
+    expect(sl.isRegistered<PlacesRepository>(), isTrue);
+    expect(sl.isRegistered<SavedPlacesRepository>(), isTrue);
+    expect(
+      sl<PlaceSearchRemoteDataSource>(),
+      isA<PhotonPlaceSearchRemoteDataSource>(),
+    );
   });
 
   test('registers the onboarding cubits as factories', () {
