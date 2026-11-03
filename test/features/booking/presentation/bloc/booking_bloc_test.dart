@@ -258,6 +258,87 @@ void main() {
     },
   );
 
+  group('pickup address lookups', () {
+    test(
+      'a fix within 100 m of a pending lookup does not start another',
+      () async {
+        final gate = Completer<Result<Place>>();
+        when(() => reverse(any())).thenAnswer((_) => gate.future);
+        final bloc = build();
+        addTearDown(bloc.close);
+
+        bloc.add(const BookingCurrentPositionChanged(here));
+        await pumpEventQueue();
+        bloc.add(BookingCurrentPositionChanged(near));
+        await pumpEventQueue();
+        gate.complete(const Ok(centaurus));
+        await pumpEventQueue();
+
+        verify(() => reverse(any())).called(1);
+        expect(bloc.state.pickup, _current(near, address: centaurus));
+      },
+    );
+
+    test('a fix 100 m or more away starts a new lookup and only the latest '
+        'answer is applied', () async {
+      final first = Completer<Result<Place>>();
+      final second = Completer<Result<Place>>();
+      when(() => reverse(here)).thenAnswer((_) => first.future);
+      when(() => reverse(far)).thenAnswer((_) => second.future);
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      bloc.add(const BookingCurrentPositionChanged(here));
+      await pumpEventQueue();
+      bloc.add(BookingCurrentPositionChanged(far));
+      await pumpEventQueue();
+      second.complete(const Ok(faisalMosque));
+      await pumpEventQueue();
+      first.complete(const Ok(centaurus));
+      await pumpEventQueue();
+
+      verify(() => reverse(any())).called(2);
+      expect(bloc.state.pickup, _current(far, address: faisalMosque));
+    });
+
+    test('a failed lookup is retried on the next fix', () async {
+      final answers = [
+        const Err<Place>(NetworkFailure()),
+        const Ok<Place>(centaurus),
+      ];
+      when(() => reverse(any())).thenAnswer((_) async => answers.removeAt(0));
+      final bloc = build();
+      addTearDown(bloc.close);
+
+      bloc.add(const BookingCurrentPositionChanged(here));
+      await pumpEventQueue();
+      expect(bloc.state.pickup, _current(here));
+      bloc.add(BookingCurrentPositionChanged(near));
+      await pumpEventQueue();
+
+      verify(() => reverse(any())).called(2);
+      expect(bloc.state.pickup, _current(near, address: centaurus));
+    });
+  });
+
+  blocTest<BookingBloc, BookingState>(
+    'a repeated save failure is a new state so it can be shown again',
+    setUp: () => when(
+      () => save(any()),
+    ).thenAnswer((_) async => const Err(CacheFailure())),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const BookingPlaceChosen(PlaceTarget.home, centaurus));
+      await pumpEventQueue();
+      bloc.add(const BookingPlaceChosen(PlaceTarget.home, centaurus));
+    },
+    expect: () => [
+      const BookingState(failure: CacheFailure()),
+      const BookingState(),
+      const BookingState(failure: CacheFailure()),
+    ],
+  );
+
   group('BookingState', () {
     test('searchOrigin prefers pickup, then GPS, then the city', () {
       expect(

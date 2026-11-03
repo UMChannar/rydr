@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/place_target.dart';
@@ -43,4 +44,17 @@ final class BookingCleared extends BookingEvent {
 
   @override
   List<Object?> get props => [];
+}
+
+/// Internal: the address lookup started for [position] finished. [lookupId]
+/// lets the bloc ignore answers that a newer lookup has overtaken.
+final class BookingPickupAddressResolved extends BookingEvent {
+  const BookingPickupAddressResolved(this.lookupId, this.position, this.result);
+
+  final int lookupId;
+  final Coordinates position;
+  final Result<Place> result;
+
+  @override
+  List<Object?> get props => [lookupId, position, result];
 }

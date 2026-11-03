@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rydr/core/error/result.dart';
@@ -22,6 +24,7 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     on<BookingPlaceChosen>(_onChosen, transformer: sequential());
     on<BookingPickupReset>(_onPickupReset, transformer: restartable());
     on<BookingCleared>(_onCleared, transformer: restartable());
+    on<BookingPickupAddressResolved>(_onAddressResolved);
   }
 
   /// How far the rider must move before the pickup address is looked up again.
@@ -35,8 +38,15 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
   final AddRecentPlace _addRecentPlace;
 
   /// Where the current-location address was last looked up, and its answer.
+  /// Both are cleared when a lookup fails, so the next fix tries again.
   Coordinates? _geocodedAt;
   Place? _resolved;
+
+  /// The point whose address is being looked up right now, if any. Fixes
+  /// within [regeocodeMeters] of it wait for that answer instead of starting
+  /// another request.
+  Coordinates? _lookupAt;
+  int _lookupId = 0;
 
   Future<void> _onPosition(
     BookingCurrentPositionChanged event,
@@ -82,29 +92,49 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Coordinates position,
     Emitter<BookingState> emit,
   ) async {
-    final geocodedAt = _geocodedAt;
+    final anchor = _lookupAt ?? _geocodedAt;
     final needsLookup =
-        geocodedAt == null ||
-        GeoMath.distanceMeters(geocodedAt, position) >= regeocodeMeters;
+        anchor == null ||
+        GeoMath.distanceMeters(anchor, position) >= regeocodeMeters;
     final known = needsLookup ? null : _resolved;
     emit(state.copyWith(pickup: _currentPlace(position, known)));
     if (!needsLookup) return;
 
-    final result = await _reverseGeocode(position);
-    // A newer fix, a manually chosen pickup or a reset overtook this lookup.
-    if (emit.isDone || state.pickupSource != PickupSource.currentLocation) {
-      return;
-    }
-    _geocodedAt = position;
-    switch (result) {
+    // Runs outside this restartable handler, so a newer fix cannot cancel it;
+    // the answer comes back as an event.
+    final id = ++_lookupId;
+    _lookupAt = position;
+    _resolved = null;
+    unawaited(
+      _reverseGeocode(position).then((result) {
+        if (!isClosed) add(BookingPickupAddressResolved(id, position, result));
+      }),
+    );
+  }
+
+  void _onAddressResolved(
+    BookingPickupAddressResolved event,
+    Emitter<BookingState> emit,
+  ) {
+    // A lookup for a point farther away has started since.
+    if (event.lookupId != _lookupId) return;
+    _lookupAt = null;
+    switch (event.result) {
       case Ok(:final value):
+        _geocodedAt = event.position;
         _resolved = value;
-        emit(
-          state.copyWith(
-            pickup: _currentPlace(state.currentPosition ?? position, value),
-          ),
-        );
+        if (state.pickupSource == PickupSource.currentLocation) {
+          emit(
+            state.copyWith(
+              pickup: _currentPlace(
+                state.currentPosition ?? event.position,
+                value,
+              ),
+            ),
+          );
+        }
       case Err():
+        _geocodedAt = null;
         _resolved = null;
     }
   }
@@ -134,6 +164,9 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
         // visible: the trip goes on without the recent entry.
         await _addRecentPlace(event.place);
       case PlaceTarget.home || PlaceTarget.work:
+        // Clear a previous failure first, so a repeated failure is a new
+        // state and shows its message again.
+        if (state.failure != null) emit(state.copyWith());
         final result = await _savePlace(
           SavePlaceParams(kind: event.target.savedKind!, place: event.place),
         );
