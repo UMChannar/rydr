@@ -44,4 +44,27 @@ abstract final class AppSizes {
   static const double avatarBadgeBorder = 3;
   static const double avatarInitialsLarge = 80;
   static const Size dragHandle = Size(40, 5);
+  static const double mapControl = 48;
+  static const double mapControlElevation = 6;
+  static const double sheetElevation = 12;
+  static const double userDot = 18;
+  static const double userDotRing = 3.5;
+  static const double userDotHalo = 68;
+  static const double carMarkerWidth = 12;
+  static const double carMarkerHeight = 22;
+  static const double carMarkerHitBox = 36;
+  static const double permissionVisual = 260;
+  static const double permissionInnerCircle = 140;
+  static const double permissionBadge = 96;
+  static const double permissionBadgeIcon = 44;
+  static const double reasonIconTile = 36;
+  static const double reasonIcon = 18;
+  static const double carBodyRadius = 4;
+  static const double carGlassWidth = 9;
+  static const double carGlassHeight = 5;
+  static const double carGlassTop = 5;
+  static const double carGlassRadius = 1.5;
+  static const double statusDot = 8;
+  static const double searchFieldHeight = 56;
+  static const double searchDivider = 24;
 }

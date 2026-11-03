@@ -538,4 +538,150 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeDriverRideType(String rideType) {
     return '$rideType driver';
   }
+
+  @override
+  String get errorViewRetry => 'Try again';
+
+  @override
+  String get locationPermissionAskTitle => 'Allow location access';
+
+  @override
+  String get locationPermissionAskBody =>
+      'Rydr uses your location only while the app is open to:';
+
+  @override
+  String get locationPermissionReasonPickup =>
+      'Set your pickup point automatically';
+
+  @override
+  String get locationPermissionReasonDrivers => 'Show drivers near you';
+
+  @override
+  String get locationPermissionReasonTracking => 'Track your trip live';
+
+  @override
+  String get locationPermissionAllow => 'Allow while using app';
+
+  @override
+  String get locationPermissionNotNow => 'Not now';
+
+  @override
+  String get locationPermissionBlockedTitle => 'Location is turned off';
+
+  @override
+  String get locationPermissionBlockedBody =>
+      'Without it you\'ll need to type your pickup every time. You can turn it on in Settings → Rydr → Location.';
+
+  @override
+  String get locationPermissionOpenSettings => 'Open Settings';
+
+  @override
+  String get locationServicesOffTitle => 'Location services are off';
+
+  @override
+  String get locationServicesOffBody =>
+      'Turn on location services on your device so Rydr can find your pickup point, or enter it manually.';
+
+  @override
+  String get locationServicesOpenSettings => 'Open location settings';
+
+  @override
+  String get locationPermissionEnterManually => 'Enter pickup manually';
+
+  @override
+  String get locationErrorMessage =>
+      'We couldn\'t get your location. Please try again.';
+
+  @override
+  String get locationSettingsOpenFailed =>
+      'We couldn\'t open Settings. Please open it yourself and turn on location for Rydr.';
+
+  @override
+  String riderHomeGreeting(String period, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'morning': 'Good morning, $name',
+        'afternoon': 'Good afternoon, $name',
+        'other': 'Good evening, $name',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderHomeGreetingNoName(String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'morning': 'Good morning',
+        'afternoon': 'Good afternoon',
+        'other': 'Good evening',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get riderHomeWhereTo => 'Where to?';
+
+  @override
+  String get riderHomeSearchHint => 'Search destination';
+
+  @override
+  String get riderHomePickOnMap => 'Map';
+
+  @override
+  String get riderHomeSearchComingSoon =>
+      'Destination search is coming in the next update.';
+
+  @override
+  String riderHomeDriversNearby(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drivers nearby',
+      one: '1 driver nearby',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get riderHomeFindingDrivers => 'Finding drivers…';
+
+  @override
+  String get riderHomeNoDrivers => 'No drivers nearby';
+
+  @override
+  String get riderHomeDriversUnavailable => 'Drivers unavailable · Retry';
+
+  @override
+  String get riderHomeFindingLocation => 'Finding your location…';
+
+  @override
+  String get riderHomeLocationOff => 'Location off · Turn on';
+
+  @override
+  String get riderHomeMenuTooltip => 'Menu';
+
+  @override
+  String get riderHomeProfileTooltip => 'Profile';
+
+  @override
+  String get riderHomeRecenterTooltip => 'Recenter on my location';
+
+  @override
+  String get riderHomeLoadingSemantics => 'Loading';
+
+  @override
+  String get riderMenuSignOut => 'Sign out';
+
+  @override
+  String get riderMenuThemePreview => 'Theme preview';
+
+  @override
+  String get mapAttributionOsm => 'OpenStreetMap contributors';
+
+  @override
+  String get mapAttributionCarto => 'CARTO';
 }
