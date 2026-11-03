@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
+import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/usecases/search_places.dart';
 import 'package:rydr/features/booking/domain/usecases/search_places_params.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_search_bloc.dart';
@@ -179,4 +182,59 @@ void main() {
     act: (bloc) => bloc.add(const PlaceSearchRetried()),
     expect: () => <PlaceSearchState>[],
   );
+
+  group('a slow retry', () {
+    Future<Completer<Result<List<Place>>>> failThenGateRetry(
+      PlaceSearchBloc bloc,
+    ) async {
+      final gate = Completer<Result<List<Place>>>();
+      var calls = 0;
+      when(() => search(any())).thenAnswer((invocation) {
+        final query =
+            (invocation.positionalArguments.single as SearchPlacesParams).query;
+        if (query == 'cent') return Future.value(const Ok([faisalMosque]));
+        return ++calls == 1
+            ? Future.value(const Err(NetworkFailure()))
+            : gate.future;
+      });
+      bloc.add(const PlaceSearchQueryChanged('cen', near: blueArea));
+      await Future<void>.delayed(settle);
+      bloc.add(const PlaceSearchRetried());
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      return gate;
+    }
+
+    test('cannot overwrite a newer query', () async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      final gate = await failThenGateRetry(bloc);
+
+      bloc.add(const PlaceSearchQueryChanged('cent', near: blueArea));
+      await Future<void>.delayed(settle);
+      gate.complete(const Ok([centaurus]));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+
+      expect(
+        bloc.state,
+        const PlaceSearchState(
+          status: PlaceSearchStatus.success,
+          query: 'cent',
+          results: [faisalMosque],
+        ),
+      );
+    });
+
+    test('cannot bring results back after the field is cleared', () async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      final gate = await failThenGateRetry(bloc);
+
+      bloc.add(const PlaceSearchQueryChanged('', near: blueArea));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      gate.complete(const Ok([centaurus]));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+
+      expect(bloc.state, const PlaceSearchState());
+    });
+  });
 }

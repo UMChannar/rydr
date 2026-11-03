@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -150,5 +152,35 @@ void main() {
       expect(place.address, isEmpty);
       expect(place.coordinates, a);
     });
+  });
+
+  test('a slow retry for an old pin cannot overwrite the new pin', () async {
+    final gate = Completer<Result<Place>>();
+    var callsForA = 0;
+    when(() => reverse(any())).thenAnswer((invocation) {
+      if (invocation.positionalArguments.single == b) {
+        return Future.value(const Ok(faisalMosque));
+      }
+      return ++callsForA == 1
+          ? Future.value(const Err(NetworkFailure()))
+          : gate.future;
+    });
+    final bloc = build();
+    addTearDown(bloc.close);
+
+    bloc.add(const PickOnMapCenterChanged(a));
+    await Future<void>.delayed(wait);
+    bloc.add(const PickOnMapRetried());
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    bloc.add(const PickOnMapCenterChanged(b));
+    await Future<void>.delayed(wait);
+    gate.complete(const Ok(centaurus));
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+
+    expect(bloc.state.center, b);
+    expect(bloc.state.status, PickOnMapStatus.success);
+    final confirmed = bloc.state.placeForConfirm('Pinned');
+    expect(confirmed.coordinates, b);
+    expect(confirmed.name, faisalMosque.name);
   });
 }

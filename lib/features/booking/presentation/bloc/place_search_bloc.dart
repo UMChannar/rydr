@@ -15,8 +15,15 @@ class PlaceSearchBloc extends Bloc<PlaceSearchEvent, PlaceSearchState> {
     this._searchPlaces, {
     this.debounce = const Duration(milliseconds: 300),
   }) : super(const PlaceSearchState()) {
-    on<PlaceSearchQueryChanged>(_onQuery, transformer: restartable());
-    on<PlaceSearchRetried>(_onRetry, transformer: restartable());
+    // One restartable handler, so the newest event of either kind cancels
+    // older work, including a slow retry.
+    on<PlaceSearchEvent>(
+      (event, emit) => switch (event) {
+        PlaceSearchQueryChanged() => _onQuery(event, emit),
+        PlaceSearchRetried() => _onRetry(event, emit),
+      },
+      transformer: restartable(),
+    );
   }
 
   final SearchPlaces _searchPlaces;

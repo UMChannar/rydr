@@ -12,8 +12,14 @@ class PickOnMapBloc extends Bloc<PickOnMapEvent, PickOnMapState> {
     this._reverseGeocode, {
     this.settle = const Duration(milliseconds: 600),
   }) : super(const PickOnMapState()) {
-    on<PickOnMapCenterChanged>(_onCenter, transformer: restartable());
-    on<PickOnMapRetried>(_onRetry, transformer: restartable());
+    // One restartable handler, so a newer pin move cancels a slow retry.
+    on<PickOnMapEvent>(
+      (event, emit) => switch (event) {
+        PickOnMapCenterChanged() => _onCenter(event, emit),
+        PickOnMapRetried() => _onRetry(event, emit),
+      },
+      transformer: restartable(),
+    );
   }
 
   final ReverseGeocode _reverseGeocode;
