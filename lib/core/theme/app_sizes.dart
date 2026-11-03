@@ -76,4 +76,15 @@ abstract final class AppSizes {
   static const double pinElevation = 6;
   static const double emptyIconTile = 72;
   static const double emptyIcon = 32;
+  static const double tapTarget = 48;
+  static const double placeTile = 40;
+  static const double placeTileLarge = 48;
+  static const double placeIcon = 20;
+  static const double clearButton = 28;
+  static const double clearIcon = 14;
+  static const double routeDot = 10;
+  static const double routeDotBorder = 3;
+  static const double routeConnectorWidth = 2;
+  static const double skeletonTitle = 16;
+  static const double skeletonSubtitle = 12;
 }
