@@ -128,9 +128,7 @@ class PlaceModel extends Equatable {
     longitude: place.coordinates.longitude,
   );
 
-  /// Id of a place known only by where it is.
-  static String geoId(Coordinates at) =>
-      'geo:${at.latitude.toStringAsFixed(5)},${at.longitude.toStringAsFixed(5)}';
+  static String geoId(Coordinates at) => Place.geoId(at);
 
   final String id;
   final String name;

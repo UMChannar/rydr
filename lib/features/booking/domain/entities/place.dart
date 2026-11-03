@@ -12,6 +12,10 @@ final class Place extends Equatable {
     required this.coordinates,
   });
 
+  /// Id of a place known only by where it is (a dropped pin).
+  static String geoId(Coordinates at) =>
+      'geo:${at.latitude.toStringAsFixed(5)},${at.longitude.toStringAsFixed(5)}';
+
   final String id;
   final String name;
   final String address;

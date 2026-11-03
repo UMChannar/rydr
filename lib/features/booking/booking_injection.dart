@@ -22,6 +22,10 @@ import 'package:rydr/features/booking/domain/usecases/save_place.dart';
 import 'package:rydr/features/booking/domain/usecases/search_places.dart';
 import 'package:rydr/features/booking/domain/usecases/watch_recent_places.dart';
 import 'package:rydr/features/booking/domain/usecases/watch_saved_places.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/pick_on_map_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_search_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 /// [demoMode] picks the bundled places over the live Photon and Nominatim
@@ -65,5 +69,9 @@ void registerBookingFeature(GetIt sl, {required bool demoMode}) {
     ..registerLazySingleton(() => WatchSavedPlaces(sl()))
     ..registerLazySingleton(() => SavePlace(sl()))
     ..registerLazySingleton(() => WatchRecentPlaces(sl()))
-    ..registerLazySingleton(() => AddRecentPlace(sl()));
+    ..registerLazySingleton(() => AddRecentPlace(sl()))
+    ..registerFactory(() => BookingBloc(sl(), sl(), sl()))
+    ..registerFactory(() => PlaceSearchBloc(sl()))
+    ..registerFactory(() => PlaceShortcutsBloc(sl(), sl()))
+    ..registerFactory(() => PickOnMapBloc(sl()));
 }
