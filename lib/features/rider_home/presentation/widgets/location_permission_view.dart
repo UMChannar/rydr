@@ -68,8 +68,19 @@ class LocationPermissionView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: Center(
-                      child: PermissionPulseVisual(denied: !isAsk),
+                    // Positioned children add no intrinsic height, so only the
+                    // spacer sets the minimum and the visual shrinks into
+                    // whatever room the text and buttons leave.
+                    child: Stack(
+                      children: [
+                        const SizedBox(height: AppSizes.permissionVisualMin),
+                        Positioned.fill(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: PermissionPulseVisual(denied: !isAsk),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),

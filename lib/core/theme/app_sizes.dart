@@ -54,6 +54,7 @@ abstract final class AppSizes {
   static const double carMarkerHeight = 22;
   static const double carMarkerHitBox = 36;
   static const double permissionVisual = 260;
+  static const double permissionVisualMin = 96;
   static const double permissionInnerCircle = 140;
   static const double permissionBadge = 96;
   static const double permissionBadgeIcon = 44;

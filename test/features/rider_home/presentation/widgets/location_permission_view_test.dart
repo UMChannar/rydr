@@ -110,4 +110,31 @@ void main() {
       });
     }
   }
+
+  for (final (mode, labels) in [
+    (PermissionPromptMode.ask, ['Allow while using app', 'Not now']),
+    (PermissionPromptMode.blocked, ['Open Settings', 'Enter pickup manually']),
+    (
+      PermissionPromptMode.servicesOff,
+      ['Open location settings', 'Enter pickup manually'],
+    ),
+  ]) {
+    testWidgets('$mode keeps its buttons on screen at 360x740', (
+      tester,
+    ) async {
+      await pump(tester, mode);
+
+      for (final label in labels) {
+        final rect = tester.getRect(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+          ),
+        );
+        expect(rect.bottom, lessThanOrEqualTo(740), reason: label);
+        expect(rect.top, greaterThanOrEqualTo(0), reason: label);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
