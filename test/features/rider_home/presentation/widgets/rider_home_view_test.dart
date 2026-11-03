@@ -71,6 +71,7 @@ void main() {
     when(() => nearby.state).thenReturn(
       NearbyDriversState(
         status: NearbyDriversStatus.success,
+        center: point,
         drivers: [for (var i = 0; i < 6; i++) _driver(i)],
       ),
     );
@@ -219,6 +220,7 @@ void main() {
       const NearbyDriversState(
         status: NearbyDriversStatus.failure,
         failure: ServerFailure(),
+        center: point,
       ),
     );
     await pump(tester);
@@ -235,6 +237,67 @@ void main() {
 
     await tester.tap(find.text('Sign out'));
     verify(() => auth.add(const AuthSignOutRequested())).called(1);
+  });
+
+  testWidgets('the recenter button clears the attribution button', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final recenter = tester.getRect(find.byTooltip('Recenter on my location'));
+    final attribution = tester.getRect(
+      find.descendant(
+        of: find.byType(RichAttributionWidget),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(recenter.overlaps(attribution), isFalse);
+  });
+
+  testWidgets('a fix that predates the map still subscribes drivers', (
+    tester,
+  ) async {
+    when(() => nearby.state).thenReturn(const NearbyDriversState());
+    await pump(tester);
+
+    verify(
+      () => nearby.add(const NearbyDriversSubscriptionRequested(point)),
+    ).called(1);
+  });
+
+  testWidgets('no subscribe on mount when drivers already follow the fix', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    verifyNever(() => nearby.add(any()));
+  });
+
+  testWidgets('the first fix subscribes drivers once, later fixes do not', (
+    tester,
+  ) async {
+    const fixA = Coordinates(33.8, 73.2);
+    const fixB = Coordinates(33.9, 73.3);
+    const noFix = LocationState(status: LocationStatus.granted);
+    when(() => location.state).thenReturn(noFix);
+    when(() => nearby.state).thenReturn(const NearbyDriversState());
+    whenListen(
+      location,
+      Stream.fromIterable(const [
+        LocationState(status: LocationStatus.granted, position: fixA),
+        LocationState(status: LocationStatus.granted, position: fixB),
+      ]),
+      initialState: noFix,
+    );
+    await pump(tester);
+    await tester.pump();
+
+    verify(
+      () => nearby.add(const NearbyDriversSubscriptionRequested(fixA)),
+    ).called(1);
+    verifyNever(
+      () => nearby.add(const NearbyDriversSubscriptionRequested(fixB)),
+    );
   });
 
   for (final dark in [false, true]) {

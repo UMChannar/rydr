@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/theme/app_radius.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/coordinates_lat_lng.dart';
@@ -31,6 +32,22 @@ class RiderMapView extends StatefulWidget {
 
 class _RiderMapViewState extends State<RiderMapView> {
   final MapController _controller = MapController();
+
+  @override
+  void initState() {
+    super.initState();
+    // A fix that arrived before this view mounted (demo mode) is missed by
+    // the listener, so catch the drivers subscription up once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final anchor = context.read<LocationBloc>().state.anchor;
+      final nearby = context.read<NearbyDriversBloc>();
+      if (context.read<LocationBloc>().state.hasFix &&
+          nearby.state.center != anchor) {
+        nearby.add(NearbyDriversSubscriptionRequested(anchor));
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -97,7 +114,8 @@ class _RiderMapViewState extends State<RiderMapView> {
                 ),
                 Positioned(
                   right: AppSpacing.lg,
-                  bottom: AppSpacing.xxl + AppSpacing.sm,
+                  // Clears the attribution button in the map's bottom-right corner.
+                  bottom: AppSizes.mapControl + AppSpacing.lg,
                   child: MapRoundButton(
                     icon: Icons.my_location,
                     iconColor: context.appColors.location,
