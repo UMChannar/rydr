@@ -144,6 +144,40 @@ void main() {
     expect(result?.coordinates, pin);
   });
 
+  testWidgets('confirming twice does not pop another route', (
+    tester,
+  ) async {
+    var pops = 0;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('caller')),
+        ),
+        GoRoute(
+          path: '/middle',
+          builder: (_, _) => const Scaffold(body: Text('middle')),
+        ),
+        GoRoute(path: '/pick', builder: (_, _) => view()),
+      ],
+    );
+    await tester.pumpLocalizedRouter(router);
+    router.push<void>('/middle');
+    await tester.pumpAndSettle();
+    router.push<Place>('/pick').then((_) => pops++);
+    await tester.pumpAndSettle();
+
+    final onPressed = tester
+        .widget<FilledButton>(find.byType(FilledButton))
+        .onPressed!;
+    onPressed();
+    onPressed();
+    await tester.pumpAndSettle();
+
+    expect(pops, 1);
+    expect(find.text('middle'), findsOneWidget);
+  });
+
   testWidgets('back pops with null', (tester) async {
     Object? result = 'unset';
     final router = GoRouter(

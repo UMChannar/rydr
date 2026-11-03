@@ -18,7 +18,7 @@ import 'package:rydr/features/booking/presentation/widgets/place_target_l10n.dar
 
 /// The bottom sheet of the map pick screen: the address under the pin and the
 /// confirm button. Confirming returns the place to whoever opened the screen.
-class PickOnMapAddressCard extends StatelessWidget {
+class PickOnMapAddressCard extends StatefulWidget {
   const PickOnMapAddressCard({
     super.key,
     required this.target,
@@ -31,7 +31,16 @@ class PickOnMapAddressCard extends StatelessWidget {
   final Coordinates? distanceOrigin;
 
   @override
+  State<PickOnMapAddressCard> createState() => _PickOnMapAddressCardState();
+}
+
+class _PickOnMapAddressCardState extends State<PickOnMapAddressCard> {
+  /// Set on the first confirm, so a second tap cannot pop another route.
+  bool _confirmed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final target = widget.target;
     final l10n = context.l10n;
     final colors = context.appColors;
     final text = context.textTheme;
@@ -44,7 +53,7 @@ class PickOnMapAddressCard extends StatelessWidget {
         final title = isFailure
             ? l10n.pickOnMapPinnedLocation
             : place?.name ?? l10n.pickOnMapFinding;
-        final origin = distanceOrigin;
+        final origin = widget.distanceOrigin;
         final center = state.center;
         final distance = origin != null && center != null && !isFailure
             ? l10n.pickOnMapDistanceAway(
@@ -150,10 +159,16 @@ class PickOnMapAddressCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(
                     label: target.confirmLabel(l10n),
-                    onPressed: state.canConfirm
-                        ? () => context.pop(
-                            state.placeForConfirm(l10n.pickOnMapPinnedLocation),
-                          )
+                    onPressed: state.canConfirm && !_confirmed
+                        ? () {
+                            if (_confirmed) return;
+                            setState(() => _confirmed = true);
+                            context.pop(
+                              state.placeForConfirm(
+                                l10n.pickOnMapPinnedLocation,
+                              ),
+                            );
+                          }
                         : null,
                   ),
                 ],
