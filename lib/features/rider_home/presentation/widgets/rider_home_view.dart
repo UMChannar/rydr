@@ -5,6 +5,8 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/widgets/error_view.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/rider_home/domain/services/greeting_period.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_event.dart';
@@ -42,6 +44,17 @@ class _RiderHomeViewState extends State<RiderHomeView> {
         }
       },
     );
+    // A fix that arrived before this view mounted (demo mode) is missed by
+    // the listener below, so hand it to the trip draft once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final position = context.read<LocationBloc>().state.position;
+      if (position != null) {
+        context.read<BookingBloc>().add(
+          BookingCurrentPositionChanged(position),
+        );
+      }
+    });
   }
 
   @override
@@ -68,6 +81,13 @@ class _RiderHomeViewState extends State<RiderHomeView> {
               current.settingsFailure != null,
           listener: (context, state) =>
               _showMessage(context.l10n.locationSettingsOpenFailed),
+        ),
+        BlocListener<LocationBloc, LocationState>(
+          listenWhen: (previous, current) =>
+              current.position != null && previous.position != current.position,
+          listener: (context, state) => context.read<BookingBloc>().add(
+            BookingCurrentPositionChanged(state.position!),
+          ),
         ),
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (previous, current) =>

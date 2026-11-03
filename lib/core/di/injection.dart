@@ -1,11 +1,14 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 import 'package:rydr/core/config/env.dart';
 import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/database/app_database.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
+import 'package:rydr/core/network/json_http_client.dart';
 import 'package:rydr/core/services/demo_location_service.dart';
 import 'package:rydr/core/services/geolocator_location_service.dart';
 import 'package:rydr/core/services/image_picker_photo_picker.dart';
@@ -17,6 +20,7 @@ import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/auth_injection.dart';
+import 'package:rydr/features/booking/booking_injection.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/profile/profile_injection.dart';
 import 'package:rydr/features/rider_home/rider_home_injection.dart';
@@ -38,6 +42,9 @@ Future<void> configureDependencies({
     ..registerLazySingleton<Ticker>(() => const Ticker())
     ..registerSingleton<Database>(database, dispose: (db) => db.close())
     ..registerSingleton<DbChangeNotifier>(DbChangeNotifier())
+    ..registerLazySingleton<UserDataCleaner>(
+      () => UserDataCleaner(sl(), sl()),
+    )
     ..registerSingleton<PreferencesService>(SharedPreferencesService(prefs))
     ..registerLazySingleton<SecureStorageService>(
       () => const FlutterSecureStorageService(
@@ -57,6 +64,13 @@ Future<void> configureDependencies({
             )
           : const GeolocatorLocationService(),
     )
+    ..registerLazySingleton<http.Client>(
+      http.Client.new,
+      dispose: (client) => client.close(),
+    )
+    ..registerLazySingleton(
+      () => JsonHttpClient(sl<http.Client>(), userAgent: Env.httpUserAgent),
+    )
     ..registerLazySingleton<ConnectivityService>(
       () => ConnectivityPlusService(Connectivity()),
     );
@@ -64,5 +78,6 @@ Future<void> configureDependencies({
   registerAuthFeature(sl);
   registerProfileFeature(sl);
   registerOnboardingFeature(sl);
+  registerBookingFeature(sl, demoMode: Env.demoMode);
   registerRiderHomeFeature(sl);
 }

@@ -5,6 +5,10 @@ import 'package:rydr/core/theme/preview/theme_preview_page.dart';
 import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
+import 'package:rydr/features/booking/domain/entities/place_target.dart';
+import 'package:rydr/features/booking/presentation/pages/pick_on_map_page.dart';
+import 'package:rydr/features/booking/presentation/pages/place_search_page.dart';
+import 'package:rydr/features/booking/presentation/widgets/booking_scope.dart';
 import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
@@ -21,6 +25,15 @@ String? resolveRedirect(String location, List<RouteGuard> guards) {
   }
   return null;
 }
+
+/// Sends a place route with an unknown `:target` back to the rider home.
+String? placeTargetRedirect(GoRouterState state) =>
+    PlaceTarget.tryParse(state.pathParameters[Routes.targetParam]) == null
+    ? Routes.riderHome
+    : null;
+
+PlaceTarget _targetOf(GoRouterState state) =>
+    PlaceTarget.tryParse(state.pathParameters[Routes.targetParam])!;
 
 GoRouter createAppRouter({
   Listenable? refreshListenable,
@@ -65,10 +78,33 @@ GoRouter createAppRouter({
           ),
         ],
       ),
-      GoRoute(
-        path: Routes.riderHome,
-        name: Routes.riderHomeName,
-        builder: (context, state) => const RiderHomePage(),
+      // One shell for the whole rider area, so the home screen, search and
+      // map pick share the same trip draft and saved places.
+      ShellRoute(
+        builder: (context, state, child) => BookingScope(child: child),
+        routes: [
+          GoRoute(
+            path: Routes.riderHome,
+            name: Routes.riderHomeName,
+            builder: (context, state) => const RiderHomePage(),
+            routes: [
+              GoRoute(
+                path: Routes.riderSearchSegment,
+                name: Routes.riderSearchName,
+                redirect: (context, state) => placeTargetRedirect(state),
+                builder: (context, state) =>
+                    PlaceSearchPage(target: _targetOf(state)),
+              ),
+              GoRoute(
+                path: Routes.riderPickOnMapSegment,
+                name: Routes.riderPickOnMapName,
+                redirect: (context, state) => placeTargetRedirect(state),
+                builder: (context, state) =>
+                    PickOnMapPage(target: _targetOf(state)),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.driverHome,

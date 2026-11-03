@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
@@ -10,6 +11,10 @@ import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/domain/repositories/auth_repository.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/booking/data/datasources/photon_place_search_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/place_search_remote_data_source.dart';
+import 'package:rydr/features/booking/domain/repositories/places_repository.dart';
+import 'package:rydr/features/booking/domain/repositories/saved_places_repository.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/profile/domain/repositories/user_profile_repository.dart';
@@ -42,6 +47,7 @@ void main() {
     expect(sl<Clock>(), isA<SystemClock>());
     expect(sl<Database>().isOpen, isTrue);
     expect(sl<DbChangeNotifier>(), isA<DbChangeNotifier>());
+    expect(sl<UserDataCleaner>(), isA<UserDataCleaner>());
     expect(sl<PreferencesService>(), isA<SharedPreferencesService>());
     expect(sl<AppLogger>(), same(logger));
   });
@@ -59,6 +65,15 @@ void main() {
   test('registers the profile feature as an app-scoped bloc', () {
     expect(sl.isRegistered<UserProfileRepository>(), isTrue);
     expect(sl<UserProfileBloc>(), same(sl<UserProfileBloc>()));
+  });
+
+  test('registers the booking feature with live places by default', () {
+    expect(sl.isRegistered<PlacesRepository>(), isTrue);
+    expect(sl.isRegistered<SavedPlacesRepository>(), isTrue);
+    expect(
+      sl<PlaceSearchRemoteDataSource>(),
+      isA<PhotonPlaceSearchRemoteDataSource>(),
+    );
   });
 
   test('registers the onboarding cubits as factories', () {

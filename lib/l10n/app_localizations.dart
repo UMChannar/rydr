@@ -1161,12 +1161,6 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get riderHomePickOnMap;
 
-  /// Snackbar shown when the destination search row is tapped.
-  ///
-  /// In en, this message translates to:
-  /// **'Destination search is coming in the next update.'**
-  String get riderHomeSearchComingSoon;
-
   /// Pill on the map showing how many drivers are close.
   ///
   /// In en, this message translates to:
@@ -1250,6 +1244,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CARTO'**
   String get mapAttributionCarto;
+
+  /// Tooltip of the back button on the place search and map pick screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get placeSearchBack;
+
+  /// Screen reader label of the pickup field.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get placeSearchPickupLabel;
+
+  /// Hint of the pickup field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search pickup'**
+  String get placeSearchPickupHint;
+
+  /// Screen reader label of the drop-off field.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get placeSearchDropoffLabel;
+
+  /// Hint of the drop-off field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search destination'**
+  String get placeSearchDropoffHint;
+
+  /// Hint of the search field when choosing the Home place.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for your home'**
+  String get placeSearchHomeHint;
+
+  /// Hint of the search field when choosing the Work place.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for your work'**
+  String get placeSearchWorkHint;
+
+  /// Label of the pickup when it follows the rider position.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get placeSearchCurrentLocation;
+
+  /// List row that sets the pickup back to the rider position.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get placeSearchUseCurrentLocation;
+
+  /// Tooltip of the clear button inside a search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get placeSearchClear;
+
+  /// Chip that opens the map pin picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get placeSearchChooseOnMap;
+
+  /// Header above the search results.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get placeSearchResultsHeader;
+
+  /// Header above the recent destinations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get placeSearchRecentHeader;
+
+  /// Title shown when a search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found'**
+  String get placeSearchEmptyTitle;
+
+  /// Body shown when a search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling or try a nearby landmark.'**
+  String get placeSearchEmptyBody;
+
+  /// Screen reader label of the search loading skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for places'**
+  String get placeSearchLoadingSemantics;
+
+  /// Name of the saved Home place.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get savedPlaceHome;
+
+  /// Name of the saved Work place.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get savedPlaceWork;
+
+  /// Subtitle of a saved place that has not been set yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to set'**
+  String get savedPlaceNotSet;
+
+  /// Screen reader hint of a saved place that is already set.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to change'**
+  String get savedPlaceChangeHint;
+
+  /// A distance in metres.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} m'**
+  String distanceMeters(String amount);
+
+  /// A distance in kilometres.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} km'**
+  String distanceKilometers(String amount);
+
+  /// Label above the address on the map pick screen when choosing the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickOnMapLabelPickup;
+
+  /// Label above the address on the map pick screen when choosing the drop-off.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get pickOnMapLabelDropoff;
+
+  /// Confirm button when choosing the pickup on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm pickup'**
+  String get pickOnMapConfirmPickup;
+
+  /// Confirm button when choosing the drop-off on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm drop-off'**
+  String get pickOnMapConfirmDropoff;
+
+  /// Confirm button when choosing Home on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as Home'**
+  String get pickOnMapSetHome;
+
+  /// Confirm button when choosing Work on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as Work'**
+  String get pickOnMapSetWork;
+
+  /// Banner on the map pick screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to place the pin'**
+  String get pickOnMapMoving;
+
+  /// Shown while the address under the pin is being looked up.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding address…'**
+  String get pickOnMapFinding;
+
+  /// Shown when the address under the pin could not be found.
+  ///
+  /// In en, this message translates to:
+  /// **'Address unavailable'**
+  String get pickOnMapAddressUnavailable;
+
+  /// Name given to a pin whose address could not be found.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned location'**
+  String get pickOnMapPinnedLocation;
+
+  /// Distance from the pickup to the pin.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} away'**
+  String pickOnMapDistanceAway(String distance);
+
+  /// Heading of the trip summary sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip'**
+  String get tripSummaryTitle;
+
+  /// Shown in the trip summary when there is no pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose pickup'**
+  String get tripSummaryChoosePickup;
+
+  /// Note in the trip summary about upcoming features.
+  ///
+  /// In en, this message translates to:
+  /// **'Route preview, fares and ride types arrive in the next update.'**
+  String get tripSummaryComingNext;
+
+  /// Subtitle of the current-location pickup while its address is still being looked up.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding address…'**
+  String get tripSummaryFindingAddress;
+
+  /// Subtitle of the current-location pickup after its address lookup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Address unavailable'**
+  String get tripSummaryAddressUnavailable;
+
+  /// Tooltip of the button that clears the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear trip'**
+  String get tripSummaryClear;
+
+  /// Screen reader hint of the pickup row in the trip summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Change pickup'**
+  String get tripSummaryEditPickup;
+
+  /// Screen reader hint of the drop-off row in the trip summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Change drop-off'**
+  String get tripSummaryEditDropoff;
 }
 
 class _AppLocalizationsDelegate

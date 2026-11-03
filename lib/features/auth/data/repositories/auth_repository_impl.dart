@@ -1,3 +1,4 @@
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/error/guard.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/utils/app_logger.dart';
@@ -8,9 +9,14 @@ import 'package:rydr/features/auth/domain/entities/phone_number.dart';
 import 'package:rydr/features/auth/domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl({required this._remote, required this._logger});
+  AuthRepositoryImpl({
+    required this._remote,
+    required this._cleaner,
+    required this._logger,
+  });
 
   final AuthRemoteDataSource _remote;
+  final UserDataCleaner _cleaner;
   final AppLogger _logger;
 
   /// Held in memory so the OTP screen needs no route parameters.
@@ -49,6 +55,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() => guard(() async {
+    // Local user data goes first: if it cannot be cleared the session stays,
+    // so the next user never sees the previous rider's places.
+    await _cleaner.clearUserTables();
     await _remote.signOut();
     _pending = null;
   }, logger: _logger);

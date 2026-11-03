@@ -68,4 +68,24 @@ abstract final class AppSizes {
   static const double statusDot = 8;
   static const double searchFieldHeight = 56;
   static const double searchDivider = 24;
+  static const double pinHead = 40;
+  static const double pinBorder = 4;
+  static const double pinCore = 10;
+  static const double pinStemWidth = 4;
+  static const double pinStemHeight = 26;
+  static const double pinElevation = 6;
+  static const double emptyIconTile = 72;
+  static const double emptyIcon = 32;
+  static const double tapTarget = 48;
+  static const double placeTile = 40;
+  static const double placeTileLarge = 48;
+  static const double placeIcon = 20;
+  static const double clearButton = 28;
+  static const double clearIcon = 14;
+  static const double routeDot = 10;
+  static const double routeDotBorder = 3;
+  static const double routeConnectorWidth = 2;
+  static const double skeletonTitle = 16;
+  static const double skeletonSubtitle = 12;
+  static const double fitTopInset = 160;
 }

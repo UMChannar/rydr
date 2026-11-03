@@ -22,6 +22,15 @@ abstract final class Routes {
   static const riderHome = '/rider';
   static const riderHomeName = 'riderHome';
 
+  /// `:target` is a `PlaceTarget` path segment (pickup, dropoff, home, work).
+  static const targetParam = 'target';
+  static const riderSearchSegment = 'search/:$targetParam';
+  static const riderSearchName = 'riderSearch';
+  static String riderSearch(String target) => '/rider/search/$target';
+  static const riderPickOnMapSegment = 'pick-on-map/:$targetParam';
+  static const riderPickOnMapName = 'riderPickOnMap';
+  static String riderPickOnMap(String target) => '/rider/pick-on-map/$target';
+
   /// TEMPORARY: replaced by the driver shell in a later branch.
   static const driverHome = '/driver';
   static const driverHomeName = 'driverHome';

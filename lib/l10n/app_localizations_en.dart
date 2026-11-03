@@ -632,10 +632,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riderHomePickOnMap => 'Map';
 
   @override
-  String get riderHomeSearchComingSoon =>
-      'Destination search is coming in the next update.';
-
-  @override
   String riderHomeDriversNearby(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -684,4 +680,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapAttributionCarto => 'CARTO';
+
+  @override
+  String get placeSearchBack => 'Back';
+
+  @override
+  String get placeSearchPickupLabel => 'Pickup';
+
+  @override
+  String get placeSearchPickupHint => 'Search pickup';
+
+  @override
+  String get placeSearchDropoffLabel => 'Drop-off';
+
+  @override
+  String get placeSearchDropoffHint => 'Search destination';
+
+  @override
+  String get placeSearchHomeHint => 'Search for your home';
+
+  @override
+  String get placeSearchWorkHint => 'Search for your work';
+
+  @override
+  String get placeSearchCurrentLocation => 'Current location';
+
+  @override
+  String get placeSearchUseCurrentLocation => 'Use current location';
+
+  @override
+  String get placeSearchClear => 'Clear';
+
+  @override
+  String get placeSearchChooseOnMap => 'Choose on map';
+
+  @override
+  String get placeSearchResultsHeader => 'Results';
+
+  @override
+  String get placeSearchRecentHeader => 'Recent';
+
+  @override
+  String get placeSearchEmptyTitle => 'No places found';
+
+  @override
+  String get placeSearchEmptyBody =>
+      'Check the spelling or try a nearby landmark.';
+
+  @override
+  String get placeSearchLoadingSemantics => 'Searching for places';
+
+  @override
+  String get savedPlaceHome => 'Home';
+
+  @override
+  String get savedPlaceWork => 'Work';
+
+  @override
+  String get savedPlaceNotSet => 'Tap to set';
+
+  @override
+  String get savedPlaceChangeHint => 'Hold to change';
+
+  @override
+  String distanceMeters(String amount) {
+    return '$amount m';
+  }
+
+  @override
+  String distanceKilometers(String amount) {
+    return '$amount km';
+  }
+
+  @override
+  String get pickOnMapLabelPickup => 'Pickup';
+
+  @override
+  String get pickOnMapLabelDropoff => 'Drop-off';
+
+  @override
+  String get pickOnMapConfirmPickup => 'Confirm pickup';
+
+  @override
+  String get pickOnMapConfirmDropoff => 'Confirm drop-off';
+
+  @override
+  String get pickOnMapSetHome => 'Set as Home';
+
+  @override
+  String get pickOnMapSetWork => 'Set as Work';
+
+  @override
+  String get pickOnMapMoving => 'Move the map to place the pin';
+
+  @override
+  String get pickOnMapFinding => 'Finding address…';
+
+  @override
+  String get pickOnMapAddressUnavailable => 'Address unavailable';
+
+  @override
+  String get pickOnMapPinnedLocation => 'Pinned location';
+
+  @override
+  String pickOnMapDistanceAway(String distance) {
+    return '$distance away';
+  }
+
+  @override
+  String get tripSummaryTitle => 'Your trip';
+
+  @override
+  String get tripSummaryChoosePickup => 'Choose pickup';
+
+  @override
+  String get tripSummaryComingNext =>
+      'Route preview, fares and ride types arrive in the next update.';
+
+  @override
+  String get tripSummaryFindingAddress => 'Finding address…';
+
+  @override
+  String get tripSummaryAddressUnavailable => 'Address unavailable';
+
+  @override
+  String get tripSummaryClear => 'Clear trip';
+
+  @override
+  String get tripSummaryEditPickup => 'Change pickup';
+
+  @override
+  String get tripSummaryEditDropoff => 'Change drop-off';
 }

@@ -27,6 +27,12 @@ import 'package:rydr/features/auth/presentation/bloc/otp_verify_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/phone_entry_bloc.dart';
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
@@ -66,6 +72,13 @@ class _MockLocationBloc extends MockBloc<LocationEvent, LocationState>
 
 class _MockNearbyBloc extends MockBloc<NearbyDriversEvent, NearbyDriversState>
     implements NearbyDriversBloc {}
+
+class _MockBookingBloc extends MockBloc<BookingEvent, BookingState>
+    implements BookingBloc {}
+
+class _MockShortcutsBloc
+    extends MockBloc<PlaceShortcutsEvent, PlaceShortcutsState>
+    implements PlaceShortcutsBloc {}
 
 class _MockPreferences extends Mock implements PreferencesService {}
 
@@ -145,8 +158,16 @@ void main() {
     );
     final nearbyBloc = _MockNearbyBloc();
     when(() => nearbyBloc.state).thenReturn(const NearbyDriversState());
+    final bookingBloc = _MockBookingBloc();
+    when(() => bookingBloc.state).thenReturn(const BookingState());
+    final shortcutsBloc = _MockShortcutsBloc();
+    when(() => shortcutsBloc.state).thenReturn(
+      const PlaceShortcutsState(status: PlaceShortcutsStatus.success),
+    );
     sl
       ..registerSingleton<Clock>(FakeClock())
+      ..registerFactory<BookingBloc>(() => bookingBloc)
+      ..registerFactory<PlaceShortcutsBloc>(() => shortcutsBloc)
       ..registerFactory<LocationBloc>(() => locationBloc)
       ..registerFactory<NearbyDriversBloc>(() => nearbyBloc)
       ..registerFactory(

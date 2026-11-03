@@ -171,6 +171,37 @@ void main() {
     });
   }
 
+  group('rider place routes', () {
+    final search = Routes.riderSearch('dropoff');
+    final pick = Routes.riderPickOnMap('home');
+
+    test('a rider stays on them', () {
+      arrange(seen: true, who: _Who.rider);
+
+      expect(hops(search), [search]);
+      expect(hops(pick), [pick]);
+    });
+
+    test('a driver is sent to the driver home', () {
+      arrange(seen: true, who: _Who.driver);
+
+      expect(hops(search).last, driver);
+      expect(hops(pick).last, driver);
+    });
+
+    test('a signed-out user is sent to the phone screen', () {
+      arrange(seen: true, who: _Who.signedOut);
+
+      expect(hops(search).last, phone);
+    });
+
+    test('a rider still loading is parked on the splash', () {
+      arrange(seen: true, who: _Who.loadingProfile);
+
+      expect(hops(search).last, splash);
+    });
+  });
+
   test('the first guard that redirects wins: onboarding before auth', () {
     arrange(seen: false, who: _Who.signedOut);
 

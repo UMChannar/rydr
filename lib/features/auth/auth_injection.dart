@@ -19,7 +19,7 @@ void registerAuthFeature(GetIt sl) {
       () => SimulatedAuthRemoteDataSource(secureStorage: sl(), clock: sl()),
     )
     ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(remote: sl(), logger: sl()),
+      () => AuthRepositoryImpl(remote: sl(), cleaner: sl(), logger: sl()),
     )
     ..registerLazySingleton<PhoneNumberValidator>(
       () => const PhoneNumberValidator(),

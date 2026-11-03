@@ -8,6 +8,11 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/coordinates_lat_lng.dart';
 import 'package:rydr/core/widgets/map_round_button.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_summary_sheet.dart';
 import 'package:rydr/features/rider_home/domain/services/greeting_period.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_event.dart';
@@ -31,6 +36,8 @@ class RiderMapView extends StatefulWidget {
 }
 
 class _RiderMapViewState extends State<RiderMapView> {
+  static const double _tripZoom = 16;
+
   final MapController _controller = MapController();
 
   @override
@@ -62,6 +69,59 @@ class _RiderMapViewState extends State<RiderMapView> {
     );
   }
 
+  /// Whether the pins moved enough to refit the camera. A pickup that merely
+  /// follows GPS does not count, or the map would jump on every fix.
+  static bool _tripChanged(BookingState previous, BookingState current) {
+    if (previous.dropoff != current.dropoff) return true;
+    if (previous.pickupSource != current.pickupSource) return true;
+    return current.pickupSource == PickupSource.chosen &&
+        previous.pickup != current.pickup;
+  }
+
+  /// Fits after the frame so the map has already been resized for the sheet
+  /// that replaces the Where to sheet.
+  void _fitTripAfterLayout(BuildContext context, BookingState state) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fitTrip(state);
+    });
+  }
+
+  void _fitTrip(BookingState state) {
+    final dropoff = state.dropoff;
+    if (dropoff == null) {
+      final chosen = state.pickupSource == PickupSource.chosen
+          ? state.pickup?.coordinates
+          : null;
+      _controller.move(
+        (chosen ?? context.read<LocationBloc>().state.anchor).toLatLng(),
+        AppConstants.mapInitialZoom,
+      );
+      return;
+    }
+    final pickup = state.pickup;
+    if (pickup == null) {
+      _controller.move(dropoff.coordinates.toLatLng(), _tripZoom);
+      return;
+    }
+    _controller.fitCamera(
+      CameraFit.coordinates(
+        coordinates: [
+          pickup.coordinates.toLatLng(),
+          dropoff.coordinates.toLatLng(),
+        ],
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xxl,
+          AppSizes.fitTopInset,
+          AppSpacing.xxl,
+          // The map already ends where the sheet starts, apart from the
+          // corner overlap, so only that plus a margin stays clear.
+          AppRadius.sheet + AppSpacing.xl,
+        ),
+        maxZoom: _tripZoom,
+      ),
+    );
+  }
+
   void _recenter(BuildContext context) {
     final state = context.read<LocationBloc>().state;
     if (!state.hasFix && state.showLocationOff) {
@@ -74,60 +134,80 @@ class _RiderMapViewState extends State<RiderMapView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocListener<LocationBloc, LocationState>(
-      listenWhen: (previous, current) => !previous.hasFix && current.hasFix,
-      listener: _onFirstFix,
-      child: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Extends under the sheet so its rounded corners show map.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: -AppRadius.sheet,
-                  child: RiderMap(
-                    controller: _controller,
-                    initialCenter: context.read<LocationBloc>().state.anchor,
-                    tileProvider: widget.tileProvider,
+    final hasTrip = context.select<BookingBloc, bool>(
+      (bloc) => bloc.state.dropoff != null,
+    );
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LocationBloc, LocationState>(
+          listenWhen: (previous, current) => !previous.hasFix && current.hasFix,
+          listener: _onFirstFix,
+        ),
+        BlocListener<BookingBloc, BookingState>(
+          listenWhen: _tripChanged,
+          listener: _fitTripAfterLayout,
+        ),
+      ],
+      child: PopScope(
+        canPop: !hasTrip,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.read<BookingBloc>().add(const BookingCleared());
+        },
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // Extends under the sheet so its rounded corners show map.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: -AppRadius.sheet,
+                    child: RiderMap(
+                      controller: _controller,
+                      initialCenter: context.read<LocationBloc>().state.anchor,
+                      tileProvider: widget.tileProvider,
+                    ),
                   ),
-                ),
-                const Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: SafeArea(
-                    child: Padding(
-                      padding: EdgeInsets.all(AppSpacing.lg),
-                      child: Column(
-                        children: [
-                          RiderTopBar(),
-                          SizedBox(height: AppSpacing.sm),
-                          LocationStatusChip(),
-                        ],
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      child: Padding(
+                        padding: EdgeInsets.all(AppSpacing.lg),
+                        child: Column(
+                          children: [
+                            RiderTopBar(),
+                            SizedBox(height: AppSpacing.sm),
+                            LocationStatusChip(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  right: AppSpacing.lg,
-                  // Clears the attribution button in the map's bottom-right corner.
-                  bottom: AppSizes.mapControl + AppSpacing.lg,
-                  child: MapRoundButton(
-                    icon: Icons.my_location,
-                    iconColor: context.appColors.location,
-                    tooltip: l10n.riderHomeRecenterTooltip,
-                    onPressed: () => _recenter(context),
+                  Positioned(
+                    right: AppSpacing.lg,
+                    // Clears the attribution button in the map's bottom-right corner.
+                    bottom: AppSizes.mapControl + AppSpacing.lg,
+                    child: MapRoundButton(
+                      icon: Icons.my_location,
+                      iconColor: context.appColors.location,
+                      tooltip: l10n.riderHomeRecenterTooltip,
+                      onPressed: () => _recenter(context),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          WhereToSheet(period: widget.period),
-        ],
+            if (hasTrip)
+              const TripSummarySheet()
+            else
+              WhereToSheet(period: widget.period),
+          ],
+        ),
       ),
     );
   }

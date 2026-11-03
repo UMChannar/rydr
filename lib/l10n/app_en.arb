@@ -829,10 +829,6 @@
   "@riderHomePickOnMap": {
     "description": "Label of the pick-on-map affordance in the search row."
   },
-  "riderHomeSearchComingSoon": "Destination search is coming in the next update.",
-  "@riderHomeSearchComingSoon": {
-    "description": "Snackbar shown when the destination search row is tapped."
-  },
   "riderHomeDriversNearby": "{count, plural, =1{1 driver nearby} other{{count} drivers nearby}}",
   "@riderHomeDriversNearby": {
     "description": "Pill on the map showing how many drivers are close.",
@@ -893,5 +889,184 @@
   "mapAttributionCarto": "CARTO",
   "@mapAttributionCarto": {
     "description": "Basemap tiles credit; a copyright sign is added automatically."
+  },
+  "placeSearchBack": "Back",
+  "@placeSearchBack": {
+    "description": "Tooltip of the back button on the place search and map pick screens."
+  },
+  "placeSearchPickupLabel": "Pickup",
+  "@placeSearchPickupLabel": {
+    "description": "Screen reader label of the pickup field."
+  },
+  "placeSearchPickupHint": "Search pickup",
+  "@placeSearchPickupHint": {
+    "description": "Hint of the pickup field."
+  },
+  "placeSearchDropoffLabel": "Drop-off",
+  "@placeSearchDropoffLabel": {
+    "description": "Screen reader label of the drop-off field."
+  },
+  "placeSearchDropoffHint": "Search destination",
+  "@placeSearchDropoffHint": {
+    "description": "Hint of the drop-off field."
+  },
+  "placeSearchHomeHint": "Search for your home",
+  "@placeSearchHomeHint": {
+    "description": "Hint of the search field when choosing the Home place."
+  },
+  "placeSearchWorkHint": "Search for your work",
+  "@placeSearchWorkHint": {
+    "description": "Hint of the search field when choosing the Work place."
+  },
+  "placeSearchCurrentLocation": "Current location",
+  "@placeSearchCurrentLocation": {
+    "description": "Label of the pickup when it follows the rider position."
+  },
+  "placeSearchUseCurrentLocation": "Use current location",
+  "@placeSearchUseCurrentLocation": {
+    "description": "List row that sets the pickup back to the rider position."
+  },
+  "placeSearchClear": "Clear",
+  "@placeSearchClear": {
+    "description": "Tooltip of the clear button inside a search field."
+  },
+  "placeSearchChooseOnMap": "Choose on map",
+  "@placeSearchChooseOnMap": {
+    "description": "Chip that opens the map pin picker."
+  },
+  "placeSearchResultsHeader": "Results",
+  "@placeSearchResultsHeader": {
+    "description": "Header above the search results."
+  },
+  "placeSearchRecentHeader": "Recent",
+  "@placeSearchRecentHeader": {
+    "description": "Header above the recent destinations."
+  },
+  "placeSearchEmptyTitle": "No places found",
+  "@placeSearchEmptyTitle": {
+    "description": "Title shown when a search has no results."
+  },
+  "placeSearchEmptyBody": "Check the spelling or try a nearby landmark.",
+  "@placeSearchEmptyBody": {
+    "description": "Body shown when a search has no results."
+  },
+  "placeSearchLoadingSemantics": "Searching for places",
+  "@placeSearchLoadingSemantics": {
+    "description": "Screen reader label of the search loading skeleton."
+  },
+  "savedPlaceHome": "Home",
+  "@savedPlaceHome": {
+    "description": "Name of the saved Home place."
+  },
+  "savedPlaceWork": "Work",
+  "@savedPlaceWork": {
+    "description": "Name of the saved Work place."
+  },
+  "savedPlaceNotSet": "Tap to set",
+  "@savedPlaceNotSet": {
+    "description": "Subtitle of a saved place that has not been set yet."
+  },
+  "savedPlaceChangeHint": "Hold to change",
+  "@savedPlaceChangeHint": {
+    "description": "Screen reader hint of a saved place that is already set."
+  },
+  "distanceMeters": "{amount} m",
+  "@distanceMeters": {
+    "description": "A distance in metres.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceKilometers": "{amount} km",
+  "@distanceKilometers": {
+    "description": "A distance in kilometres.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pickOnMapLabelPickup": "Pickup",
+  "@pickOnMapLabelPickup": {
+    "description": "Label above the address on the map pick screen when choosing the pickup."
+  },
+  "pickOnMapLabelDropoff": "Drop-off",
+  "@pickOnMapLabelDropoff": {
+    "description": "Label above the address on the map pick screen when choosing the drop-off."
+  },
+  "pickOnMapConfirmPickup": "Confirm pickup",
+  "@pickOnMapConfirmPickup": {
+    "description": "Confirm button when choosing the pickup on the map."
+  },
+  "pickOnMapConfirmDropoff": "Confirm drop-off",
+  "@pickOnMapConfirmDropoff": {
+    "description": "Confirm button when choosing the drop-off on the map."
+  },
+  "pickOnMapSetHome": "Set as Home",
+  "@pickOnMapSetHome": {
+    "description": "Confirm button when choosing Home on the map."
+  },
+  "pickOnMapSetWork": "Set as Work",
+  "@pickOnMapSetWork": {
+    "description": "Confirm button when choosing Work on the map."
+  },
+  "pickOnMapMoving": "Move the map to place the pin",
+  "@pickOnMapMoving": {
+    "description": "Banner on the map pick screen."
+  },
+  "pickOnMapFinding": "Finding address…",
+  "@pickOnMapFinding": {
+    "description": "Shown while the address under the pin is being looked up."
+  },
+  "pickOnMapAddressUnavailable": "Address unavailable",
+  "@pickOnMapAddressUnavailable": {
+    "description": "Shown when the address under the pin could not be found."
+  },
+  "pickOnMapPinnedLocation": "Pinned location",
+  "@pickOnMapPinnedLocation": {
+    "description": "Name given to a pin whose address could not be found."
+  },
+  "pickOnMapDistanceAway": "{distance} away",
+  "@pickOnMapDistanceAway": {
+    "description": "Distance from the pickup to the pin.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "tripSummaryTitle": "Your trip",
+  "@tripSummaryTitle": {
+    "description": "Heading of the trip summary sheet."
+  },
+  "tripSummaryChoosePickup": "Choose pickup",
+  "@tripSummaryChoosePickup": {
+    "description": "Shown in the trip summary when there is no pickup."
+  },
+  "tripSummaryComingNext": "Route preview, fares and ride types arrive in the next update.",
+  "@tripSummaryComingNext": {
+    "description": "Note in the trip summary about upcoming features."
+  },
+  "tripSummaryFindingAddress": "Finding address…",
+  "@tripSummaryFindingAddress": {
+    "description": "Subtitle of the current-location pickup while its address is still being looked up."
+  },
+  "tripSummaryAddressUnavailable": "Address unavailable",
+  "@tripSummaryAddressUnavailable": {
+    "description": "Subtitle of the current-location pickup after its address lookup failed."
+  },
+  "tripSummaryClear": "Clear trip",
+  "@tripSummaryClear": {
+    "description": "Tooltip of the button that clears the trip."
+  },
+  "tripSummaryEditPickup": "Change pickup",
+  "@tripSummaryEditPickup": {
+    "description": "Screen reader hint of the pickup row in the trip summary."
+  },
+  "tripSummaryEditDropoff": "Change drop-off",
+  "@tripSummaryEditDropoff": {
+    "description": "Screen reader hint of the drop-off row in the trip summary."
   }
 }
