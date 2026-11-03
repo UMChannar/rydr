@@ -5,6 +5,7 @@ import 'package:rydr/core/config/env.dart';
 import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/database/app_database.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
 import 'package:rydr/core/services/demo_location_service.dart';
 import 'package:rydr/core/services/geolocator_location_service.dart';
@@ -38,6 +39,9 @@ Future<void> configureDependencies({
     ..registerLazySingleton<Ticker>(() => const Ticker())
     ..registerSingleton<Database>(database, dispose: (db) => db.close())
     ..registerSingleton<DbChangeNotifier>(DbChangeNotifier())
+    ..registerLazySingleton<UserDataCleaner>(
+      () => UserDataCleaner(sl(), sl()),
+    )
     ..registerSingleton<PreferencesService>(SharedPreferencesService(prefs))
     ..registerLazySingleton<SecureStorageService>(
       () => const FlutterSecureStorageService(

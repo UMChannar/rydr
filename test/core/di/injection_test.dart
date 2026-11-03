@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
@@ -42,6 +43,7 @@ void main() {
     expect(sl<Clock>(), isA<SystemClock>());
     expect(sl<Database>().isOpen, isTrue);
     expect(sl<DbChangeNotifier>(), isA<DbChangeNotifier>());
+    expect(sl<UserDataCleaner>(), isA<UserDataCleaner>());
     expect(sl<PreferencesService>(), isA<SharedPreferencesService>());
     expect(sl<AppLogger>(), same(logger));
   });

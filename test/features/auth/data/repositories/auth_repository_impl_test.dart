@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/error/auth_error_codes.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/error/failures.dart';
@@ -14,10 +15,13 @@ import '../../auth_fixtures.dart';
 
 class _MockRemote extends Mock implements AuthRemoteDataSource {}
 
+class _MockCleaner extends Mock implements UserDataCleaner {}
+
 class _MockLogger extends Mock implements AppLogger {}
 
 void main() {
   late _MockRemote remote;
+  late _MockCleaner cleaner;
   late AuthRepositoryImpl repository;
 
   const model = AuthUserModel(uid: 'uid-1', phoneNumber: '+923001234567');
@@ -28,6 +32,8 @@ void main() {
 
   setUp(() {
     remote = _MockRemote();
+    cleaner = _MockCleaner();
+    when(() => cleaner.clearUserTables()).thenAnswer((_) async {});
     final logger = _MockLogger();
     when(
       () => logger.error(
@@ -36,7 +42,11 @@ void main() {
         stackTrace: any(named: 'stackTrace'),
       ),
     ).thenReturn(null);
-    repository = AuthRepositoryImpl(remote: remote, logger: logger);
+    repository = AuthRepositoryImpl(
+      remote: remote,
+      cleaner: cleaner,
+      logger: logger,
+    );
   });
 
   Failure failureOf<T>(Result<T> r) => (r as Err<T>).failure;
@@ -147,6 +157,26 @@ void main() {
       when(() => remote.signOut()).thenThrow(const CacheException());
 
       expect(failureOf(await repository.signOut()), const CacheFailure());
+    });
+
+    test('clears user tables before the remote sign out', () async {
+      when(() => remote.signOut()).thenAnswer((_) async {});
+
+      await repository.signOut();
+
+      verifyInOrder([
+        () => cleaner.clearUserTables(),
+        () => remote.signOut(),
+      ]);
+    });
+
+    test('a cleaner failure is a CacheFailure and skips the remote', () async {
+      when(
+        () => cleaner.clearUserTables(),
+      ).thenThrow(const CacheException('db'));
+
+      expect(failureOf(await repository.signOut()), const CacheFailure());
+      verifyNever(() => remote.signOut());
     });
   });
 

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rydr/app.dart';
+import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/router/app_guards.dart';
 import 'package:rydr/core/router/app_router.dart';
@@ -50,6 +51,11 @@ class _SilentTicker extends Ticker {
     int from, {
     Duration interval = const Duration(seconds: 1),
   }) => const Stream<int>.empty();
+}
+
+class _NoopCleaner implements UserDataCleaner {
+  @override
+  Future<void> clearUserTables() async {}
 }
 
 void main() {
@@ -100,7 +106,8 @@ void main() {
         ..registerSingleton<Ticker>(const _SilentTicker())
         ..registerSingleton<PreferencesService>(prefs)
         ..registerSingleton<SecureStorageService>(storage)
-        ..registerSingleton<PhotoPicker>(_NoPhotoPicker());
+        ..registerSingleton<PhotoPicker>(_NoPhotoPicker())
+        ..registerSingleton<UserDataCleaner>(_NoopCleaner());
       registerAuthFeature(sl);
       registerProfileFeature(sl);
       registerOnboardingFeature(sl);
