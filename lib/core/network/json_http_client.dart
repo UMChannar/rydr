@@ -27,7 +27,7 @@ class JsonHttpClient {
           .timeout(timeout);
     } on TimeoutException {
       throw const NetworkException('Request timed out');
-    } on SocketException {
+    } on IOException {
       throw const NetworkException('No connection');
     } on http.ClientException {
       throw const NetworkException('Request failed');

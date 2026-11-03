@@ -80,6 +80,21 @@ void main() {
     );
   });
 
+  test('other IOExceptions such as a failed TLS handshake are '
+      'NetworkExceptions', () async {
+    for (final error in [
+      const HandshakeException('bad cert'),
+      const HttpException('closed early'),
+    ]) {
+      final client = clientFor((_) async => throw error);
+
+      await expectLater(
+        client.getJson(uri),
+        throwsA(isA<NetworkException>()),
+      );
+    }
+  });
+
   test('a request that takes too long is a NetworkException', () async {
     final never = Completer<http.Response>();
     final client = clientFor(
