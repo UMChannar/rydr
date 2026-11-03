@@ -1028,6 +1028,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rideType} driver'**
   String homeDriverRideType(String rideType);
+
+  /// Retry button label of the shared error view.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get errorViewRetry;
+
+  /// Title of the location permission screen before the user has decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access'**
+  String get locationPermissionAskTitle;
+
+  /// Intro line above the list of reasons for needing location.
+  ///
+  /// In en, this message translates to:
+  /// **'Rydr uses your location only while the app is open to:'**
+  String get locationPermissionAskBody;
+
+  /// First reason for needing location.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your pickup point automatically'**
+  String get locationPermissionReasonPickup;
+
+  /// Second reason for needing location.
+  ///
+  /// In en, this message translates to:
+  /// **'Show drivers near you'**
+  String get locationPermissionReasonDrivers;
+
+  /// Third reason for needing location.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your trip live'**
+  String get locationPermissionReasonTracking;
+
+  /// Primary button that shows the system location permission dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow while using app'**
+  String get locationPermissionAllow;
+
+  /// Secondary button that skips the location permission request.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get locationPermissionNotNow;
+
+  /// Title shown when location permission was denied and cannot be asked again.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off'**
+  String get locationPermissionBlockedTitle;
+
+  /// Body shown when location permission was denied and cannot be asked again.
+  ///
+  /// In en, this message translates to:
+  /// **'Without it you\'ll need to type your pickup every time. You can turn it on in Settings → Rydr → Location.'**
+  String get locationPermissionBlockedBody;
+
+  /// Button that opens the app settings so the user can allow location.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get locationPermissionOpenSettings;
+
+  /// Title shown when the device location switch is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are off'**
+  String get locationServicesOffTitle;
+
+  /// Body shown when the device location switch is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location services on your device so Rydr can find your pickup point, or enter it manually.'**
+  String get locationServicesOffBody;
+
+  /// Button that opens the device location settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open location settings'**
+  String get locationServicesOpenSettings;
+
+  /// Button that skips location and continues to the map without it.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter pickup manually'**
+  String get locationPermissionEnterManually;
+
+  /// Error shown when checking or tracking the location fails.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t get your location. Please try again.'**
+  String get locationErrorMessage;
+
+  /// Snackbar shown when the settings screen could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open Settings. Please open it yourself and turn on location for Rydr.'**
+  String get locationSettingsOpenFailed;
+
+  /// Greeting above Where to? using the time of day and the rider first name.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, morning{Good morning, {name}} afternoon{Good afternoon, {name}} other{Good evening, {name}}}'**
+  String riderHomeGreeting(String period, String name);
+
+  /// Greeting above Where to? when the rider has no name yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, morning{Good morning} afternoon{Good afternoon} other{Good evening}}'**
+  String riderHomeGreetingNoName(String period);
+
+  /// Title of the destination sheet on the rider home.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to?'**
+  String get riderHomeWhereTo;
+
+  /// Hint of the destination search row.
+  ///
+  /// In en, this message translates to:
+  /// **'Search destination'**
+  String get riderHomeSearchHint;
+
+  /// Label of the pick-on-map affordance in the search row.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get riderHomePickOnMap;
+
+  /// Snackbar shown when the destination search row is tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination search is coming in the next update.'**
+  String get riderHomeSearchComingSoon;
+
+  /// Pill on the map showing how many drivers are close.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 driver nearby} other{{count} drivers nearby}}'**
+  String riderHomeDriversNearby(int count);
+
+  /// Pill text while nearby drivers load.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding drivers…'**
+  String get riderHomeFindingDrivers;
+
+  /// Pill text when no drivers are close.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivers nearby'**
+  String get riderHomeNoDrivers;
+
+  /// Pill text when nearby drivers failed to load; tapping retries.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers unavailable · Retry'**
+  String get riderHomeDriversUnavailable;
+
+  /// Chip shown while waiting for the first location fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get riderHomeFindingLocation;
+
+  /// Chip shown when location is unavailable; tapping reopens the prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Location off · Turn on'**
+  String get riderHomeLocationOff;
+
+  /// Tooltip and screen reader label of the menu button on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get riderHomeMenuTooltip;
+
+  /// Tooltip and screen reader label of the avatar button on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get riderHomeProfileTooltip;
+
+  /// Tooltip and screen reader label of the recenter button.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter on my location'**
+  String get riderHomeRecenterTooltip;
+
+  /// Screen reader label of the rider home loading indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get riderHomeLoadingSemantics;
+
+  /// Sign out button in the rider menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get riderMenuSignOut;
+
+  /// Debug-only link in the rider menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme preview'**
+  String get riderMenuThemePreview;
+
+  /// Map data credit; a copyright sign is added automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenStreetMap contributors'**
+  String get mapAttributionOsm;
+
+  /// Basemap tiles credit; a copyright sign is added automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'CARTO'**
+  String get mapAttributionCarto;
 }
 
 class _AppLocalizationsDelegate

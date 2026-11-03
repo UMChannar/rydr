@@ -1,10 +1,15 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:rydr/core/config/env.dart';
+import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/database/app_database.dart';
 import 'package:rydr/core/database/db_change_notifier.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
+import 'package:rydr/core/services/demo_location_service.dart';
+import 'package:rydr/core/services/geolocator_location_service.dart';
 import 'package:rydr/core/services/image_picker_photo_picker.dart';
+import 'package:rydr/core/services/location_service.dart';
 import 'package:rydr/core/services/photo_picker.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
@@ -14,6 +19,7 @@ import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/auth_injection.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/profile/profile_injection.dart';
+import 'package:rydr/features/rider_home/rider_home_injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -43,6 +49,14 @@ Future<void> configureDependencies({
       ),
     )
     ..registerLazySingleton<PhotoPicker>(() => ImagePickerPhotoPicker())
+    ..registerLazySingleton<LocationService>(
+      () => Env.demoMode
+          ? const DemoLocationService(
+              GeolocatorLocationService(),
+              AppConstants.defaultMapCenter,
+            )
+          : const GeolocatorLocationService(),
+    )
     ..registerLazySingleton<ConnectivityService>(
       () => ConnectivityPlusService(Connectivity()),
     );
@@ -50,4 +64,5 @@ Future<void> configureDependencies({
   registerAuthFeature(sl);
   registerProfileFeature(sl);
   registerOnboardingFeature(sl);
+  registerRiderHomeFeature(sl);
 }

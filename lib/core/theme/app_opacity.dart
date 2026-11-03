@@ -6,4 +6,5 @@ abstract final class AppOpacity {
   static const double tintStrong = 0.18;
   static const double secondaryText = 0.7;
   static const double scrim = 0.45;
+  static const double ring = 0.3;
 }

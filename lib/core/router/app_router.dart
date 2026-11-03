@@ -10,6 +10,7 @@ import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dar
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
 import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
+import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
 
 typedef RouteGuard = String? Function(String location);
 
@@ -67,8 +68,7 @@ GoRouter createAppRouter({
       GoRoute(
         path: Routes.riderHome,
         name: Routes.riderHomeName,
-        builder: (context, state) =>
-            const HomePlaceholderPage(role: UserRole.rider),
+        builder: (context, state) => const RiderHomePage(),
       ),
       GoRoute(
         path: Routes.driverHome,

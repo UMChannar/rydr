@@ -15,11 +15,11 @@
 - [x] First login: choose role **Rider** or **Driver**
 - [x] Rider profile: name, photo, email (optional)
 - [x] Driver profile: name, photo, CNIC/licence no. (text only), vehicle make/model/color/plate, ride type
-- [ ] Location permission screen with rationale + "open settings" fallback
+- [x] Location permission screen with rationale + "open settings" fallback
 
 ## 2. Rider: Home & Booking
-- [ ] Full-screen map centred on current location (blue dot)
-- [ ] Nearby online drivers shown as car markers (live)
+- [x] Full-screen map centred on current location (blue dot)
+- [x] Nearby online drivers shown as car markers (live)
 - [ ] "Where to?" bottom sheet:
   - [ ] Pickup (defaults to current location, editable)
   - [ ] Drop-off search with place search autocomplete (Photon)
@@ -154,3 +154,16 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-02: Added `image_picker` (camera and gallery, resizes to 1080px and compresses on pick) and `path_provider` (app documents folder). iOS camera and photo library usage descriptions were added to `Info.plist`; Android needs nothing.
 - 2026-11-02: For the Firebase swap: `users/{uid}` holds name, email, photoUrl, role and the private `cnic` / `licenceNumber` (owner-only read); `drivers/{uid}` holds `vehicle{}` and `rideType` (readable by signed-in users). Rules: role immutable once set, owner-only writes, type and length checks matching `ProfileValidator`. Storage `users/{uid}/avatar.jpg`, owner write only.
 - 2026-11-02: The profile setup page has no loading state of its own: the router guard opens it only after the profile has loaded. The placeholder homes show a temporary `ProfileSummaryCard` until the real home screens exist.
+- 2026-11-03: There is no rider shell yet: `/rider` is a single full-screen `RiderHomePage` (the design has no bottom nav). A menu drawer holds the profile card, sign out and the debug theme preview. This deviates from the two-shell plan in the project conventions until the shells branch.
+- 2026-11-03: The location permission screen is a state of the map page, not a route, so route guards are unchanged. Check on start never shows the OS dialog; "Allow while using app" does. "Not now" and "Enter pickup manually" dismiss the prompt in memory only (the map opens at the default city with a "Location off" chip that reopens it). Every app resume re-checks permission and the device location switch.
+- 2026-11-03: `LocationBloc` is a Bloc (it consumes the position stream with `emit.forEach`). `Coordinates` lives in `core/services` (not named `GeoPoint`, which clashes with `cloud_firestore`); its `toString` hides the values because a location is PII. `latlong2` is only used in presentation through one `toLatLng()` extension.
+- 2026-11-03: No timeout fallback for the first GPS fix: the map opens at the position or the default city (Islamabad, Blue Area) and shows "Finding your location..." until the first fix, then moves the camera once. It never follows afterwards; recenter is manual.
+- 2026-11-03: Demo mode registers `DemoLocationService`, which keeps permission and settings real but always reports the default city as the position. The only demo switch is in `injection.dart`.
+- 2026-11-03: Nearby drivers come from `SimulatedNearbyDriversRemoteDataSource` (six cars wandering within 1.5 km of the centre, updated every 2s); it is always registered for now. Marker tweening is deferred to Milestone 8 and map rotation is disabled so a bearing equals the screen angle. `DriverMatcher` is not part of this branch.
+- 2026-11-03: The "Where to?" sheet is the entry form only (greeting, title, search row). Tapping it shows a "coming in the next update" snackbar; saved places, recents, place search and pick-on-map come in `feature/place-search`.
+- 2026-11-03: `DayPeriod` was named `GreetingPeriod` because Flutter's Material library already exports `DayPeriod`.
+- 2026-11-03: Android `checkPermission` never returns deniedForever, so after a relaunch the ask view shows again; tapping Allow then immediately shows the blocked view when the OS no longer prompts.
+- 2026-11-03: iOS App Store submission will need `NSLocationAlwaysAndWhenInUseUsageDescription` (or geolocator's `BYPASS_PERMISSION_LOCATION_ALWAYS` build setting) because geolocator links the always-permission API; deferred. The merged `FOREGROUND_SERVICE_LOCATION` Android permission from geolocator is left unused.
+- 2026-11-03: For the Firebase swap: nearby drivers become a geohash range query on `drivers` with `isOnline == true` (composite index needed), and rules must let signed-in riders read online drivers' location only.
+- 2026-11-03: `geolocator` stays on `^14.0.1`: 14.1.x (from 14.0.3) needs `dbus ^0.7.3` through `geolocator_linux`, which conflicts with `connectivity_plus` 7.3.x (`nm` needs `dbus ^0.8.0`). Revisit when either package moves; `fake_async` was added as a dev dependency for the simulated drivers tests.
+- 2026-11-03: A position stream error leaves the status at `failure` while the stream keeps running; recovery is via Retry or the next resume check. The Android re-check after a request keeps `deniedForever` because `checkPermission` can only report `denied`. Trade-off: if the rider switches the app to "Ask every time" in Android Settings, the blocked view stays until the page is rebuilt; "Allow" in Settings or "Enter pickup manually" gets them out.

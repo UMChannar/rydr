@@ -727,5 +727,171 @@
         "type": "String"
       }
     }
+  },
+  "errorViewRetry": "Try again",
+  "@errorViewRetry": {
+    "description": "Retry button label of the shared error view."
+  },
+  "locationPermissionAskTitle": "Allow location access",
+  "@locationPermissionAskTitle": {
+    "description": "Title of the location permission screen before the user has decided."
+  },
+  "locationPermissionAskBody": "Rydr uses your location only while the app is open to:",
+  "@locationPermissionAskBody": {
+    "description": "Intro line above the list of reasons for needing location."
+  },
+  "locationPermissionReasonPickup": "Set your pickup point automatically",
+  "@locationPermissionReasonPickup": {
+    "description": "First reason for needing location."
+  },
+  "locationPermissionReasonDrivers": "Show drivers near you",
+  "@locationPermissionReasonDrivers": {
+    "description": "Second reason for needing location."
+  },
+  "locationPermissionReasonTracking": "Track your trip live",
+  "@locationPermissionReasonTracking": {
+    "description": "Third reason for needing location."
+  },
+  "locationPermissionAllow": "Allow while using app",
+  "@locationPermissionAllow": {
+    "description": "Primary button that shows the system location permission dialog."
+  },
+  "locationPermissionNotNow": "Not now",
+  "@locationPermissionNotNow": {
+    "description": "Secondary button that skips the location permission request."
+  },
+  "locationPermissionBlockedTitle": "Location is turned off",
+  "@locationPermissionBlockedTitle": {
+    "description": "Title shown when location permission was denied and cannot be asked again."
+  },
+  "locationPermissionBlockedBody": "Without it you'll need to type your pickup every time. You can turn it on in Settings → Rydr → Location.",
+  "@locationPermissionBlockedBody": {
+    "description": "Body shown when location permission was denied and cannot be asked again."
+  },
+  "locationPermissionOpenSettings": "Open Settings",
+  "@locationPermissionOpenSettings": {
+    "description": "Button that opens the app settings so the user can allow location."
+  },
+  "locationServicesOffTitle": "Location services are off",
+  "@locationServicesOffTitle": {
+    "description": "Title shown when the device location switch is off."
+  },
+  "locationServicesOffBody": "Turn on location services on your device so Rydr can find your pickup point, or enter it manually.",
+  "@locationServicesOffBody": {
+    "description": "Body shown when the device location switch is off."
+  },
+  "locationServicesOpenSettings": "Open location settings",
+  "@locationServicesOpenSettings": {
+    "description": "Button that opens the device location settings."
+  },
+  "locationPermissionEnterManually": "Enter pickup manually",
+  "@locationPermissionEnterManually": {
+    "description": "Button that skips location and continues to the map without it."
+  },
+  "locationErrorMessage": "We couldn't get your location. Please try again.",
+  "@locationErrorMessage": {
+    "description": "Error shown when checking or tracking the location fails."
+  },
+  "locationSettingsOpenFailed": "We couldn't open Settings. Please open it yourself and turn on location for Rydr.",
+  "@locationSettingsOpenFailed": {
+    "description": "Snackbar shown when the settings screen could not be opened."
+  },
+  "riderHomeGreeting": "{period, select, morning{Good morning, {name}} afternoon{Good afternoon, {name}} other{Good evening, {name}}}",
+  "@riderHomeGreeting": {
+    "description": "Greeting above Where to? using the time of day and the rider first name.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderHomeGreetingNoName": "{period, select, morning{Good morning} afternoon{Good afternoon} other{Good evening}}",
+  "@riderHomeGreetingNoName": {
+    "description": "Greeting above Where to? when the rider has no name yet.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "riderHomeWhereTo": "Where to?",
+  "@riderHomeWhereTo": {
+    "description": "Title of the destination sheet on the rider home."
+  },
+  "riderHomeSearchHint": "Search destination",
+  "@riderHomeSearchHint": {
+    "description": "Hint of the destination search row."
+  },
+  "riderHomePickOnMap": "Map",
+  "@riderHomePickOnMap": {
+    "description": "Label of the pick-on-map affordance in the search row."
+  },
+  "riderHomeSearchComingSoon": "Destination search is coming in the next update.",
+  "@riderHomeSearchComingSoon": {
+    "description": "Snackbar shown when the destination search row is tapped."
+  },
+  "riderHomeDriversNearby": "{count, plural, =1{1 driver nearby} other{{count} drivers nearby}}",
+  "@riderHomeDriversNearby": {
+    "description": "Pill on the map showing how many drivers are close.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riderHomeFindingDrivers": "Finding drivers…",
+  "@riderHomeFindingDrivers": {
+    "description": "Pill text while nearby drivers load."
+  },
+  "riderHomeNoDrivers": "No drivers nearby",
+  "@riderHomeNoDrivers": {
+    "description": "Pill text when no drivers are close."
+  },
+  "riderHomeDriversUnavailable": "Drivers unavailable · Retry",
+  "@riderHomeDriversUnavailable": {
+    "description": "Pill text when nearby drivers failed to load; tapping retries."
+  },
+  "riderHomeFindingLocation": "Finding your location…",
+  "@riderHomeFindingLocation": {
+    "description": "Chip shown while waiting for the first location fix."
+  },
+  "riderHomeLocationOff": "Location off · Turn on",
+  "@riderHomeLocationOff": {
+    "description": "Chip shown when location is unavailable; tapping reopens the prompt."
+  },
+  "riderHomeMenuTooltip": "Menu",
+  "@riderHomeMenuTooltip": {
+    "description": "Tooltip and screen reader label of the menu button on the map."
+  },
+  "riderHomeProfileTooltip": "Profile",
+  "@riderHomeProfileTooltip": {
+    "description": "Tooltip and screen reader label of the avatar button on the map."
+  },
+  "riderHomeRecenterTooltip": "Recenter on my location",
+  "@riderHomeRecenterTooltip": {
+    "description": "Tooltip and screen reader label of the recenter button."
+  },
+  "riderHomeLoadingSemantics": "Loading",
+  "@riderHomeLoadingSemantics": {
+    "description": "Screen reader label of the rider home loading indicator."
+  },
+  "riderMenuSignOut": "Sign out",
+  "@riderMenuSignOut": {
+    "description": "Sign out button in the rider menu."
+  },
+  "riderMenuThemePreview": "Theme preview",
+  "@riderMenuThemePreview": {
+    "description": "Debug-only link in the rider menu."
+  },
+  "mapAttributionOsm": "OpenStreetMap contributors",
+  "@mapAttributionOsm": {
+    "description": "Map data credit; a copyright sign is added automatically."
+  },
+  "mapAttributionCarto": "CARTO",
+  "@mapAttributionCarto": {
+    "description": "Basemap tiles credit; a copyright sign is added automatically."
   }
 }

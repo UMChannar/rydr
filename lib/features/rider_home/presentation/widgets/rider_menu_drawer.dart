@@ -1,0 +1,51 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rydr/core/router/routes.dart';
+import 'package:rydr/core/theme/app_spacing.dart';
+import 'package:rydr/core/utils/extensions/context_extensions.dart';
+import 'package:rydr/core/widgets/app_button.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
+import 'package:rydr/features/profile/presentation/widgets/profile_summary_card.dart';
+
+/// The rider menu: who is signed in, sign out and (in debug) the theme preview.
+class RiderMenuDrawer extends StatelessWidget {
+  const RiderMenuDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isSigningOut = context.select<AuthBloc, bool>(
+      (bloc) => bloc.state.isSigningOut,
+    );
+    return Drawer(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ProfileSummaryCard(),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton(
+                label: l10n.riderMenuSignOut,
+                isLoading: isSigningOut,
+                onPressed: () =>
+                    context.read<AuthBloc>().add(const AuthSignOutRequested()),
+              ),
+              if (kDebugMode) ...[
+                const SizedBox(height: AppSpacing.md),
+                TextButton(
+                  onPressed: () => context.push(Routes.themePreview),
+                  child: Text(l10n.riderMenuThemePreview),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
