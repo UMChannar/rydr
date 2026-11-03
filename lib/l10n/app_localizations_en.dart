@@ -801,6 +801,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripSummaryFindingAddress => 'Finding address…';
 
   @override
+  String get tripSummaryAddressUnavailable => 'Address unavailable';
+
+  @override
   String get tripSummaryClear => 'Clear trip';
 
   @override

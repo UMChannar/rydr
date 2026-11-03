@@ -7,6 +7,7 @@ import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/utils/geo_math.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_address_status.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/place_target.dart';
@@ -26,6 +27,10 @@ class _MockReverse extends Mock implements ReverseGeocode {}
 class _MockSave extends Mock implements SavePlace {}
 
 class _MockAddRecent extends Mock implements AddRecentPlace {}
+
+const _resolving = PickupAddressStatus.resolving;
+const _resolved = PickupAddressStatus.resolved;
+const _failed = PickupAddressStatus.failed;
 
 Place _current(Coordinates at, {Place? address}) => Place(
   id: BookingBloc.currentPlaceId,
@@ -68,10 +73,15 @@ void main() {
     act: (bloc) => bloc.add(const BookingCurrentPositionChanged(here)),
     expect: () => [
       const BookingState(currentPosition: here),
-      BookingState(currentPosition: here, pickup: _current(here)),
+      BookingState(
+        currentPosition: here,
+        pickup: _current(here),
+        pickupAddressStatus: _resolving,
+      ),
       BookingState(
         currentPosition: here,
         pickup: _current(here, address: centaurus),
+        pickupAddressStatus: _resolved,
       ),
     ],
   );
@@ -106,7 +116,7 @@ void main() {
   );
 
   blocTest<BookingBloc, BookingState>(
-    'a failed lookup keeps the unresolved pickup',
+    'a failed lookup keeps the unresolved pickup and marks it failed',
     setUp: () => when(
       () => reverse(any()),
     ).thenAnswer((_) async => const Err(NetworkFailure())),
@@ -114,8 +124,36 @@ void main() {
     act: (bloc) => bloc.add(const BookingCurrentPositionChanged(here)),
     expect: () => [
       const BookingState(currentPosition: here),
-      BookingState(currentPosition: here, pickup: _current(here)),
+      BookingState(
+        currentPosition: here,
+        pickup: _current(here),
+        pickupAddressStatus: _resolving,
+      ),
+      BookingState(
+        currentPosition: here,
+        pickup: _current(here),
+        pickupAddressStatus: _failed,
+      ),
     ],
+  );
+
+  blocTest<BookingBloc, BookingState>(
+    'a chosen pickup is no longer resolving',
+    build: () {
+      final slow = Completer<Result<Place>>();
+      when(() => reverse(any())).thenAnswer((_) => slow.future);
+      addTearDown(() => slow.complete(const Ok(centaurus)));
+      return build();
+    },
+    act: (bloc) async {
+      bloc.add(const BookingCurrentPositionChanged(here));
+      await pumpEventQueue();
+      bloc.add(const BookingPlaceChosen(PlaceTarget.pickup, faisalMosque));
+      await pumpEventQueue();
+    },
+    verify: (bloc) {
+      expect(bloc.state.pickupAddressStatus, PickupAddressStatus.idle);
+    },
   );
 
   blocTest<BookingBloc, BookingState>(
@@ -279,8 +317,8 @@ void main() {
       },
     );
 
-    test('a fix 100 m or more away starts a new lookup and only the latest '
-        'answer is applied', () async {
+    test('a fix 100 m or more away waits for the pending lookup, then looks '
+        'up the latest fix once', () async {
       final first = Completer<Result<Place>>();
       final second = Completer<Result<Place>>();
       when(() => reverse(here)).thenAnswer((_) => first.future);
@@ -292,13 +330,20 @@ void main() {
       await pumpEventQueue();
       bloc.add(BookingCurrentPositionChanged(far));
       await pumpEventQueue();
-      second.complete(const Ok(faisalMosque));
-      await pumpEventQueue();
+      verifyNever(() => reverse(far));
+
       first.complete(const Ok(centaurus));
       await pumpEventQueue();
+      verify(() => reverse(far)).called(1);
+      expect(bloc.state.pickup, _current(far));
+      expect(bloc.state.pickupAddressStatus, _resolving);
 
-      verify(() => reverse(any())).called(2);
+      second.complete(const Ok(faisalMosque));
+      await pumpEventQueue();
+
+      verify(() => reverse(here)).called(1);
       expect(bloc.state.pickup, _current(far, address: faisalMosque));
+      expect(bloc.state.pickupAddressStatus, _resolved);
     });
 
     test('a failed lookup is retried on the next fix', () async {
@@ -313,6 +358,7 @@ void main() {
       bloc.add(const BookingCurrentPositionChanged(here));
       await pumpEventQueue();
       expect(bloc.state.pickup, _current(here));
+      expect(bloc.state.pickupAddressStatus, _failed);
       bloc.add(BookingCurrentPositionChanged(near));
       await pumpEventQueue();
 

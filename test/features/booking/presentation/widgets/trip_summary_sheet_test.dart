@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_address_status.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
@@ -73,6 +74,7 @@ void main() {
           address: '',
           coordinates: Coordinates(33.7, 73.05),
         ),
+        pickupAddressStatus: PickupAddressStatus.resolving,
         dropoff: centaurus,
       ),
     );
@@ -80,6 +82,28 @@ void main() {
 
     expect(find.text('Current location'), findsOneWidget);
     expect(find.text('Finding address…'), findsOneWidget);
+    expect(find.text('Address unavailable'), findsNothing);
+  });
+
+  testWidgets('shows Address unavailable after a failed lookup', (
+    tester,
+  ) async {
+    when(() => booking.state).thenReturn(
+      const BookingState(
+        pickup: Place(
+          id: BookingBloc.currentPlaceId,
+          name: '',
+          address: '',
+          coordinates: Coordinates(33.7, 73.05),
+        ),
+        pickupAddressStatus: PickupAddressStatus.failed,
+        dropoff: centaurus,
+      ),
+    );
+    await pump(tester);
+
+    expect(find.text('Address unavailable'), findsOneWidget);
+    expect(find.text('Finding address…'), findsNothing);
   });
 
   testWidgets('a chosen pickup shows its name and address', (tester) async {

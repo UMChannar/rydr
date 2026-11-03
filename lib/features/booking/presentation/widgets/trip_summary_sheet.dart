@@ -6,6 +6,7 @@ import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_address_status.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/domain/entities/place_target.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
@@ -40,6 +41,7 @@ class TripSummarySheet extends StatelessWidget {
             buildWhen: (previous, current) =>
                 previous.pickup != current.pickup ||
                 previous.pickupSource != current.pickupSource ||
+                previous.pickupAddressStatus != current.pickupAddressStatus ||
                 previous.dropoff != current.dropoff,
             builder: (context, state) {
               final pickup = state.pickup;
@@ -100,9 +102,15 @@ class TripSummarySheet extends StatelessWidget {
                                 subtitle: pickup == null
                                     ? null
                                     : isCurrent
-                                    ? (pickup.name.isEmpty
-                                          ? l10n.tripSummaryFindingAddress
-                                          : pickup.name)
+                                    ? (pickup.name.isNotEmpty
+                                          ? pickup.name
+                                          : switch (state.pickupAddressStatus) {
+                                              PickupAddressStatus.resolving =>
+                                                l10n.tripSummaryFindingAddress,
+                                              PickupAddressStatus.failed =>
+                                                l10n.tripSummaryAddressUnavailable,
+                                              _ => null,
+                                            })
                                     : pickup.address,
                                 titleColor: isCurrent && pickup != null
                                     ? colors.onLocationContainer

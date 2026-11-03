@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/utils/geo_math.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_address_status.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/place_target.dart';
@@ -42,9 +43,9 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
   Coordinates? _geocodedAt;
   Place? _resolved;
 
-  /// The point whose address is being looked up right now, if any. Fixes
-  /// within [regeocodeMeters] of it wait for that answer instead of starting
-  /// another request.
+  /// The point whose address is being looked up right now, if any. Only one
+  /// lookup runs at a time: later fixes wait for its answer, and a fresh
+  /// lookup follows only if the rider has since moved [regeocodeMeters].
   Coordinates? _lookupAt;
   int _lookupId = 0;
 
@@ -78,6 +79,7 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
         state.copyWith(
           clearPickup: true,
           pickupSource: PickupSource.currentLocation,
+          pickupAddressStatus: PickupAddressStatus.idle,
         ),
       );
       return;
@@ -92,15 +94,26 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Coordinates position,
     Emitter<BookingState> emit,
   ) async {
-    final anchor = _lookupAt ?? _geocodedAt;
+    final pending = _lookupAt != null;
+    final anchor = _geocodedAt;
     final needsLookup =
-        anchor == null ||
-        GeoMath.distanceMeters(anchor, position) >= regeocodeMeters;
+        !pending &&
+        (anchor == null ||
+            GeoMath.distanceMeters(anchor, position) >= regeocodeMeters);
     final known = needsLookup ? null : _resolved;
-    emit(state.copyWith(pickup: _currentPlace(position, known)));
-    if (!needsLookup) return;
+    emit(
+      state.copyWith(
+        pickup: _currentPlace(position, known),
+        pickupAddressStatus: needsLookup || pending
+            ? PickupAddressStatus.resolving
+            : PickupAddressStatus.resolved,
+      ),
+    );
+    if (needsLookup) _startLookup(position);
+  }
 
-    // Runs outside this restartable handler, so a newer fix cannot cancel it;
+  void _startLookup(Coordinates position) {
+    // Runs outside the restartable handlers, so a newer fix cannot cancel it;
     // the answer comes back as an event.
     final id = ++_lookupId;
     _lookupAt = position;
@@ -116,26 +129,39 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     BookingPickupAddressResolved event,
     Emitter<BookingState> emit,
   ) {
-    // A lookup for a point farther away has started since.
     if (event.lookupId != _lookupId) return;
     _lookupAt = null;
+    final following = state.pickupSource == PickupSource.currentLocation;
     switch (event.result) {
       case Ok(:final value):
+        final latest = state.currentPosition ?? event.position;
+        if (following &&
+            GeoMath.distanceMeters(event.position, latest) >= regeocodeMeters) {
+          // The rider moved on while waiting: this answer is for the wrong
+          // spot, so look up the latest one instead.
+          _geocodedAt = null;
+          emit(state.copyWith(pickup: _currentPlace(latest, null)));
+          _startLookup(latest);
+          return;
+        }
         _geocodedAt = event.position;
         _resolved = value;
-        if (state.pickupSource == PickupSource.currentLocation) {
+        if (following) {
           emit(
             state.copyWith(
-              pickup: _currentPlace(
-                state.currentPosition ?? event.position,
-                value,
-              ),
+              pickup: _currentPlace(latest, value),
+              pickupAddressStatus: PickupAddressStatus.resolved,
             ),
           );
         }
       case Err():
         _geocodedAt = null;
         _resolved = null;
+        if (following) {
+          emit(
+            state.copyWith(pickupAddressStatus: PickupAddressStatus.failed),
+          );
+        }
     }
   }
 
@@ -156,6 +182,7 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
           state.copyWith(
             pickup: event.place,
             pickupSource: PickupSource.chosen,
+            pickupAddressStatus: PickupAddressStatus.idle,
           ),
         );
       case PlaceTarget.dropoff:

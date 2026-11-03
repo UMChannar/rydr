@@ -1053,6 +1053,10 @@
   "@tripSummaryFindingAddress": {
     "description": "Subtitle of the current-location pickup while its address is still being looked up."
   },
+  "tripSummaryAddressUnavailable": "Address unavailable",
+  "@tripSummaryAddressUnavailable": {
+    "description": "Subtitle of the current-location pickup after its address lookup failed."
+  },
   "tripSummaryClear": "Clear trip",
   "@tripSummaryClear": {
     "description": "Tooltip of the button that clears the trip."

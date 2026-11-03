@@ -1467,6 +1467,12 @@ abstract class AppLocalizations {
   /// **'Finding address…'**
   String get tripSummaryFindingAddress;
 
+  /// Subtitle of the current-location pickup after its address lookup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Address unavailable'**
+  String get tripSummaryAddressUnavailable;
+
   /// Tooltip of the button that clears the trip.
   ///
   /// In en, this message translates to:

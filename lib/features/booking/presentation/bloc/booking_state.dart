@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/features/booking/domain/entities/pickup_address_status.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/place_target.dart';
@@ -13,6 +14,7 @@ final class BookingState extends Equatable {
     this.currentPosition,
     this.pickup,
     this.pickupSource = PickupSource.currentLocation,
+    this.pickupAddressStatus = PickupAddressStatus.idle,
     this.dropoff,
     this.failure,
   });
@@ -24,6 +26,10 @@ final class BookingState extends Equatable {
   /// and address stay empty until reverse geocoding answers.
   final Place? pickup;
   final PickupSource pickupSource;
+
+  /// Whether the address of a current-location pickup is being looked up,
+  /// was found or could not be found.
+  final PickupAddressStatus pickupAddressStatus;
   final Place? dropoff;
   final Failure? failure;
 
@@ -54,6 +60,7 @@ final class BookingState extends Equatable {
     Place? pickup,
     bool clearPickup = false,
     PickupSource? pickupSource,
+    PickupAddressStatus? pickupAddressStatus,
     Place? dropoff,
     bool clearDropoff = false,
     Failure? failure,
@@ -61,6 +68,7 @@ final class BookingState extends Equatable {
     currentPosition: currentPosition ?? this.currentPosition,
     pickup: clearPickup ? null : (pickup ?? this.pickup),
     pickupSource: pickupSource ?? this.pickupSource,
+    pickupAddressStatus: pickupAddressStatus ?? this.pickupAddressStatus,
     dropoff: clearDropoff ? null : (dropoff ?? this.dropoff),
     failure: failure,
   );
@@ -70,6 +78,7 @@ final class BookingState extends Equatable {
     currentPosition,
     pickup,
     pickupSource,
+    pickupAddressStatus,
     dropoff,
     failure,
   ];
