@@ -4,6 +4,7 @@ import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/features/booking/data/datasources/reverse_geocoding_remote_data_source.dart';
 import 'package:rydr/features/booking/data/datasources/seed_places_loader.dart';
 import 'package:rydr/features/booking/data/models/place_model.dart';
+import 'package:rydr/features/booking/domain/entities/place.dart';
 
 /// Demo-mode reverse geocoding: names the pin after the nearest seeded place.
 class SeededReverseGeocodingRemoteDataSource
@@ -29,7 +30,7 @@ class SeededReverseGeocodingRemoteDataSource
       (best, next) => distance(next) < distance(best) ? next : best,
     );
     return PlaceModel(
-      id: PlaceModel.geoId(coordinates),
+      id: Place.geoId(coordinates),
       name: nearest.name,
       address: nearest.address,
       latitude: coordinates.latitude,

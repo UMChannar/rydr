@@ -52,7 +52,7 @@ class PlaceModel extends Equatable {
     final osmId = properties['osm_id'];
     final id = osmType.isNotEmpty && osmId != null
         ? 'osm:$osmType$osmId'
-        : geoId(Coordinates(lat.toDouble(), lon.toDouble()));
+        : Place.geoId(Coordinates(lat.toDouble(), lon.toDouble()));
     return PlaceModel(
       id: id,
       name: name,
@@ -96,7 +96,7 @@ class PlaceModel extends Equatable {
     ].firstWhere((candidate) => candidate.isNotEmpty, orElse: () => '');
     if (name.isEmpty) throw const ServerException('Empty address');
     return PlaceModel(
-      id: geoId(at),
+      id: Place.geoId(at),
       name: name,
       address: _joinDistinct([road, area, city], except: name),
       latitude: at.latitude,
@@ -127,8 +127,6 @@ class PlaceModel extends Equatable {
     latitude: place.coordinates.latitude,
     longitude: place.coordinates.longitude,
   );
-
-  static String geoId(Coordinates at) => Place.geoId(at);
 
   final String id;
   final String name;
