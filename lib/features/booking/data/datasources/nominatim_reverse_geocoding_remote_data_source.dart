@@ -31,7 +31,7 @@ class NominatimReverseGeocodingRemoteDataSource
   @override
   Future<PlaceModel> reverse(Coordinates coordinates) {
     final key = _key(coordinates);
-    final cached = _cache[key];
+    final cached = _cached(key);
     if (cached != null) {
       return Future.value(
         PlaceModel.fromNominatimJson(cached, at: coordinates),
@@ -43,7 +43,7 @@ class NominatimReverseGeocodingRemoteDataSource
   }
 
   Future<PlaceModel> _fetch(Coordinates coordinates, String key) async {
-    final cached = _cache[key];
+    final cached = _cached(key);
     if (cached != null) {
       return PlaceModel.fromNominatimJson(cached, at: coordinates);
     }
@@ -73,6 +73,14 @@ class NominatimReverseGeocodingRemoteDataSource
     _cache[key] = json;
     if (_cache.length > cacheSize) _cache.remove(_cache.keys.first);
     return place;
+  }
+
+  /// A hit moves the entry to the most recent end, so eviction drops the
+  /// least recently used point.
+  Map<String, Object?>? _cached(String key) {
+    final json = _cache.remove(key);
+    if (json != null) _cache[key] = json;
+    return json;
   }
 
   static String _key(Coordinates c) =>

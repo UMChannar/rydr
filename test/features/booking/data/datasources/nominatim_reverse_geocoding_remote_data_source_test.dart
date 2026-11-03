@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -149,5 +151,92 @@ void main() {
     clock.advance(const Duration(seconds: 2));
     await source.reverse(const Coordinates(33, 73));
     expect(requests, hasLength(52));
+  });
+
+  test('a cache hit keeps the entry alive, so the least recently used is '
+      'evicted', () async {
+    final source = build();
+    clock.advance(const Duration(days: 1));
+    for (var i = 0; i < 50; i++) {
+      clock.advance(const Duration(seconds: 2));
+      await source.reverse(Coordinates(33 + i / 100, 73));
+    }
+    // Touch the oldest entry, then add one more to force an eviction.
+    await source.reverse(const Coordinates(33, 73));
+    clock.advance(const Duration(seconds: 2));
+    await source.reverse(const Coordinates(34, 73));
+    expect(requests, hasLength(51));
+
+    await source.reverse(const Coordinates(33, 73));
+    expect(requests, hasLength(51));
+    clock.advance(const Duration(seconds: 2));
+    await source.reverse(const Coordinates(33.01, 73));
+    expect(requests, hasLength(52));
+  });
+
+  test('queued requests never overlap in flight', () async {
+    var inFlight = 0;
+    var maxInFlight = 0;
+    final gates = <Completer<http.Response>>[];
+    final source = NominatimReverseGeocodingRemoteDataSource(
+      JsonHttpClient(
+        MockClient((request) {
+          inFlight++;
+          if (inFlight > maxInFlight) maxInFlight = inFlight;
+          final gate = Completer<http.Response>();
+          gates.add(gate);
+          return gate.future.whenComplete(() => inFlight--);
+        }),
+        userAgent: 'rydr-test',
+      ),
+      baseUrl: 'https://nominatim.test',
+      clock: clock,
+      wait: (duration) async => clock.advance(duration),
+    );
+
+    final calls = Future.wait([
+      source.reverse(const Coordinates(33.7, 73.05)),
+      source.reverse(const Coordinates(33.8, 73.15)),
+      source.reverse(const Coordinates(33.9, 73.25)),
+    ]);
+    for (var i = 0; i < 3; i++) {
+      await pumpEventQueue();
+      expect(gates, hasLength(i + 1));
+      gates[i].complete(http.Response(body, 200));
+    }
+    await calls;
+
+    expect(maxInFlight, 1);
+  });
+
+  test('the gap before the next request holds after a failed one', () async {
+    var failNext = true;
+    final source = NominatimReverseGeocodingRemoteDataSource(
+      JsonHttpClient(
+        MockClient((request) async {
+          if (failNext) {
+            failNext = false;
+            throw http.ClientException('down');
+          }
+          return http.Response(body, 200);
+        }),
+        userAgent: 'rydr-test',
+      ),
+      baseUrl: 'https://nominatim.test',
+      clock: clock,
+      wait: (duration) async {
+        waits.add(duration);
+        clock.advance(duration);
+      },
+    );
+
+    await expectLater(
+      source.reverse(const Coordinates(33.7, 73.05)),
+      throwsA(isA<NetworkException>()),
+    );
+    clock.advance(const Duration(milliseconds: 300));
+    await source.reverse(const Coordinates(33.8, 73.15));
+
+    expect(waits, [const Duration(milliseconds: 700)]);
   });
 }
