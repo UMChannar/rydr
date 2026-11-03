@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,14 +56,13 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
 void main() {
-  for (final size in const [Size(360, 740), Size(412, 915)]) {
-    testWidgets('choosing a drop-off fits both pins in view at $size', (
-      tester,
-    ) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
+  // At 1.5x text the trip summary is taller than the Where to sheet when Home
+  // and recents are missing, so the map shrinks after the swap and a fit that
+  // ran before the next frame would aim at the old, larger map. With shortcuts
+  // the map grows instead.
+  for (final shortcutsShown in const [true, false]) {
+    testWidgets('choosing a drop-off fits both pins in view '
+        '${shortcutsShown ? 'with' : 'without'} shortcuts', (tester) async {
       const pickup = Place(
         id: BookingBloc.currentPlaceId,
         name: '',
@@ -101,15 +99,17 @@ void main() {
       );
       when(() => auth.state).thenReturn(const AuthState());
       when(() => shortcuts.state).thenReturn(
-        const PlaceShortcutsState(
-          status: PlaceShortcutsStatus.success,
-          home: SavedPlace(
-            id: 'h',
-            kind: SavedPlaceKind.home,
-            place: centaurus,
-          ),
-          recents: [centaurus, faisalMosque],
-        ),
+        shortcutsShown
+            ? const PlaceShortcutsState(
+                status: PlaceShortcutsStatus.success,
+                home: SavedPlace(
+                  id: 'h',
+                  kind: SavedPlaceKind.home,
+                  place: centaurus,
+                ),
+                recents: [centaurus, faisalMosque],
+              )
+            : const PlaceShortcutsState(status: PlaceShortcutsStatus.success),
       );
       final emissions = StreamController<BookingState>();
       addTearDown(emissions.close);
@@ -128,6 +128,7 @@ void main() {
       );
       await tester.pumpLocalizedRouter(
         router,
+        textScale: 1.5,
         wrap: (child) => MultiBlocProvider(
           providers: [
             BlocProvider<LocationBloc>.value(value: location),
