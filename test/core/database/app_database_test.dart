@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rydr/core/constants/db_tables.dart';
 import 'package:rydr/core/database/app_database.dart';
 import 'package:rydr/core/database/migrations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -128,5 +129,45 @@ void main() {
     expect(await second.getVersion(), 1);
     expect(await tableExists(second, 'b'), isFalse);
     expect(await tableExists(second, 'a'), isTrue);
+  });
+
+  test('v2 creates the saved places and recent searches tables', () async {
+    final db = await open();
+
+    expect(await tableExists(db, DbTables.savedPlaces), isTrue);
+    expect(await tableExists(db, DbTables.recentSearches), isTrue);
+    final indexes = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'index'",
+    );
+    expect(
+      indexes.map((r) => r['name']),
+      containsAll([
+        'idx_saved_places_kind_unique',
+        'idx_recent_searches_last_used_at',
+      ]),
+    );
+    expect(await db.getVersion(), 2);
+  });
+
+  test('saved places allow one home and one work only', () async {
+    final db = await open();
+    Map<String, Object?> row(String id, String kind) => {
+      'id': id,
+      'kind': kind,
+      'place_id': 'p',
+      'name': 'n',
+      'address': 'a',
+      'latitude': 1.0,
+      'longitude': 2.0,
+      'created_at': 0,
+      'updated_at': 0,
+    };
+    await db.insert(DbTables.savedPlaces, row('1', 'home'));
+    await db.insert(DbTables.savedPlaces, row('2', 'work'));
+
+    await expectLater(
+      db.insert(DbTables.savedPlaces, row('3', 'home')),
+      throwsA(isA<DatabaseException>()),
+    );
   });
 }
