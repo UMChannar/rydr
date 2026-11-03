@@ -49,6 +49,12 @@ class LocationStatusChip extends StatelessWidget {
                         size: AppSizes.reasonIcon,
                         color: colors.danger,
                       )
+                    else if (MediaQuery.disableAnimationsOf(context))
+                      Icon(
+                        Icons.location_searching,
+                        size: AppSizes.reasonIcon,
+                        color: colors.location,
+                      )
                     else
                       const SizedBox.square(
                         dimension: AppSizes.reasonIcon,

@@ -175,6 +175,22 @@ void main() {
     expect(find.text('Finding your location…'), findsOneWidget);
   });
 
+  testWidgets('reduced motion swaps the finding spinner for a static icon', (
+    tester,
+  ) async {
+    when(() => location.state).thenReturn(
+      const LocationState(status: LocationStatus.granted),
+    );
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pump(tester);
+
+    expect(find.text('Finding your location…'), findsOneWidget);
+    expect(find.byIcon(Icons.location_searching), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('tapping the search row says search is coming', (tester) async {
     await pump(tester);
 
