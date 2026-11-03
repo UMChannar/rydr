@@ -1,0 +1,142 @@
+[
+  {
+    "id": "seed:centaurus-mall",
+    "name": "Centaurus Mall",
+    "address": "Jinnah Avenue, F-8/4",
+    "lat": 33.7081,
+    "lon": 73.0507
+  },
+  {
+    "id": "seed:f7-markaz",
+    "name": "F-7 Markaz",
+    "address": "Jinnah Super Market, F-7",
+    "lat": 33.7189,
+    "lon": 73.0558
+  },
+  {
+    "id": "seed:faisal-mosque",
+    "name": "Faisal Mosque",
+    "address": "Shah Faisal Avenue, E-7",
+    "lat": 33.7295,
+    "lon": 73.0372
+  },
+  {
+    "id": "seed:islamabad-airport",
+    "name": "Islamabad International Airport",
+    "address": "GT Road, Fateh Jang",
+    "lat": 33.5605,
+    "lon": 72.8495
+  },
+  {
+    "id": "seed:daman-e-koh",
+    "name": "Daman-e-Koh",
+    "address": "Margalla Hills, Pir Sohawa Road",
+    "lat": 33.7437,
+    "lon": 73.0545
+  },
+  {
+    "id": "seed:kohsar-market",
+    "name": "Kohsar Market",
+    "address": "Street 7, F-6/3",
+    "lat": 33.7292,
+    "lon": 73.0765
+  },
+  {
+    "id": "seed:blue-area",
+    "name": "Blue Area",
+    "address": "Jinnah Avenue",
+    "lat": 33.7104,
+    "lon": 73.0551
+  },
+  {
+    "id": "seed:f9-park",
+    "name": "F-9 Park",
+    "address": "Fatima Jinnah Park, F-9",
+    "lat": 33.7078,
+    "lon": 73.0299
+  },
+  {
+    "id": "seed:lok-virsa",
+    "name": "Lok Virsa Museum",
+    "address": "Garden Avenue, Shakarparian",
+    "lat": 33.6894,
+    "lon": 73.0731
+  },
+  {
+    "id": "seed:pakistan-monument",
+    "name": "Pakistan Monument",
+    "address": "Shakarparian Hills",
+    "lat": 33.6931,
+    "lon": 73.0689
+  },
+  {
+    "id": "seed:giga-mall",
+    "name": "Giga Mall",
+    "address": "GT Road, DHA Phase II",
+    "lat": 33.5239,
+    "lon": 73.1362
+  },
+  {
+    "id": "seed:safa-gold-mall",
+    "name": "Safa Gold Mall",
+    "address": "Jinnah Avenue, F-7 Markaz",
+    "lat": 33.7186,
+    "lon": 73.0562
+  },
+  {
+    "id": "seed:nust-h12",
+    "name": "NUST H-12",
+    "address": "National University of Sciences and Technology, H-12",
+    "lat": 33.6425,
+    "lon": 72.9915
+  },
+  {
+    "id": "seed:quaid-i-azam-university",
+    "name": "Quaid-i-Azam University",
+    "address": "University Road, Shahdara",
+    "lat": 33.7476,
+    "lon": 73.137
+  },
+  {
+    "id": "seed:pims",
+    "name": "PIMS Hospital",
+    "address": "Ibn-e-Sina Road, G-8/3",
+    "lat": 33.7058,
+    "lon": 73.0521
+  },
+  {
+    "id": "seed:serena-hotel",
+    "name": "Islamabad Serena Hotel",
+    "address": "Khayaban-e-Suhrwardy, G-5",
+    "lat": 33.7258,
+    "lon": 73.117
+  },
+  {
+    "id": "seed:saidpur-village",
+    "name": "Saidpur Village",
+    "address": "Margalla Hills, Saidpur Road",
+    "lat": 33.7441,
+    "lon": 73.0689
+  },
+  {
+    "id": "seed:rawal-lake",
+    "name": "Rawal Lake",
+    "address": "Murree Road, Rawal Dam",
+    "lat": 33.6998,
+    "lon": 73.1256
+  },
+  {
+    "id": "seed:lake-view-park",
+    "name": "Lake View Park",
+    "address": "Murree Road, Rawal Lake",
+    "lat": 33.7019,
+    "lon": 73.1311
+  },
+  {
+    "id": "seed:f6-super-market",
+    "name": "F-6 Super Market",
+    "address": "Super Market, F-6/1",
+    "lat": 33.7272,
+    "lon": 73.0792
+  }
+]
