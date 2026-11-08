@@ -160,6 +160,8 @@ void main() {
     final quote = ((await build()(params)) as Ok<RideQuote?>).value!;
 
     expect(quote.options.map((o) => o.pickupEta), everyElement(isNull));
+    await pumpEventQueue();
+    expect(controller.hasListener, isFalse);
   });
 
   test('a fare config failure falls back to the default rates', () async {

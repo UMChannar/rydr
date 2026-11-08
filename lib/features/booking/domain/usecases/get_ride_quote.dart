@@ -4,7 +4,6 @@ import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/usecase/usecase.dart';
 import 'package:rydr/core/utils/clock.dart';
-import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/features/booking/domain/entities/fare_config.dart';
 import 'package:rydr/features/booking/domain/entities/ride_option.dart';
 import 'package:rydr/features/booking/domain/entities/ride_quote.dart';
@@ -13,6 +12,7 @@ import 'package:rydr/features/booking/domain/repositories/fare_config_repository
 import 'package:rydr/features/booking/domain/repositories/route_repository.dart';
 import 'package:rydr/features/booking/domain/services/fare_calculator.dart';
 import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
+import 'package:rydr/features/booking/domain/services/trip_length_rule.dart';
 import 'package:rydr/features/booking/domain/usecases/ride_quote_params.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
@@ -31,9 +31,6 @@ class GetRideQuote implements UseCase<RideQuote?, RideQuoteParams> {
     this.driversTimeout = const Duration(seconds: 3),
   });
 
-  /// Trips shorter than this (straight line) are not quoted.
-  static const double minTripMeters = 100;
-
   final Duration driversTimeout;
   final RouteRepository _routes;
   final FareConfigRepository _fareConfig;
@@ -45,7 +42,7 @@ class GetRideQuote implements UseCase<RideQuote?, RideQuoteParams> {
   @override
   Future<Result<RideQuote?>> call(RideQuoteParams params) async {
     final pickup = params.pickup;
-    if (GeoMath.distanceMeters(pickup, params.dropoff) < minTripMeters) {
+    if (TripLengthRule.isTooShort(pickup, params.dropoff)) {
       return const Ok(null);
     }
     final routeFuture = _routes.getRoute(pickup, params.dropoff);
