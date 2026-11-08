@@ -33,6 +33,8 @@ import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
@@ -58,6 +60,7 @@ import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/l10n/app_localizations.dart';
 
 import '../../features/auth/auth_fixtures.dart';
+import '../../features/booking/booking_fixtures.dart';
 import '../../features/profile/profile_fixtures.dart';
 import '../../helpers/fake_clock.dart';
 
@@ -160,6 +163,8 @@ void main() {
     when(() => nearbyBloc.state).thenReturn(const NearbyDriversState());
     final bookingBloc = _MockBookingBloc();
     when(() => bookingBloc.state).thenReturn(const BookingState());
+    final rideOptionsBloc = MockRideOptionsBloc();
+    when(() => rideOptionsBloc.state).thenReturn(const RideOptionsState());
     final shortcutsBloc = _MockShortcutsBloc();
     when(() => shortcutsBloc.state).thenReturn(
       const PlaceShortcutsState(status: PlaceShortcutsStatus.success),
@@ -167,6 +172,7 @@ void main() {
     sl
       ..registerSingleton<Clock>(FakeClock())
       ..registerFactory<BookingBloc>(() => bookingBloc)
+      ..registerFactory<RideOptionsBloc>(() => rideOptionsBloc)
       ..registerFactory<PlaceShortcutsBloc>(() => shortcutsBloc)
       ..registerFactory<LocationBloc>(() => locationBloc)
       ..registerFactory<NearbyDriversBloc>(() => nearbyBloc)

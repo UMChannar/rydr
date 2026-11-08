@@ -21,6 +21,8 @@ import 'package:rydr/features/booking/presentation/bloc/place_search_state.dart'
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
 import 'package:rydr/features/booking/presentation/widgets/place_search_view.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
@@ -33,6 +35,7 @@ import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_event.
 import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_state.dart';
 import 'package:rydr/l10n/app_localizations.dart';
 
+import '../../features/booking/booking_fixtures.dart';
 import '../../helpers/fake_clock.dart';
 
 class _MockLocation extends MockBloc<LocationEvent, LocationState>
@@ -79,12 +82,16 @@ void main() {
     auth = _MockAuth();
     when(() => auth.state).thenReturn(const AuthState());
 
+    final rideOptions = MockRideOptionsBloc();
+    when(() => rideOptions.state).thenReturn(const RideOptionsState());
+
     await sl.reset();
     sl
       ..registerSingleton<Clock>(FakeClock())
       ..registerFactory<LocationBloc>(() => location)
       ..registerFactory<NearbyDriversBloc>(() => nearby)
       ..registerFactory<BookingBloc>(() => booking)
+      ..registerFactory<RideOptionsBloc>(() => rideOptions)
       ..registerFactory<PlaceSearchBloc>(() => search)
       ..registerFactory<PlaceShortcutsBloc>(() => shortcuts);
   });

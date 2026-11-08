@@ -1037,17 +1037,9 @@
       }
     }
   },
-  "tripSummaryTitle": "Your trip",
-  "@tripSummaryTitle": {
-    "description": "Heading of the trip summary sheet."
-  },
   "tripSummaryChoosePickup": "Choose pickup",
   "@tripSummaryChoosePickup": {
     "description": "Shown in the trip summary when there is no pickup."
-  },
-  "tripSummaryComingNext": "Route preview, fares and ride types arrive in the next update.",
-  "@tripSummaryComingNext": {
-    "description": "Note in the trip summary about upcoming features."
   },
   "tripSummaryFindingAddress": "Finding address…",
   "@tripSummaryFindingAddress": {
@@ -1068,5 +1060,147 @@
   "tripSummaryEditDropoff": "Change drop-off",
   "@tripSummaryEditDropoff": {
     "description": "Screen reader hint of the drop-off row in the trip summary."
+  },
+  "rideOptionsTitle": "Choose a ride",
+  "@rideOptionsTitle": {
+    "description": "Heading of the trip sheet with the ride types."
+  },
+  "rideOptionsArriveBy": "Arrive by {time}",
+  "@rideOptionsArriveBy": {
+    "description": "When the rider would arrive, shown beside the route stats.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rideOptionsRouteStats": "{distance} · {duration}",
+  "@rideOptionsRouteStats": {
+    "description": "Route distance and driving time, for example \"6.4 km · 18 min\".",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDurationMinutes": "{minutes} min",
+  "@tripDurationMinutes": {
+    "description": "A driving time under one hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDurationHoursMinutes": "{hours} h {minutes} min",
+  "@tripDurationHoursMinutes": {
+    "description": "A driving time of one hour or more.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rideOptionSeats": "{count, plural, =1{1 seat} other{{count} seats}}",
+  "@rideOptionSeats": {
+    "description": "Seats of a ride type.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rideOptionEtaAway": "{minutes} min away",
+  "@rideOptionEtaAway": {
+    "description": "How soon the nearest driver reaches the pickup.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rideOptionNoDrivers": "No drivers nearby",
+  "@rideOptionNoDrivers": {
+    "description": "Shown on a ride type when no driver of that type is close."
+  },
+  "rideOptionBikeTagline": "fastest",
+  "@rideOptionBikeTagline": {
+    "description": "Short note on the bike ride type."
+  },
+  "rideOptionComfortTagline": "newer cars",
+  "@rideOptionComfortTagline": {
+    "description": "Short note on the comfort ride type."
+  },
+  "rideOptionDetail": "{eta} · {tagline}",
+  "@rideOptionDetail": {
+    "description": "Pickup ETA and a short note on a ride type.",
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      },
+      "tagline": {
+        "type": "String"
+      }
+    }
+  },
+  "rideOptionsConfirm": "Confirm {rideType} · {fare}",
+  "@rideOptionsConfirm": {
+    "description": "Label of the confirm button with the selected ride type and its fare.",
+    "placeholders": {
+      "rideType": {
+        "type": "String"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "rideOptionsConfirmIdle": "Confirm ride",
+  "@rideOptionsConfirmIdle": {
+    "description": "Label of the confirm button while no fare is available yet."
+  },
+  "rideOptionsConfirmComingNext": "Requesting a ride arrives in the next update.",
+  "@rideOptionsConfirmComingNext": {
+    "description": "Snackbar shown when confirming a ride before requests exist."
+  },
+  "tripSheetExpand": "Show trip details and all rides",
+  "@tripSheetExpand": {
+    "description": "Screen reader label of the trip sheet handle while the sheet is collapsed."
+  },
+  "tripSheetCollapse": "Collapse trip details",
+  "@tripSheetCollapse": {
+    "description": "Screen reader label of the trip sheet handle while the sheet is expanded."
+  },
+  "rideOptionsNoRoute": "We couldn't find a route for this trip. Try a different pickup or drop-off.",
+  "@rideOptionsNoRoute": {
+    "description": "Shown when the trip has no route."
+  },
+  "rideOptionsTooClose": "Pickup and drop-off are too close for a ride. Choose a drop-off farther away.",
+  "@rideOptionsTooClose": {
+    "description": "Shown when pickup and drop-off are under 100 m apart."
+  },
+  "rideOptionsNeedPickup": "Choose a pickup to see ride options.",
+  "@rideOptionsNeedPickup": {
+    "description": "Shown while the trip has no pickup."
+  },
+  "rideOptionsLoadingSemantics": "Loading ride options",
+  "@rideOptionsLoadingSemantics": {
+    "description": "Screen reader label of the ride options skeleton."
+  },
+  "fareAmount": "Rs {amount}",
+  "@fareAmount": {
+    "description": "A money amount in rupees.",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

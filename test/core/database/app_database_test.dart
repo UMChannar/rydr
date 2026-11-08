@@ -146,7 +146,50 @@ void main() {
         'idx_recent_searches_last_used_at',
       ]),
     );
-    expect(await db.getVersion(), 2);
+  });
+
+  test('v3 creates the fare config table keyed by ride type', () async {
+    final db = await open();
+
+    expect(await db.getVersion(), 3);
+    expect(await tableExists(db, DbTables.fareConfig), isTrue);
+    Map<String, Object?> row(int perKm) => {
+      'ride_type': 'bike',
+      'base_fare': 1,
+      'per_km': perKm,
+      'per_minute': 1,
+      'minimum_fare': 1,
+      'updated_at': 0,
+    };
+    await db.insert(DbTables.fareConfig, row(1));
+    await expectLater(
+      db.insert(DbTables.fareConfig, row(2)),
+      throwsA(isA<DatabaseException>()),
+    );
+  });
+
+  test('upgrading from v2 adds the fare config table and keeps data', () async {
+    tempDir = await Directory.systemTemp.createTemp('rydr_db_test');
+    final path = '${tempDir!.path}/test.db';
+    final first = await open(
+      path: path,
+      migrations: {for (final e in kMigrations.entries.take(2)) e.key: e.value},
+    );
+    await first.insert(DbTables.recentSearches, {
+      'id': 'r',
+      'name': 'n',
+      'address': 'a',
+      'latitude': 1.0,
+      'longitude': 2.0,
+      'last_used_at': 0,
+    });
+    await first.close();
+
+    final second = await open(path: path);
+
+    expect(await second.getVersion(), 3);
+    expect(await tableExists(second, DbTables.fareConfig), isTrue);
+    expect(await second.query(DbTables.recentSearches), hasLength(1));
   });
 
   test('saved places allow one home and one work only', () async {

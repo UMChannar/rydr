@@ -1,9 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/services/coordinates.dart';
-import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/coordinates_lat_lng.dart';
@@ -15,23 +15,29 @@ import 'package:rydr/core/widgets/map_attribution.dart';
 import 'package:rydr/core/widgets/map_tile_layer.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_route_layer.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_bloc.dart';
 
-/// The basemap with nearby cars, the rider's own dot and the trip's pins. Rotation is off, so
-/// a driver's bearing is also its angle on screen.
+/// The basemap with nearby cars, the rider's own dot and the trip's pins.
+/// Rotation is off, so a driver's bearing is also its angle on screen.
 class RiderMap extends StatelessWidget {
   const RiderMap({
     super.key,
     required this.controller,
     required this.initialCenter,
     this.tileProvider,
+    this.bottomInset = const AlwaysStoppedAnimation<double>(0),
   });
 
   final MapController controller;
   final Coordinates initialCenter;
   final TileProvider? tileProvider;
+
+  /// How much of the map's bottom edge the sheet covers. The attribution
+  /// stays just above it.
+  final ValueListenable<double> bottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +69,7 @@ class RiderMap extends StatelessWidget {
       ),
       children: [
         MapTileLayer(tileProvider: tileProvider),
+        const TripRouteLayer(),
         MarkerLayer(
           markers: [
             for (final driver in drivers)
@@ -107,9 +114,13 @@ class RiderMap extends StatelessWidget {
                 ),
             ],
           ),
-        const Padding(
-          padding: EdgeInsets.only(bottom: AppRadius.sheet),
-          child: MapAttribution(),
+        ValueListenableBuilder<double>(
+          valueListenable: bottomInset,
+          child: const MapAttribution(),
+          builder: (context, inset, child) => Padding(
+            padding: EdgeInsets.only(bottom: inset),
+            child: child,
+          ),
         ),
       ],
     );
