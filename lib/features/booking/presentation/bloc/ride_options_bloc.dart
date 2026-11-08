@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/utils/geo_math.dart';
+import 'package:rydr/features/booking/domain/services/trip_length_rule.dart';
 import 'package:rydr/features/booking/domain/usecases/get_ride_quote.dart';
 import 'package:rydr/features/booking/domain/usecases/ride_quote_params.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_event.dart';
@@ -91,6 +93,7 @@ class RideOptionsBloc extends Bloc<RideOptionsEvent, RideOptionsState> {
               ? state.copyWith(
                   status: RideOptionsStatus.empty,
                   clearQuote: true,
+                  emptyReason: RideOptionsEmptyReason.noRoute,
                 )
               : state.copyWith(status: RideOptionsStatus.success, quote: value),
         );
@@ -119,19 +122,43 @@ class RideOptionsBloc extends Bloc<RideOptionsEvent, RideOptionsState> {
     Coordinates dropoff,
     Emitter<RideOptionsState> emit,
   ) {
+    // A GPS pickup that drifted keeps the old quote on screen while the new
+    // one loads; any other change starts from the skeleton.
+    final keep =
+        state.quote != null &&
+        dropoff == _quotedDropoff &&
+        _quotedFollowsGps &&
+        _followsGps;
     // The request runs outside the handler, so a later trip change cannot
     // cancel it; its answer comes back as an event and stale ones are dropped.
     final id = ++_requestId;
+    if (TripLengthRule.isTooShort(pickup, dropoff)) {
+      _quotedPickup = null;
+      _quotedDropoff = null;
+      emit(
+        state.copyWith(
+          status: RideOptionsStatus.empty,
+          emptyReason: RideOptionsEmptyReason.tooClose,
+          clearQuote: true,
+        ),
+      );
+      return;
+    }
     _quotedPickup = pickup;
     _quotedDropoff = dropoff;
     _quotedFollowsGps = _followsGps;
-    emit(state.copyWith(status: RideOptionsStatus.loading, clearQuote: true));
+    emit(state.copyWith(status: RideOptionsStatus.loading, clearQuote: !keep));
     unawaited(
-      _getRideQuote(RideQuoteParams(pickup: pickup, dropoff: dropoff)).then((
-        result,
-      ) {
-        if (!isClosed) add(RideOptionsQuoteReceived(id, result));
-      }),
+      _getRideQuote(RideQuoteParams(pickup: pickup, dropoff: dropoff)).then(
+        (result) {
+          if (!isClosed) add(RideOptionsQuoteReceived(id, result));
+        },
+        onError: (Object e, StackTrace s) {
+          if (isClosed) return;
+          addError(e, s);
+          add(RideOptionsQuoteReceived(id, const Err(UnexpectedFailure())));
+        },
+      ),
     );
   }
 }

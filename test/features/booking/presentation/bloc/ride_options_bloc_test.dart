@@ -98,8 +98,58 @@ void main() {
     act: (bloc) => bloc.add(trip()),
     expect: () => [
       const RideOptionsState(status: RideOptionsStatus.loading),
-      const RideOptionsState(status: RideOptionsStatus.empty),
+      const RideOptionsState(
+        status: RideOptionsStatus.empty,
+        emptyReason: RideOptionsEmptyReason.noRoute,
+      ),
     ],
+  );
+
+  blocTest<RideOptionsBloc, RideOptionsState>(
+    'a too-close trip is empty with the tooClose reason and costs no request',
+    build: build,
+    act: (bloc) => bloc.add(trip(to: GeoMath.offset(pickup, 50, 90))),
+    expect: () => [
+      const RideOptionsState(
+        status: RideOptionsStatus.empty,
+        emptyReason: RideOptionsEmptyReason.tooClose,
+      ),
+    ],
+    verify: (_) => verifyNever(() => getQuote(any())),
+  );
+
+  blocTest<RideOptionsBloc, RideOptionsState>(
+    'a too-close trip quotes once the drop-off moves away',
+    build: build,
+    act: (bloc) async {
+      bloc.add(trip(to: GeoMath.offset(pickup, 50, 90)));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(trip());
+    },
+    expect: () => [
+      const RideOptionsState(
+        status: RideOptionsStatus.empty,
+        emptyReason: RideOptionsEmptyReason.tooClose,
+      ),
+      const RideOptionsState(status: RideOptionsStatus.loading),
+      RideOptionsState(status: RideOptionsStatus.success, quote: _quote(6400)),
+    ],
+    verify: (_) => verify(() => getQuote(any())).called(1),
+  );
+
+  blocTest<RideOptionsBloc, RideOptionsState>(
+    'a use case that throws becomes an unexpected failure and is reported',
+    setUp: () => when(() => getQuote(any())).thenThrow(StateError('boom')),
+    build: build,
+    act: (bloc) => bloc.add(trip()),
+    expect: () => [
+      const RideOptionsState(status: RideOptionsStatus.loading),
+      const RideOptionsState(
+        status: RideOptionsStatus.failure,
+        failure: UnexpectedFailure(),
+      ),
+    ],
+    errors: () => [isA<StateError>()],
   );
 
   blocTest<RideOptionsBloc, RideOptionsState>(
@@ -250,6 +300,90 @@ void main() {
       expect(bloc.state.status, RideOptionsStatus.success);
       verify(() => getQuote(any())).called(1);
     });
+  });
+
+  group('refreshing', () {
+    test('a GPS move of 200 m keeps the old quote while loading', () async {
+      final gate = Completer<Result<RideQuote?>>();
+      final bloc = build();
+      addTearDown(bloc.close);
+      bloc.add(trip());
+      await Future<void>.delayed(Duration.zero);
+      when(() => getQuote(any())).thenAnswer((_) => gate.future);
+      final states = <RideOptionsState>[];
+      final sub = bloc.stream.listen(states.add);
+      addTearDown(sub.cancel);
+
+      bloc.add(trip(from: farPickup));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(states.single.status, RideOptionsStatus.loading);
+      expect(states.single.quote, _quote(6400));
+      expect(states.single.isRefreshing, isTrue);
+
+      gate.complete(Ok(_quote(7000)));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.status, RideOptionsStatus.success);
+      expect(bloc.state.quote?.route.distanceMeters, 7000);
+      expect(bloc.state.isRefreshing, isFalse);
+    });
+
+    test('a new drop-off drops the old quote while loading', () async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      bloc.add(trip());
+      await Future<void>.delayed(Duration.zero);
+      when(() => getQuote(any())).thenAnswer(
+        (_) => Completer<Result<RideQuote?>>().future,
+      );
+
+      bloc.add(trip(to: otherDropoff));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.status, RideOptionsStatus.loading);
+      expect(bloc.state.quote, isNull);
+      expect(bloc.state.isRefreshing, isFalse);
+    });
+
+    test('a failure during a refresh clears the quote', () async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      bloc.add(trip());
+      await Future<void>.delayed(Duration.zero);
+      when(() => getQuote(any())).thenAnswer(
+        (_) async => const Err(NetworkFailure()),
+      );
+
+      bloc.add(trip(from: farPickup));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.status, RideOptionsStatus.failure);
+      expect(bloc.state.quote, isNull);
+    });
+  });
+
+  test('a stale request that throws is ignored', () async {
+    final gate = Completer<Result<RideQuote?>>();
+    var calls = 0;
+    when(() => getQuote(any())).thenAnswer((_) {
+      if (++calls == 1) return gate.future;
+      return Future.value(Ok(_quote(9000)));
+    });
+    final errors = <Object>[];
+    final bloc = build();
+    addTearDown(bloc.close);
+    await runZonedGuarded(() async {
+      bloc.add(trip());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(trip(to: otherDropoff));
+      await Future<void>.delayed(Duration.zero);
+      gate.completeError(StateError('late'));
+      await Future<void>.delayed(Duration.zero);
+    }, (e, _) => errors.add(e));
+
+    expect(bloc.state.status, RideOptionsStatus.success);
+    expect(bloc.state.quote?.route.distanceMeters, 9000);
   });
 
   test('a stale answer is dropped when the drop-off changed', () async {
