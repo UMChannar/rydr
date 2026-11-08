@@ -1569,6 +1569,12 @@ abstract class AppLocalizations {
   /// **'We couldn\'t find a route for this trip. Try a different pickup or drop-off.'**
   String get rideOptionsNoRoute;
 
+  /// Shown when pickup and drop-off are under 100 m apart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and drop-off are too close for a ride. Choose a drop-off farther away.'**
+  String get rideOptionsTooClose;
+
   /// Shown while the trip has no pickup.
   ///
   /// In en, this message translates to:

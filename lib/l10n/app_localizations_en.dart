@@ -875,6 +875,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t find a route for this trip. Try a different pickup or drop-off.';
 
   @override
+  String get rideOptionsTooClose =>
+      'Pickup and drop-off are too close for a ride. Choose a drop-off farther away.';
+
+  @override
   String get rideOptionsNeedPickup => 'Choose a pickup to see ride options.';
 
   @override

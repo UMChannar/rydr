@@ -5,9 +5,12 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 
-/// Placeholder cards shown while the ride options load.
+/// Placeholder cards shown while the ride options load. [single] shows one
+/// card, for the collapsed trip sheet.
 class RideOptionsSkeleton extends StatelessWidget {
-  const RideOptionsSkeleton({super.key});
+  const RideOptionsSkeleton({super.key, this.single = false});
+
+  final bool single;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +20,7 @@ class RideOptionsSkeleton extends StatelessWidget {
       child: ExcludeSemantics(
         child: Column(
           children: [
-            for (var i = 0; i < RideType.values.length; i++) ...[
+            for (var i = 0; i < (single ? 1 : RideType.values.length); i++) ...[
               if (i > 0) const SizedBox(height: AppSpacing.sm),
               DecoratedBox(
                 decoration: BoxDecoration(

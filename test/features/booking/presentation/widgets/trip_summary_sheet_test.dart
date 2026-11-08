@@ -332,6 +332,48 @@ void main() {
       );
     });
 
+    testWidgets('a too-close trip says so and has no retry', (tester) async {
+      stub(
+        const RideOptionsState(
+          status: RideOptionsStatus.empty,
+          emptyReason: RideOptionsEmptyReason.tooClose,
+        ),
+      );
+      await pump(tester);
+
+      expect(
+        find.text(
+          'Pickup and drop-off are too close for a ride. Choose a drop-off '
+          'farther away.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets(
+      'refreshing keeps the cards, shows progress, disables the CTA',
+      (
+        tester,
+      ) async {
+        stub(
+          RideOptionsState(
+            status: RideOptionsStatus.loading,
+            quote: sampleQuote,
+          ),
+        );
+        await pump(tester);
+
+        expect(find.text('Economy'), findsOneWidget);
+        expect(find.text('Rs 520'), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(
+          tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+          isNull,
+        );
+      },
+    );
+
     testWidgets('a failure shows its message and retries', (tester) async {
       stub(
         const RideOptionsState(

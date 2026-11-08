@@ -1173,6 +1173,10 @@
   "@rideOptionsNoRoute": {
     "description": "Shown when the trip has no route."
   },
+  "rideOptionsTooClose": "Pickup and drop-off are too close for a ride. Choose a drop-off farther away.",
+  "@rideOptionsTooClose": {
+    "description": "Shown when pickup and drop-off are under 100 m apart."
+  },
   "rideOptionsNeedPickup": "Choose a pickup to see ride options.",
   "@rideOptionsNeedPickup": {
     "description": "Shown while the trip has no pickup."

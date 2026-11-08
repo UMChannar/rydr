@@ -24,7 +24,8 @@ class RideOptionsSection extends StatelessWidget {
             previous.status != current.status ||
             previous.quote != current.quote ||
             previous.selectedType != current.selectedType ||
-            previous.failure != current.failure,
+            previous.failure != current.failure ||
+            previous.emptyReason != current.emptyReason,
         builder: (context, state) {
           final quote = state.quote;
           final child = switch (state.status) {
@@ -32,11 +33,18 @@ class RideOptionsSection extends StatelessWidget {
               icon: Icons.place_outlined,
               message: l10n.rideOptionsNeedPickup,
             ),
-            RideOptionsStatus.loading => const RideOptionsSkeleton(),
-            RideOptionsStatus.empty => RideOptionsMessage(
-              icon: Icons.alt_route,
-              message: l10n.rideOptionsNoRoute,
-            ),
+            RideOptionsStatus.loading when quote == null =>
+              const RideOptionsSkeleton(),
+            RideOptionsStatus.empty => switch (state.emptyReason) {
+              RideOptionsEmptyReason.tooClose => RideOptionsMessage(
+                icon: Icons.near_me_disabled_outlined,
+                message: l10n.rideOptionsTooClose,
+              ),
+              _ => RideOptionsMessage(
+                icon: Icons.alt_route,
+                message: l10n.rideOptionsNoRoute,
+              ),
+            },
             RideOptionsStatus.failure => RideOptionsMessage(
               icon: Icons.error_outline,
               message: state.failure?.message ?? l10n.rideOptionsNoRoute,
@@ -44,8 +52,15 @@ class RideOptionsSection extends StatelessWidget {
                 const RideOptionsRetried(),
               ),
             ),
-            RideOptionsStatus.success when quote != null => Column(
+            RideOptionsStatus.success ||
+            RideOptionsStatus.loading when quote != null => Column(
               children: [
+                if (state.isRefreshing) ...[
+                  LinearProgressIndicator(
+                    semanticsLabel: l10n.rideOptionsLoadingSemantics,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 for (final option in quote.options) ...[
                   if (option != quote.options.first)
                     const SizedBox(height: AppSpacing.sm),
@@ -59,11 +74,16 @@ class RideOptionsSection extends StatelessWidget {
                 ],
               ],
             ),
-            RideOptionsStatus.success => const RideOptionsSkeleton(),
+            _ => const RideOptionsSkeleton(),
           };
           return AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
-            child: KeyedSubtree(key: ValueKey(state.status), child: child),
+            child: KeyedSubtree(
+              key: ValueKey(
+                state.isRefreshing ? RideOptionsStatus.success : state.status,
+              ),
+              child: child,
+            ),
           );
         },
       ),
