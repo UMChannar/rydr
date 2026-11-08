@@ -788,14 +788,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tripSummaryTitle => 'Your trip';
-
-  @override
   String get tripSummaryChoosePickup => 'Choose pickup';
-
-  @override
-  String get tripSummaryComingNext =>
-      'Route preview, fares and ride types arrive in the next update.';
 
   @override
   String get tripSummaryFindingAddress => 'Finding address…';
@@ -811,4 +804,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripSummaryEditDropoff => 'Change drop-off';
+
+  @override
+  String get rideOptionsTitle => 'Choose a ride';
+
+  @override
+  String rideOptionsArriveBy(String time) {
+    return 'Arrive by $time';
+  }
+
+  @override
+  String rideOptionsRouteStats(String distance, String duration) {
+    return '$distance · $duration';
+  }
+
+  @override
+  String tripDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tripDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String rideOptionSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '1 seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rideOptionEtaAway(int minutes) {
+    return '$minutes min away';
+  }
+
+  @override
+  String get rideOptionNoDrivers => 'No drivers nearby';
+
+  @override
+  String get rideOptionBikeTagline => 'fastest';
+
+  @override
+  String get rideOptionComfortTagline => 'newer cars';
+
+  @override
+  String rideOptionDetail(String eta, String tagline) {
+    return '$eta · $tagline';
+  }
+
+  @override
+  String rideOptionsConfirm(String rideType, String fare) {
+    return 'Confirm $rideType · $fare';
+  }
+
+  @override
+  String get rideOptionsConfirmIdle => 'Confirm ride';
+
+  @override
+  String get rideOptionsConfirmComingNext =>
+      'Requesting a ride arrives in the next update.';
+
+  @override
+  String get rideOptionsNoRoute =>
+      'We couldn\'t find a route for this trip. Try a different pickup or drop-off.';
+
+  @override
+  String get rideOptionsNeedPickup => 'Choose a pickup to see ride options.';
+
+  @override
+  String get rideOptionsLoadingSemantics => 'Loading ride options';
+
+  @override
+  String fareAmount(int amount) {
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'Rs $amountString';
+  }
 }

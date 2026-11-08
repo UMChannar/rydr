@@ -15,6 +15,7 @@ import 'package:rydr/core/widgets/map_attribution.dart';
 import 'package:rydr/core/widgets/map_tile_layer.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_route_layer.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_bloc.dart';
@@ -63,6 +64,7 @@ class RiderMap extends StatelessWidget {
       ),
       children: [
         MapTileLayer(tileProvider: tileProvider),
+        const TripRouteLayer(),
         MarkerLayer(
           markers: [
             for (final driver in drivers)

@@ -22,6 +22,8 @@ import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
@@ -74,6 +76,7 @@ void main() {
   late _MockProfileBloc profile;
   late _MockAuthBloc auth;
   late _MockBookingBloc booking;
+  late MockRideOptionsBloc rideOptions;
   late _MockShortcutsBloc shortcuts;
 
   setUpAll(() {
@@ -90,6 +93,8 @@ void main() {
     profile = _MockProfileBloc();
     auth = _MockAuthBloc();
     booking = _MockBookingBloc();
+    rideOptions = MockRideOptionsBloc();
+    when(() => rideOptions.state).thenReturn(const RideOptionsState());
     shortcuts = _MockShortcutsBloc();
     when(() => location.state).thenReturn(
       const LocationState(status: LocationStatus.granted, position: point),
@@ -155,6 +160,7 @@ void main() {
           BlocProvider<UserProfileBloc>.value(value: profile),
           BlocProvider<AuthBloc>.value(value: auth),
           BlocProvider<BookingBloc>.value(value: booking),
+          BlocProvider<RideOptionsBloc>.value(value: rideOptions),
           BlocProvider<PlaceShortcutsBloc>.value(value: shortcuts),
         ],
         child: child,
@@ -386,7 +392,7 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(find.text('Your trip'), findsOneWidget);
+      expect(find.text('Choose a ride'), findsOneWidget);
       expect(find.text('Where to?'), findsNothing);
       expect(find.text('Nearby Cafe'), findsOneWidget);
       expect(find.byType(LocationPin), findsOneWidget);

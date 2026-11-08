@@ -88,4 +88,10 @@ abstract final class AppSizes {
   static const double skeletonTitle = 16;
   static const double skeletonSubtitle = 12;
   static const double fitTopInset = 160;
+  static const double routeStrokeWidth = 5;
+  static const double routeBorderWidth = 2;
+  static const double tripSheetMaxHeightFactor = 0.7;
+  static const double rideOptionIconWidth = 48;
+  static const double rideOptionIconHeight = 44;
+  static const double rideOptionIcon = 28;
 }

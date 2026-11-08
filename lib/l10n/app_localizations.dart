@@ -1443,23 +1443,11 @@ abstract class AppLocalizations {
   /// **'{distance} away'**
   String pickOnMapDistanceAway(String distance);
 
-  /// Heading of the trip summary sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Your trip'**
-  String get tripSummaryTitle;
-
   /// Shown in the trip summary when there is no pickup.
   ///
   /// In en, this message translates to:
   /// **'Choose pickup'**
   String get tripSummaryChoosePickup;
-
-  /// Note in the trip summary about upcoming features.
-  ///
-  /// In en, this message translates to:
-  /// **'Route preview, fares and ride types arrive in the next update.'**
-  String get tripSummaryComingNext;
 
   /// Subtitle of the current-location pickup while its address is still being looked up.
   ///
@@ -1490,6 +1478,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change drop-off'**
   String get tripSummaryEditDropoff;
+
+  /// Heading of the trip sheet with the ride types.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a ride'**
+  String get rideOptionsTitle;
+
+  /// When the rider would arrive, shown beside the route stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive by {time}'**
+  String rideOptionsArriveBy(String time);
+
+  /// Route distance and driving time, for example "6.4 km · 18 min".
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {duration}'**
+  String rideOptionsRouteStats(String distance, String duration);
+
+  /// A driving time under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String tripDurationMinutes(int minutes);
+
+  /// A driving time of one hour or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String tripDurationHoursMinutes(int hours, int minutes);
+
+  /// Seats of a ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  String rideOptionSeats(int count);
+
+  /// How soon the nearest driver reaches the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min away'**
+  String rideOptionEtaAway(int minutes);
+
+  /// Shown on a ride type when no driver of that type is close.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivers nearby'**
+  String get rideOptionNoDrivers;
+
+  /// Short note on the bike ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'fastest'**
+  String get rideOptionBikeTagline;
+
+  /// Short note on the comfort ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'newer cars'**
+  String get rideOptionComfortTagline;
+
+  /// Pickup ETA and a short note on a ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'{eta} · {tagline}'**
+  String rideOptionDetail(String eta, String tagline);
+
+  /// Label of the confirm button with the selected ride type and its fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {rideType} · {fare}'**
+  String rideOptionsConfirm(String rideType, String fare);
+
+  /// Label of the confirm button while no fare is available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm ride'**
+  String get rideOptionsConfirmIdle;
+
+  /// Snackbar shown when confirming a ride before requests exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting a ride arrives in the next update.'**
+  String get rideOptionsConfirmComingNext;
+
+  /// Shown when the trip has no route.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find a route for this trip. Try a different pickup or drop-off.'**
+  String get rideOptionsNoRoute;
+
+  /// Shown while the trip has no pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup to see ride options.'**
+  String get rideOptionsNeedPickup;
+
+  /// Screen reader label of the ride options skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading ride options'**
+  String get rideOptionsLoadingSemantics;
+
+  /// A money amount in rupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs {amount}'**
+  String fareAmount(int amount);
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:rydr/core/constants/app_constants.dart';
+import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
@@ -12,6 +13,8 @@ import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
 import 'package:rydr/features/booking/presentation/widgets/trip_summary_sheet.dart';
 import 'package:rydr/features/rider_home/domain/services/greeting_period.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/location_bloc.dart';
@@ -86,7 +89,19 @@ class _RiderMapViewState extends State<RiderMapView> {
     });
   }
 
-  void _fitTrip(BookingState state) {
+  /// Refits once the route arrives, so the whole line is in view.
+  void _fitRouteAfterLayout(BuildContext context, RideOptionsState state) {
+    final booking = context.read<BookingBloc>().state;
+    final points = state.quote?.route.points ?? const <Coordinates>[];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fitTrip(booking, routePoints: points);
+    });
+  }
+
+  void _fitTrip(
+    BookingState state, {
+    List<Coordinates> routePoints = const [],
+  }) {
     final dropoff = state.dropoff;
     if (dropoff == null) {
       final chosen = state.pickupSource == PickupSource.chosen
@@ -108,6 +123,7 @@ class _RiderMapViewState extends State<RiderMapView> {
         coordinates: [
           pickup.coordinates.toLatLng(),
           dropoff.coordinates.toLatLng(),
+          for (final point in routePoints) point.toLatLng(),
         ],
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xxl,
@@ -146,6 +162,12 @@ class _RiderMapViewState extends State<RiderMapView> {
         BlocListener<BookingBloc, BookingState>(
           listenWhen: _tripChanged,
           listener: _fitTripAfterLayout,
+        ),
+        BlocListener<RideOptionsBloc, RideOptionsState>(
+          listenWhen: (previous, current) =>
+              current.quote != null &&
+              previous.quote?.route != current.quote?.route,
+          listener: _fitRouteAfterLayout,
         ),
       ],
       child: PopScope(
