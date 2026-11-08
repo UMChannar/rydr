@@ -1563,6 +1563,18 @@ abstract class AppLocalizations {
   /// **'Requesting a ride arrives in the next update.'**
   String get rideOptionsConfirmComingNext;
 
+  /// Screen reader label of the trip sheet handle while the sheet is collapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show trip details and all rides'**
+  String get tripSheetExpand;
+
+  /// Screen reader label of the trip sheet handle while the sheet is expanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse trip details'**
+  String get tripSheetCollapse;
+
   /// Shown when the trip has no route.
   ///
   /// In en, this message translates to:

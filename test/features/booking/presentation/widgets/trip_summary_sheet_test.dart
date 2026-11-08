@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_address_status.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
@@ -16,6 +17,8 @@ import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
+import 'package:rydr/features/booking/presentation/widgets/ride_option_card.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_sheet_header.dart';
 import 'package:rydr/features/booking/presentation/widgets/trip_summary_sheet.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 
@@ -51,26 +54,56 @@ void main() {
     );
   });
 
+  /// Lets the sheet measure itself and finish its animations. A progress bar
+  /// animates forever, so this cannot wait for the frames to run out.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   Future<void> pump(
     WidgetTester tester, {
     bool dark = false,
     double textScale = 1,
-  }) => tester.pumpLocalized(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider<BookingBloc>.value(value: booking),
-        BlocProvider<RideOptionsBloc>.value(value: rideOptions),
-      ],
-      child: const Scaffold(body: Align(child: TripSummarySheet())),
-    ),
-    dark: dark,
-    textScale: textScale,
-  );
+    Size size = const Size(360, 740),
+    bool expand = false,
+  }) async {
+    final controller = DraggableScrollableController();
+    addTearDown(controller.dispose);
+    await tester.pumpLocalized(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<BookingBloc>.value(value: booking),
+          BlocProvider<RideOptionsBloc>.value(value: rideOptions),
+        ],
+        child: Scaffold(
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              TripSummarySheet(
+                controller: controller,
+                topReserved: AppSizes.fitTopInset,
+              ),
+            ],
+          ),
+        ),
+      ),
+      dark: dark,
+      textScale: textScale,
+      size: size,
+    );
+    await settle(tester);
+    if (expand) {
+      await tester.tap(find.byType(TripSheetHeader));
+      await settle(tester);
+    }
+  }
 
   testWidgets('shows the current location with its address and the drop-off', (
     tester,
   ) async {
-    await pump(tester);
+    await pump(tester, expand: true);
 
     expect(find.text('Choose a ride'), findsOneWidget);
     expect(find.text('Current location'), findsOneWidget);
@@ -94,7 +127,7 @@ void main() {
         dropoff: centaurus,
       ),
     );
-    await pump(tester);
+    await pump(tester, expand: true);
 
     expect(find.text('Current location'), findsOneWidget);
     expect(find.text('Finding address…'), findsOneWidget);
@@ -116,7 +149,7 @@ void main() {
         dropoff: centaurus,
       ),
     );
-    await pump(tester);
+    await pump(tester, expand: true);
 
     expect(find.text('Address unavailable'), findsOneWidget);
     expect(find.text('Finding address…'), findsNothing);
@@ -130,7 +163,7 @@ void main() {
         dropoff: centaurus,
       ),
     );
-    await pump(tester);
+    await pump(tester, expand: true);
 
     expect(find.text('Faisal Mosque'), findsOneWidget);
     expect(find.text('Current location'), findsNothing);
@@ -140,7 +173,7 @@ void main() {
     when(() => booking.state).thenReturn(
       const BookingState(dropoff: centaurus),
     );
-    await pump(tester);
+    await pump(tester, expand: true);
 
     expect(find.text('Choose pickup'), findsOneWidget);
   });
@@ -154,12 +187,22 @@ void main() {
   });
 
   testWidgets('tapping a row opens the search for that end', (tester) async {
+    final sheetController = DraggableScrollableController();
+    addTearDown(sheetController.dispose);
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => const Scaffold(
-            body: Align(child: TripSummarySheet()),
+          builder: (_, _) => Scaffold(
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                TripSummarySheet(
+                  controller: sheetController,
+                  topReserved: AppSizes.fitTopInset,
+                ),
+              ],
+            ),
           ),
         ),
         GoRoute(
@@ -179,6 +222,9 @@ void main() {
         child: child,
       ),
     );
+    await settle(tester);
+    await tester.tap(find.byType(TripSheetHeader));
+    await settle(tester);
 
     await tester.tap(find.text('Centaurus Mall'));
     await tester.pumpAndSettle();
@@ -241,7 +287,7 @@ void main() {
       tester,
     ) async {
       stub(success());
-      await pump(tester);
+      await pump(tester, expand: true);
 
       expect(find.text('6.4 km · 18 min'), findsOneWidget);
       final arrival = DateFormat.jm(
@@ -274,9 +320,10 @@ void main() {
 
     testWidgets('tapping a card selects its ride type', (tester) async {
       stub(success());
-      await pump(tester);
+      await pump(tester, expand: true);
 
       await tester.ensureVisible(find.text('Comfort'));
+      await settle(tester);
       await tester.tap(find.text('Comfort'));
 
       verify(
@@ -289,7 +336,7 @@ void main() {
     ) async {
       stub(success());
       final handle = tester.ensureSemantics();
-      await pump(tester);
+      await pump(tester, expand: true);
 
       expect(
         tester.getSemantics(find.bySemanticsLabel(RegExp('^Economy, 4 seats'))),
@@ -332,6 +379,86 @@ void main() {
       );
     });
 
+    testWidgets('collapsed shows only the selected card and the CTA', (
+      tester,
+    ) async {
+      stub(success());
+      await pump(tester);
+
+      expect(find.byType(RideOptionCard), findsOneWidget);
+      expect(find.text('Economy'), findsOneWidget);
+      expect(find.text('Comfort'), findsNothing);
+      expect(find.text('Choose a ride'), findsNothing);
+      expect(find.text('6.4 km · 18 min'), findsOneWidget);
+      expect(find.text('Confirm Economy · Rs 520'), findsOneWidget);
+    });
+
+    testWidgets('tapping the collapsed card opens the full list', (
+      tester,
+    ) async {
+      stub(success());
+      await pump(tester);
+
+      await tester.tap(find.text('Economy'));
+      await settle(tester);
+
+      expect(find.byType(RideOptionCard), findsNWidgets(3));
+    });
+
+    testWidgets('the handle toggles the sheet and its label follows', (
+      tester,
+    ) async {
+      stub(success());
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+
+      expect(
+        find.bySemanticsLabel('Show trip details and all rides'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(TripSheetHeader));
+      await settle(tester);
+      expect(find.bySemanticsLabel('Collapse trip details'), findsOneWidget);
+      expect(find.byType(RideOptionCard), findsNWidgets(3));
+
+      await tester.tap(find.byType(TripSheetHeader));
+      await settle(tester);
+      expect(
+        find.bySemanticsLabel('Show trip details and all rides'),
+        findsOneWidget,
+      );
+      expect(find.byType(RideOptionCard), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('reduced motion expands the sheet without animating', (
+      tester,
+    ) async {
+      stub(success());
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pump(tester);
+
+      await tester.tap(find.byType(TripSheetHeader));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(RideOptionCard), findsNWidgets(3));
+    });
+
+    testWidgets('dragging the sheet up expands it', (tester) async {
+      stub(success());
+      await pump(tester);
+
+      await tester.drag(find.byType(TripSheetHeader), const Offset(0, -400));
+      await settle(tester);
+
+      expect(find.byType(RideOptionCard), findsNWidgets(3));
+    });
+
     testWidgets('a too-close trip says so and has no retry', (tester) async {
       stub(
         const RideOptionsState(
@@ -362,9 +489,9 @@ void main() {
             quote: sampleQuote,
           ),
         );
-        await pump(tester);
+        await pump(tester, expand: true);
 
-        expect(find.text('Economy'), findsOneWidget);
+        expect(find.byType(RideOptionCard), findsNWidgets(3));
         expect(find.text('Rs 520'), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsOneWidget);
         expect(
@@ -389,30 +516,53 @@ void main() {
       verify(() => rideOptions.add(const RideOptionsRetried())).called(1);
     });
 
-    for (final dark in const [false, true]) {
-      for (final status in const [
-        RideOptionsStatus.loading,
-        RideOptionsStatus.success,
-        RideOptionsStatus.failure,
-      ]) {
-        testWidgets('no overflow at 360dp and 1.3 text, ${status.name}, '
-            'dark=$dark', (tester) async {
-          stub(
-            RideOptionsState(
-              status: status,
-              quote: status == _success ? sampleQuote : null,
-              failure: status == RideOptionsStatus.failure
-                  ? const NetworkFailure()
-                  : null,
-            ),
-          );
-          await pump(tester, dark: dark, textScale: 1.3);
+    final states = <String, RideOptionsState>{
+      'initial': const RideOptionsState(),
+      'loading': const RideOptionsState(status: RideOptionsStatus.loading),
+      'success': RideOptionsState(status: _success, quote: sampleQuote),
+      'refreshing': RideOptionsState(
+        status: RideOptionsStatus.loading,
+        quote: sampleQuote,
+      ),
+      'no route': const RideOptionsState(
+        status: RideOptionsStatus.empty,
+        emptyReason: RideOptionsEmptyReason.noRoute,
+      ),
+      'too close': const RideOptionsState(
+        status: RideOptionsStatus.empty,
+        emptyReason: RideOptionsEmptyReason.tooClose,
+      ),
+      'failure': const RideOptionsState(
+        status: RideOptionsStatus.failure,
+        failure: NetworkFailure(),
+      ),
+    };
+    for (final size in const [Size(360, 640), Size(360, 740)]) {
+      for (final dark in const [false, true]) {
+        for (final expanded in const [false, true]) {
+          for (final entry in states.entries) {
+            testWidgets('no overflow at ${size.width.toInt()}x'
+                '${size.height.toInt()}, 1.3 text, ${entry.key}, '
+                '${expanded ? 'expanded' : 'collapsed'}, dark=$dark', (
+              tester,
+            ) async {
+              stub(entry.value);
+              await pump(
+                tester,
+                size: size,
+                dark: dark,
+                textScale: 1.3,
+                expand: expanded,
+              );
 
-          expect(tester.takeException(), isNull);
-          expect(find.byType(FilledButton), findsOneWidget);
-          final button = tester.getRect(find.byType(FilledButton));
-          expect(button.bottom, lessThanOrEqualTo(740));
-        });
+              expect(tester.takeException(), isNull);
+              expect(find.byType(FilledButton), findsOneWidget);
+              final button = tester.getRect(find.byType(FilledButton));
+              expect(button.bottom, lessThanOrEqualTo(size.height));
+              expect(button.top, greaterThanOrEqualTo(0));
+            });
+          }
+        }
       }
     }
   });

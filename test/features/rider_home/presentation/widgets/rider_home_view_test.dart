@@ -24,6 +24,8 @@ import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.da
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_sheet_header.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_summary_sheet.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
@@ -124,6 +126,7 @@ void main() {
     WidgetTester tester, {
     bool dark = false,
     double textScale = 1,
+    Size size = const Size(360, 740),
   }) async {
     final router = GoRouter(
       routes: [
@@ -167,6 +170,7 @@ void main() {
       ),
       dark: dark,
       textScale: textScale,
+      size: size,
     );
     await tester.pump();
   }
@@ -387,15 +391,26 @@ void main() {
       );
     });
 
+    Future<void> expandSheet(WidgetTester tester) async {
+      await tester.tap(find.byType(TripSheetHeader));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('the trip summary replaces the Where to sheet', (
       tester,
     ) async {
       await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TripSummarySheet), findsOneWidget);
+      expect(find.text('Where to?'), findsNothing);
+      expect(find.byType(LocationPin), findsOneWidget);
+      expect(find.text('Nearby Cafe'), findsNothing);
+
+      await expandSheet(tester);
 
       expect(find.text('Choose a ride'), findsOneWidget);
-      expect(find.text('Where to?'), findsNothing);
       expect(find.text('Nearby Cafe'), findsOneWidget);
-      expect(find.byType(LocationPin), findsOneWidget);
     });
 
     testWidgets('a chosen pickup gets its own pin', (tester) async {
@@ -411,24 +426,95 @@ void main() {
       expect(find.byType(LocationPin), findsNWidgets(2));
     });
 
-    testWidgets('the back button clears the trip instead of leaving', (
-      tester,
-    ) async {
+    testWidgets('back on the collapsed sheet clears the trip', (tester) async {
       await pump(tester);
+      await tester.pumpAndSettle();
 
       await tester.binding.handlePopRoute();
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       verify(() => booking.add(const BookingCleared())).called(1);
     });
 
-    testWidgets('no overflow at 360dp with 1.3 text in dark mode', (
+    testWidgets('back on the expanded sheet collapses it first', (
       tester,
     ) async {
-      await pump(tester, dark: true, textScale: 1.3);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await expandSheet(tester);
+      expect(find.text('Choose a ride'), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      verifyNever(() => booking.add(const BookingCleared()));
+      expect(find.text('Choose a ride'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      verify(() => booking.add(const BookingCleared())).called(1);
     });
+
+    testWidgets('recenter and attribution stay above the collapsed sheet', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      final header = tester.getRect(find.byType(TripSheetHeader));
+      final recenter = tester.getRect(
+        find.byTooltip('Recenter on my location'),
+      );
+      final attribution = tester.getRect(
+        find.descendant(
+          of: find.byType(RichAttributionWidget),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(recenter.bottom, lessThanOrEqualTo(header.top));
+      expect(attribution.bottom, lessThanOrEqualTo(header.top));
+      expect(recenter.overlaps(attribution), isFalse);
+    });
+
+    testWidgets('expanded, the attribution stays and recenter hides', (
+      tester,
+    ) async {
+      await pump(tester, size: const Size(360, 640));
+      await tester.pumpAndSettle();
+      await expandSheet(tester);
+
+      final header = tester.getRect(find.byType(TripSheetHeader));
+      final attribution = tester.getRect(
+        find.descendant(
+          of: find.byType(RichAttributionWidget),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(attribution.bottom, lessThanOrEqualTo(header.top));
+      expect(attribution.top, greaterThanOrEqualTo(0));
+      final opacity = tester.widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.byTooltip('Recenter on my location'),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      );
+      expect(opacity.opacity, 0);
+    });
+
+    for (final size in const [Size(360, 640), Size(360, 740)]) {
+      for (final expanded in const [false, true]) {
+        testWidgets('no overflow at ${size.width.toInt()}x'
+            '${size.height.toInt()}, 1.3 text, dark, '
+            '${expanded ? 'expanded' : 'collapsed'}', (tester) async {
+          await pump(tester, dark: true, textScale: 1.3, size: size);
+          await tester.pumpAndSettle();
+          if (expanded) await expandSheet(tester);
+
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 
   testWidgets('the location-off chip reopens the prompt', (tester) async {

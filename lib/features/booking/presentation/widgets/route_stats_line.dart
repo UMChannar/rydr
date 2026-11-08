@@ -12,7 +12,9 @@ import 'package:rydr/features/booking/presentation/widgets/trip_duration_l10n.da
 /// "6.4 km · 18 min" and, when a driver is nearby, "Arrive by 7:42 PM" for
 /// the selected ride type. Empty until there is a quote.
 class RouteStatsLine extends StatelessWidget {
-  const RouteStatsLine({super.key});
+  const RouteStatsLine({super.key, this.topPadding = AppSpacing.md});
+
+  final double topPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class RouteStatsLine extends StatelessWidget {
           quote.route.distanceMeters.toDouble(),
         ).label(l10n);
         return Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.md),
+          padding: EdgeInsets.only(top: topPadding),
           child: SizedBox(
             width: double.infinity,
             child: Wrap(

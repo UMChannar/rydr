@@ -871,6 +871,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Requesting a ride arrives in the next update.';
 
   @override
+  String get tripSheetExpand => 'Show trip details and all rides';
+
+  @override
+  String get tripSheetCollapse => 'Collapse trip details';
+
+  @override
   String get rideOptionsNoRoute =>
       'We couldn\'t find a route for this trip. Try a different pickup or drop-off.';
 

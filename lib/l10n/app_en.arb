@@ -1169,6 +1169,14 @@
   "@rideOptionsConfirmComingNext": {
     "description": "Snackbar shown when confirming a ride before requests exist."
   },
+  "tripSheetExpand": "Show trip details and all rides",
+  "@tripSheetExpand": {
+    "description": "Screen reader label of the trip sheet handle while the sheet is collapsed."
+  },
+  "tripSheetCollapse": "Collapse trip details",
+  "@tripSheetCollapse": {
+    "description": "Screen reader label of the trip sheet handle while the sheet is expanded."
+  },
   "rideOptionsNoRoute": "We couldn't find a route for this trip. Try a different pickup or drop-off.",
   "@rideOptionsNoRoute": {
     "description": "Shown when the trip has no route."
