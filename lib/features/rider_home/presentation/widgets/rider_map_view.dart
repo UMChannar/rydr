@@ -183,14 +183,15 @@ class _RiderMapViewState extends State<RiderMapView> {
   }
 
   void _fitTrip() => TripCamera.follow(
-    _controller,
-    _fitPadding(),
-    context.read<BookingBloc>().state,
-    context.read<LocationBloc>().state.anchor,
-    context.read<RideOptionsBloc>().state.quote?.route.points ??
+    controller: _controller,
+    padding: _fitPadding(),
+    state: context.read<BookingBloc>().state,
+    anchor: context.read<LocationBloc>().state.anchor,
+    routePoints:
+        context.read<RideOptionsBloc>().state.quote?.route.points ??
         const <Coordinates>[],
-    AppConstants.mapInitialZoom,
-    _tripZoom,
+    idleZoom: AppConstants.mapInitialZoom,
+    tripZoom: _tripZoom,
   );
 
   void _recenter(BuildContext context) {
