@@ -384,6 +384,9 @@ void main() {
 
     expect(bloc.state.status, RideOptionsStatus.success);
     expect(bloc.state.quote?.route.distanceMeters, 9000);
+    // restartable() cancels the superseded handler, so its late error is
+    // dropped rather than reported or turned into a failure state.
+    expect(errors, isEmpty);
   });
 
   test('a stale answer is dropped when the drop-off changed', () async {
