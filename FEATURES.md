@@ -25,9 +25,9 @@
   - [x] Drop-off search with place search autocomplete (Photon)
   - [x] Saved places: Home, Work + recent destinations
   - [x] Pick location by dragging map pin
-- [ ] Route preview: polyline, distance, duration
-- [ ] Ride type cards: **Bike / Economy / Comfort** with icon, ETA, fare estimate
-- [ ] Fare formula: `base + (perKm × km) + (perMin × min)`, min fare, rate per ride type (config doc in Firestore)
+- [x] Route preview: polyline, distance, duration
+- [x] Ride type cards: **Bike / Economy / Comfort** with icon, ETA, fare estimate
+- [x] Fare formula: `base + (perKm × km) + (perMin × min)`, min fare, rate per ride type (config doc in Firestore)
 - [ ] Payment method selector: Cash / Card (mock saved card)
 - [ ] Optional: promo code field (flat / % discount)
 - [ ] "Confirm Ride" → creates ride request
@@ -179,3 +179,14 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 - 2026-11-03: The map pick screen does not coalesce requests: each time the map stops, a lookup is sent and only the newest answer is shown; the Nominatim datasource's one-at-a-time and one-second spacing keep this within policy.
 - 2026-11-03: Deferred to section 7: the Saved places management screen, custom places (Gym, "Add a place") and "Save as a place" on the map pick screen. Route preview, fares and ride types are Milestone 3: the trip summary sheet only shows the two ends and says so.
 - 2026-11-03: Choosing on the map confirms as soon as the map has stopped, even while the address is still loading (the name falls back to "Pinned location"); the pin position is always what is returned.
+- 2026-11-08: Route preview and fares live in a separate `RideOptionsBloc`, provided in `BookingScope` next to `BookingBloc`, not inside `BookingBloc` as the Milestone 3 note and section 20 of the project conventions say. The map (polyline) and the trip sheet (cards) both read it, and the Milestone 4 confirm step will live there too.
+- 2026-11-08: A new quote is fetched only when the drop-off changes, the pickup source changes, a chosen pickup changes, or a GPS pickup moves 200 m or more from the last quoted pickup. The quote runs outside the event handler and reports back with a request id (like the pickup lookup), so small GPS fixes never cancel it and stale answers are dropped.
+- 2026-11-08: OSRM requests (`/route/v1/driving/{lng},{lat};{lng},{lat}`, `overview=full&geometries=polyline6`) run one at a time and start at least a second apart, with no cache. An OSRM `NoRoute` answer is treated as "no route" and shows the empty message, but an HTTP 400 for unroutable coordinates is a server error and shows the error with a retry (accepted). Trips under 100 m (straight line) are not quoted and also show the "no route" message.
+- 2026-11-08: Demo mode (`DEMO_MODE=true`) uses `SimulatedRouteRemoteDataSource`: an L-shaped path (along the pickup's latitude, then the drop-off's longitude) with a point every ~50 m, driven at 30 km/h, after 400 ms. It is not a real road route; only the DI registration differs.
+- 2026-11-08: `fare_config` (migration v3) is keyed by `ride_type` (natural key, one row per type) and is a cache of the config document, so it has no `is_deleted` / `sync_status` and is not cleared on sign out. It is cache-first: memory, then SQLite (refreshed in the background), then the remote; if nothing answers the default rates are used, so quotes never fail because of config. The remote is `SimulatedFareConfigRemoteDataSource` (defaults after 300 ms) in both modes until the Firebase swap.
+- 2026-11-08: Default rates (paisa): Bike 6000 base / 2000 per km / 300 per min / 10000 minimum; Economy 12000 / 4500 / 600 / 20000; Comfort 19000 / 7000 / 800 / 30000. A 6.4 km, 18 min trip costs Rs 240 / 520 / 780, as in the design.
+- 2026-11-08: Fare rounding and promos: distance and time charges round half up to whole paisa, the fare is raised to the minimum and then rounded half up to the nearest Rs 10, and the promo applies afterwards (flat is capped at the fare; percent 1-100 rounds the discount to whole rupees). `FareCalculator` supports promos, but the promo field and the payment selector are not in this branch: they come with `feature/checkout`.
+- 2026-11-08: Pickup ETAs are a one-shot read of `WatchNearbyDrivers` (first answer, 3 s timeout; any error means no ETAs). The nearest driver of the type is measured in a straight line, stretched by 1.3 for roads, at 25 km/h for bikes and 20 km/h for cars (at least 1 minute). The simulated nearby-driver fleet is the same data the map shows, but a quote reads its own snapshot, so the ETA can differ from the cars on screen until the Firebase swap.
+- 2026-11-08: "Confirm {type} - {fare}" is enabled once fares load and only shows a "coming in the next update" snackbar; creating the ride request is Milestone 4. The map distance pill from the design is deferred to Milestone 8 (polish); the route stats sit in the sheet instead.
+- 2026-11-08: Ride type icons are Material icons (`two_wheeler`, `directions_car`, `airline_seat_recline_extra`), since the project has no custom icon set. The rider cards use their own taglines ("fastest", "newer cars"); the driver setup hint "2018+" is unchanged.
+- 2026-11-08: For the Firebase swap: `config/fares` is `{bike|economy|comfort: {baseFare, perKm, perMinute, minimumFare}, updatedAt}` in paisa, with the rule `match /config/{doc} { allow read: if request.auth != null; allow write: if false; }`.
