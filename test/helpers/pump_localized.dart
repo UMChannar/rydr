@@ -9,8 +9,9 @@ extension PumpLocalized on WidgetTester {
     Widget child, {
     bool dark = false,
     double textScale = 1,
+    Size size = const Size(360, 740),
   }) {
-    view.physicalSize = const Size(360, 740);
+    view.physicalSize = size;
     view.devicePixelRatio = 1;
     addTearDown(view.reset);
     return pumpWidget(
@@ -38,8 +39,9 @@ extension PumpLocalized on WidgetTester {
     Widget Function(Widget child)? wrap,
     bool dark = false,
     double textScale = 1,
+    Size size = const Size(360, 740),
   }) {
-    view.physicalSize = const Size(360, 740);
+    view.physicalSize = size;
     view.devicePixelRatio = 1;
     addTearDown(view.reset);
     return pumpWidget(
