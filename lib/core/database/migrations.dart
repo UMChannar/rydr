@@ -32,4 +32,17 @@ CREATE TABLE ${DbTables.recentSearches} (
     'CREATE INDEX idx_recent_searches_last_used_at '
         'ON ${DbTables.recentSearches}(last_used_at DESC)',
   ],
+  3: <String>[
+    // Natural key (one row per ride type); a cache of the config doc, so no
+    // is_deleted / sync_status.
+    '''
+CREATE TABLE ${DbTables.fareConfig} (
+  ride_type TEXT PRIMARY KEY,
+  base_fare INTEGER NOT NULL,
+  per_km INTEGER NOT NULL,
+  per_minute INTEGER NOT NULL,
+  minimum_fare INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''',
+  ],
 };
