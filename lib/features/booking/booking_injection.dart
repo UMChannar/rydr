@@ -3,6 +3,20 @@ import 'package:get_it/get_it.dart';
 import 'package:rydr/core/config/env.dart';
 import 'package:rydr/core/network/json_http_client.dart';
 import 'package:rydr/core/utils/clock.dart';
+import 'package:rydr/features/booking/data/datasources/fare_config_local_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/fare_config_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/osrm_route_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/route_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/simulated_fare_config_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/simulated_route_remote_data_source.dart';
+import 'package:rydr/features/booking/data/datasources/sqlite_fare_config_local_data_source.dart';
+import 'package:rydr/features/booking/data/repositories/fare_config_repository_impl.dart';
+import 'package:rydr/features/booking/data/repositories/route_repository_impl.dart';
+import 'package:rydr/features/booking/domain/repositories/fare_config_repository.dart';
+import 'package:rydr/features/booking/domain/repositories/route_repository.dart';
+import 'package:rydr/features/booking/domain/services/fare_calculator.dart';
+import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
+import 'package:rydr/features/booking/domain/usecases/get_ride_quote.dart';
 import 'package:rydr/features/booking/data/datasources/nominatim_reverse_geocoding_remote_data_source.dart';
 import 'package:rydr/features/booking/data/datasources/photon_place_search_remote_data_source.dart';
 import 'package:rydr/features/booking/data/datasources/place_search_remote_data_source.dart';
@@ -58,11 +72,44 @@ void registerBookingFeature(GetIt sl, {required bool demoMode}) {
         const Uuid(),
       ),
     )
+    ..registerLazySingleton<RouteRemoteDataSource>(
+      () => demoMode
+          ? const SimulatedRouteRemoteDataSource()
+          : OsrmRouteRemoteDataSource(
+              sl<JsonHttpClient>(),
+              baseUrl: Env.osrmBaseUrl,
+              clock: sl<Clock>(),
+            ),
+    )
+    ..registerLazySingleton<FareConfigRemoteDataSource>(
+      () => const SimulatedFareConfigRemoteDataSource(),
+    )
+    ..registerLazySingleton<FareConfigLocalDataSource>(
+      () => SqliteFareConfigLocalDataSource(sl(), sl()),
+    )
     ..registerLazySingleton<PlacesRepository>(
       () => PlacesRepositoryImpl(search: sl(), reverse: sl(), logger: sl()),
     )
     ..registerLazySingleton<SavedPlacesRepository>(
       () => SavedPlacesRepositoryImpl(local: sl(), logger: sl()),
+    )
+    ..registerLazySingleton<RouteRepository>(
+      () => RouteRepositoryImpl(remote: sl(), logger: sl()),
+    )
+    ..registerLazySingleton<FareConfigRepository>(
+      () => FareConfigRepositoryImpl(local: sl(), remote: sl(), logger: sl()),
+    )
+    ..registerLazySingleton(() => const FareCalculator())
+    ..registerLazySingleton(() => const PickupEtaEstimator())
+    ..registerLazySingleton(
+      () => GetRideQuote(
+        routes: sl(),
+        fareConfig: sl(),
+        nearbyDrivers: sl(),
+        calculator: sl(),
+        etaEstimator: sl(),
+        clock: sl(),
+      ),
     )
     ..registerLazySingleton(() => SearchPlaces(sl()))
     ..registerLazySingleton(() => ReverseGeocode(sl()))
