@@ -7,6 +7,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/coordinates_lat_lng.dart';
@@ -24,6 +25,8 @@ import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.da
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
+import 'package:rydr/features/booking/presentation/widgets/ride_option_card.dart';
+import 'package:rydr/features/booking/presentation/widgets/trip_sheet_header.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_event.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_state.dart';
@@ -34,8 +37,6 @@ import 'package:rydr/features/rider_home/presentation/bloc/location_state.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_bloc.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_event.dart';
 import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_state.dart';
-import 'package:rydr/features/booking/presentation/widgets/ride_option_card.dart';
-import 'package:rydr/features/booking/presentation/widgets/trip_sheet_header.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_home_view.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_top_overlay.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/where_to_sheet.dart';
@@ -344,5 +345,31 @@ void main() {
     expectInBand(tester, [blueArea, faisalMosque.coordinates, detour]);
     expect(find.byType(PolylineLayer), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('after a shrinking state, Back collapses once, then clears the '
+      'trip', (tester) async {
+    final home = await pumpHome(
+      tester,
+      rideState: const RideOptionsState(
+        status: RideOptionsStatus.failure,
+        failure: NetworkFailure(),
+      ),
+    );
+    await chooseTrip(tester, home, _farDropoff);
+    await tester.tap(find.byType(TripSheetHeader));
+    await tester.pumpAndSettle();
+
+    const loading = RideOptionsState(status: RideOptionsStatus.loading);
+    when(() => home.rideOptions.state).thenReturn(loading);
+    home.rideEmissions.add(loading);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TripSheetHeader));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    verify(() => home.booking.add(const BookingCleared())).called(1);
   });
 }

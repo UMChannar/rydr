@@ -63,4 +63,36 @@ abstract final class TripCamera {
       maxZoom: maxZoom,
     ),
   );
+
+  /// Points the camera at what the trip has so far: the anchor or the chosen
+  /// pickup before a drop-off, the drop-off alone before a pickup, otherwise
+  /// both pins and the route.
+  static void follow(
+    MapController controller,
+    EdgeInsets padding,
+    BookingState state,
+    Coordinates anchor,
+    List<Coordinates> routePoints,
+    double idleZoom,
+    double tripZoom,
+  ) {
+    final dropoff = state.dropoff;
+    if (dropoff == null) {
+      final chosen = state.pickupSource == PickupSource.chosen
+          ? state.pickup?.coordinates
+          : null;
+      moveIntoView(controller, padding, chosen ?? anchor, idleZoom);
+      return;
+    }
+    final pickup = state.pickup;
+    if (pickup == null) {
+      moveIntoView(controller, padding, dropoff.coordinates, tripZoom);
+      return;
+    }
+    fit(controller, padding, [
+      pickup.coordinates,
+      dropoff.coordinates,
+      ...routePoints,
+    ], tripZoom);
+  }
 }

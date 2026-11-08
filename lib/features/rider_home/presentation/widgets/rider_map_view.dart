@@ -6,11 +6,8 @@ import 'package:rydr/core/constants/app_constants.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
-import 'package:rydr/core/utils/extensions/draggable_sheet_extensions.dart';
 import 'package:rydr/core/widgets/measure_size.dart';
-import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
-import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
@@ -24,6 +21,7 @@ import 'package:rydr/features/rider_home/presentation/bloc/nearby_drivers_event.
 import 'package:rydr/features/rider_home/presentation/widgets/rider_map.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_recenter_button.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_top_overlay.dart';
+import 'package:rydr/features/rider_home/presentation/widgets/trip_back_scope.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/trip_camera.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/where_to_sheet.dart';
 
@@ -146,17 +144,16 @@ class _RiderMapViewState extends State<RiderMapView> {
 
   void _onCollapsedHeightChanged(double height) {
     if (!mounted) return;
-    setState(() => _collapsedHeight = height);
+    _collapsedHeight = height;
     _syncInset();
     if (_hasTrip) _scheduleFit();
   }
 
-  void _collapseSheet() {
-    final collapsed = _collapsedHeight;
-    if (collapsed == null || !_sheetController.isAttached) return;
-    if (_sheetController.pixels <= collapsed + 1) return;
-    _sheetController.moveTo(context, _sheetController.pixelsToSize(collapsed));
-  }
+  void _collapseSheet() => TripBackScope.collapse(
+    context,
+    _sheetController,
+    _collapsedHeight,
+  );
 
   EdgeInsets _fitPadding() => TripCamera.padding(
     mapHeight: _mapHeight,
@@ -185,33 +182,16 @@ class _RiderMapViewState extends State<RiderMapView> {
       ..scheduleFrame();
   }
 
-  void _fitTrip() {
-    final state = context.read<BookingBloc>().state;
-    final dropoff = state.dropoff;
-    if (dropoff == null) {
-      final chosen = state.pickupSource == PickupSource.chosen
-          ? state.pickup?.coordinates
-          : null;
-      _moveIntoView(
-        chosen ?? context.read<LocationBloc>().state.anchor,
-        AppConstants.mapInitialZoom,
-      );
-      return;
-    }
-    final pickup = state.pickup;
-    if (pickup == null) {
-      _moveIntoView(dropoff.coordinates, _tripZoom);
-      return;
-    }
-    final routePoints =
-        context.read<RideOptionsBloc>().state.quote?.route.points ??
-        const <Coordinates>[];
-    TripCamera.fit(_controller, _fitPadding(), [
-      pickup.coordinates,
-      dropoff.coordinates,
-      ...routePoints,
-    ], _tripZoom);
-  }
+  void _fitTrip() => TripCamera.follow(
+    _controller,
+    _fitPadding(),
+    context.read<BookingBloc>().state,
+    context.read<LocationBloc>().state.anchor,
+    context.read<RideOptionsBloc>().state.quote?.route.points ??
+        const <Coordinates>[],
+    AppConstants.mapInitialZoom,
+    _tripZoom,
+  );
 
   void _recenter(BuildContext context) {
     final state = context.read<LocationBloc>().state;
@@ -222,17 +202,6 @@ class _RiderMapViewState extends State<RiderMapView> {
     _moveIntoView(state.anchor, AppConstants.mapInitialZoom);
   }
 
-  void _onBack(bool didPop) {
-    if (didPop) return;
-    final collapsed = _collapsedHeight ?? 0;
-    if (_sheetController.isAttached &&
-        _sheetController.pixels > collapsed + 1) {
-      _collapseSheet();
-    } else {
-      context.read<BookingBloc>().add(const BookingCleared());
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final hasTrip = context.select<BookingBloc, bool>(
@@ -240,6 +209,7 @@ class _RiderMapViewState extends State<RiderMapView> {
     );
     if (hasTrip != _hasTrip) {
       _hasTrip = hasTrip;
+      if (!hasTrip) _collapsedHeight = null;
       WidgetsBinding.instance.addPostFrameCallback((_) => _syncInset());
     }
     return MultiBlocListener(
@@ -262,9 +232,10 @@ class _RiderMapViewState extends State<RiderMapView> {
           listener: (context, state) => _scheduleFit(),
         ),
       ],
-      child: PopScope(
-        canPop: !hasTrip,
-        onPopInvokedWithResult: (didPop, _) => _onBack(didPop),
+      child: TripBackScope(
+        hasTrip: hasTrip,
+        sheetController: _sheetController,
+        collapsedHeight: () => _collapsedHeight,
         child: LayoutBuilder(
           builder: (context, constraints) {
             _mapHeight = constraints.maxHeight;
