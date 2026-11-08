@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -243,6 +245,87 @@ void main() {
     await pump(tester, dark: true, textScale: 1.3);
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('collapsed height', () {
+    final failure = const RideOptionsState(
+      status: RideOptionsStatus.failure,
+      failure: NetworkFailure(),
+    );
+    final loading = const RideOptionsState(status: RideOptionsStatus.loading);
+    final tooClose = const RideOptionsState(
+      status: RideOptionsStatus.empty,
+      emptyReason: RideOptionsEmptyReason.tooClose,
+    );
+    final success = RideOptionsState(status: _success, quote: sampleQuote);
+
+    Future<
+      (
+        DraggableScrollableController,
+        List<double>,
+        StreamController<RideOptionsState>,
+      )
+    >
+    mount(WidgetTester tester, RideOptionsState initial) async {
+      final controller = DraggableScrollableController();
+      final emissions = StreamController<RideOptionsState>();
+      final heights = <double>[];
+      addTearDown(controller.dispose);
+      addTearDown(emissions.close);
+      whenListen(rideOptions, emissions.stream, initialState: initial);
+      await tester.pumpLocalized(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<BookingBloc>.value(value: booking),
+            BlocProvider<RideOptionsBloc>.value(value: rideOptions),
+          ],
+          child: Scaffold(
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                TripSummarySheet(
+                  controller: controller,
+                  topReserved: AppSizes.fitTopInset,
+                  onCollapsedHeightChanged: heights.add,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+      return (controller, heights, emissions);
+    }
+
+    testWidgets('is first reported with the measured value', (tester) async {
+      final (_, heights, _) = await mount(tester, failure);
+
+      expect(heights, hasLength(1));
+      expect(heights.single, isNot(AppSizes.tripSheetCollapsedFallback * 740));
+    });
+
+    final pairs = <(String, RideOptionsState, RideOptionsState)>[
+      ('failure to loading', failure, loading),
+      ('too close to success', tooClose, success),
+      ('success to failure', success, failure),
+    ];
+    for (final (name, from, to) in pairs) {
+      testWidgets('collapsing after $name rests at the reported height', (
+        tester,
+      ) async {
+        final (controller, heights, emissions) = await mount(tester, from);
+        await tester.tap(find.byType(TripSheetHeader));
+        await settle(tester);
+
+        when(() => rideOptions.state).thenReturn(to);
+        emissions.add(to);
+        await settle(tester);
+        await tester.tap(find.byType(TripSheetHeader));
+        await settle(tester);
+
+        expect(controller.pixels, closeTo(heights.last, 1));
+      });
+    }
   });
 
   group('ride options', () {

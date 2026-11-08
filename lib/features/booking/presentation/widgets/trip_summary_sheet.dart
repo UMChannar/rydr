@@ -44,7 +44,6 @@ class _TripSummarySheetState extends State<TripSummarySheet> {
   double _collapsed = AppSizes.tripSheetCollapsedFallback;
   double _expandedSize = AppSizes.tripSheetExpandedMax;
   double? _reportedPx;
-  double _reportedFraction = AppSizes.tripSheetCollapsedFallback;
 
   @override
   void initState() {
@@ -89,23 +88,24 @@ class _TripSummarySheetState extends State<TripSummarySheet> {
     _expanded ? _collapsed : _expandedSize,
   );
 
-  /// Tells the parent the collapsed height after the frame, and keeps a sheet
-  /// that rests collapsed collapsed when that height changes.
+  /// Tells the parent the collapsed height after the frame, once the peek and
+  /// the footer are measured, and moves a sheet that is not expanded to the new
+  /// collapsed size.
   void _reportCollapsed(double height) {
+    if (_peekHeight == null || _footerHeight == null) return;
     final px = _collapsed * height;
     final reported = _reportedPx;
     if (reported != null && (px - reported).abs() < 0.5) return;
-    final previousFraction = _reportedFraction;
     final fraction = _collapsed;
     _reportedPx = px;
-    _reportedFraction = fraction;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.onCollapsedHeightChanged?.call(px);
       final controller = widget.controller;
       if (reported != null &&
           controller.isAttached &&
-          (controller.size - previousFraction).abs() < 0.002) {
+          !_expanded &&
+          (controller.size - fraction).abs() > 0.002) {
         controller.jumpTo(fraction);
       }
     });
@@ -161,26 +161,47 @@ class _TripSummarySheetState extends State<TripSummarySheet> {
                         ),
                       ),
                       SliverToBoxAdapter(
-                        child: AnimatedSwitcher(
-                          duration: reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 200),
-                          layoutBuilder: (current, previous) => Stack(
-                            fit: StackFit.passthrough,
-                            alignment: Alignment.topCenter,
-                            children: [...previous, ?current],
-                          ),
-                          child: _expanded
-                              ? const TripSheetDetails(key: ValueKey('details'))
-                              : MeasureSize(
-                                  key: const ValueKey('peek'),
-                                  onChange: (size) {
-                                    if (mounted) {
-                                      setState(() => _peekHeight = size.height);
-                                    }
-                                  },
-                                  child: TripSheetPeek(onExpand: _expand),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Always laid out, so the collapsed height stays
+                            // current while the details are showing.
+                            Offstage(
+                              child: ExcludeFocus(
+                                child: TickerMode(
+                                  enabled: false,
+                                  child: MeasureSize(
+                                    onChange: (size) {
+                                      if (mounted) {
+                                        setState(
+                                          () => _peekHeight = size.height,
+                                        );
+                                      }
+                                    },
+                                    child: TripSheetPeek(onExpand: _expand),
+                                  ),
                                 ),
+                              ),
+                            ),
+                            AnimatedSwitcher(
+                              duration: reduceMotion
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 200),
+                              layoutBuilder: (current, previous) => Stack(
+                                fit: StackFit.passthrough,
+                                alignment: Alignment.topCenter,
+                                children: [...previous, ?current],
+                              ),
+                              child: _expanded
+                                  ? const TripSheetDetails(
+                                      key: ValueKey('details'),
+                                    )
+                                  : TripSheetPeek(
+                                      key: const ValueKey('peek'),
+                                      onExpand: _expand,
+                                    ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
