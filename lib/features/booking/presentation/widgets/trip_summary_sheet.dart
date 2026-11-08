@@ -89,22 +89,22 @@ class _TripSummarySheetState extends State<TripSummarySheet> {
   );
 
   /// Tells the parent the collapsed height after the frame, once the peek and
-  /// the footer are measured, and moves a sheet that is not expanded to the new
-  /// collapsed size.
+  /// the footer are measured, and moves a sheet resting at the old collapsed size to
+  /// the new one. A sheet being dragged is left alone.
   void _reportCollapsed(double height) {
     if (_peekHeight == null || _footerHeight == null) return;
     final px = _collapsed * height;
     final reported = _reportedPx;
     if (reported != null && (px - reported).abs() < 0.5) return;
     final fraction = _collapsed;
+    final previous = reported == null ? fraction : reported / height;
     _reportedPx = px;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.onCollapsedHeightChanged?.call(px);
       final controller = widget.controller;
-      if (reported != null &&
-          controller.isAttached &&
-          !_expanded &&
+      if (controller.isAttached &&
+          (controller.size - previous).abs() < 0.002 &&
           (controller.size - fraction).abs() > 0.002) {
         controller.jumpTo(fraction);
       }

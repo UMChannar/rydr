@@ -326,6 +326,29 @@ void main() {
         expect(controller.pixels, closeTo(heights.last, 1));
       });
     }
+
+    testWidgets('a shrinking collapsed height never interrupts a drag', (
+      tester,
+    ) async {
+      final (controller, _, emissions) = await mount(tester, failure);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(TripSheetHeader)),
+      );
+      await gesture.moveBy(const Offset(0, -20));
+      await tester.pump();
+      final afterFirst = controller.pixels;
+
+      when(() => rideOptions.state).thenReturn(loading);
+      emissions.add(loading);
+      await tester.pump();
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+
+      expect(controller.pixels, greaterThan(afterFirst));
+      await gesture.up();
+      await settle(tester);
+    });
   });
 
   group('ride options', () {
