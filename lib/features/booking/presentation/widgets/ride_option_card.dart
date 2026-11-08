@@ -6,6 +6,7 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/money_l10n.dart';
 import 'package:rydr/features/booking/domain/entities/ride_option.dart';
 import 'package:rydr/features/booking/presentation/widgets/ride_option_l10n.dart';
+import 'package:rydr/features/booking/presentation/widgets/ride_type_icon.dart';
 import 'package:rydr/features/profile/presentation/widgets/ride_type_l10n.dart';
 
 /// One ride type of the trip: icon, name, seats, pickup ETA and fare. Part of
