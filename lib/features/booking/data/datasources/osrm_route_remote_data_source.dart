@@ -25,6 +25,9 @@ class OsrmRouteRemoteDataSource implements RouteRemoteDataSource {
   Future<void> _tail = Future<void>.value();
   DateTime? _lastStart;
 
+  /// Requests are queued: one at a time, each starting at least a second
+  /// after the previous one (OSRM demo server policy). A slow request delays
+  /// the ones behind it, and superseded requests are not cancelled.
   @override
   Future<TripRouteModel?> route(Coordinates from, Coordinates to) {
     final result = _tail.then((_) => _fetch(from, to));

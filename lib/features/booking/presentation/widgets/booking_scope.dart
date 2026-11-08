@@ -29,16 +29,9 @@ class BookingScope extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<BookingBloc>()),
-        BlocProvider(
-          // Not lazy: it must exist before the first trip change to hear it.
-          lazy: false,
-          create: (context) {
-            final bloc = sl<RideOptionsBloc>();
-            final booking = context.read<BookingBloc>().state;
-            if (booking.dropoff != null) bloc.add(_tripOf(booking));
-            return bloc;
-          },
-        ),
+        // Hears trips only through the listener below; BookingBloc starts
+        // empty here, so there is nothing to replay.
+        BlocProvider(create: (_) => sl<RideOptionsBloc>()),
         BlocProvider(
           create: (_) =>
               sl<PlaceShortcutsBloc>()
