@@ -17,7 +17,11 @@ import 'package:rydr/features/profile/presentation/widgets/ride_type_l10n.dart';
 class ConfirmRideButton extends StatelessWidget {
   const ConfirmRideButton({super.key});
 
-  static void _confirm(BuildContext context, RideOptionsState options) {
+  /// Reads the blocs at tap time, so a quote that started refreshing after
+  /// the last build can never be confirmed.
+  static void _confirm(BuildContext context) {
+    final options = context.read<RideOptionsBloc>().state;
+    if (options.status != RideOptionsStatus.success) return;
     final trip = context.read<BookingBloc>().state;
     final pickup = trip.pickup;
     final dropoff = trip.dropoff;
@@ -60,7 +64,7 @@ class ConfirmRideButton extends StatelessWidget {
                     l10n.money(option.fare.total),
                   ),
             isLoading: isSubmitting,
-            onPressed: option == null ? null : () => _confirm(context, options),
+            onPressed: option == null ? null : () => _confirm(context),
           ),
         );
       },

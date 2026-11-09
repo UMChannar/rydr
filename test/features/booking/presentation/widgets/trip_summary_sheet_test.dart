@@ -497,6 +497,23 @@ void main() {
       ).called(1);
     });
 
+    testWidgets('confirm reads the quote at tap time', (tester) async {
+      stub(success());
+      await pump(tester);
+
+      // The quote starts refreshing and the button has not rebuilt yet.
+      stub(
+        RideOptionsState(
+          status: RideOptionsStatus.loading,
+          quote: sampleQuote,
+        ),
+      );
+      await tester.tap(find.text('Confirm Economy · Rs 520'));
+      await tester.pump();
+
+      verifyNever(() => checkout.add(any()));
+    });
+
     testWidgets('confirm is disabled while a newer quote loads', (
       tester,
     ) async {
