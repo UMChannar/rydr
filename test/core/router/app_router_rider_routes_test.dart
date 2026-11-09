@@ -15,6 +15,7 @@ import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_search_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_search_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_search_state.dart';
@@ -92,6 +93,7 @@ void main() {
       ..registerFactory<NearbyDriversBloc>(() => nearby)
       ..registerFactory<BookingBloc>(() => booking)
       ..registerFactory<RideOptionsBloc>(() => rideOptions)
+      ..registerFactory<CheckoutBloc>(idleCheckout)
       ..registerFactory<PlaceSearchBloc>(() => search)
       ..registerFactory<PlaceShortcutsBloc>(() => shortcuts);
   });

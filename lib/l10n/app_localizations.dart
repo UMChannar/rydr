@@ -1557,11 +1557,59 @@ abstract class AppLocalizations {
   /// **'Confirm ride'**
   String get rideOptionsConfirmIdle;
 
-  /// Snackbar shown when confirming a ride before requests exist.
+  /// Title of the ride screen app bar.
   ///
   /// In en, this message translates to:
-  /// **'Requesting a ride arrives in the next update.'**
-  String get rideOptionsConfirmComingNext;
+  /// **'Your ride'**
+  String get rideScreenTitle;
+
+  /// Screen reader label of the progress bar while the ride waits for a driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for a driver'**
+  String get rideSearchingProgressLabel;
+
+  /// Heading of the ride screen while the request waits for a driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a driver'**
+  String get rideRequestedTitle;
+
+  /// Body of the ride screen while the request waits for a driver.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll let you know as soon as a driver accepts your ride.'**
+  String get rideRequestedMessage;
+
+  /// Screen reader label while the ride screen loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your ride'**
+  String get rideLoadingSemantics;
+
+  /// Heading shown when the ride on the ride screen does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride not found'**
+  String get rideNotFoundTitle;
+
+  /// Body shown when the ride on the ride screen does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'This ride is no longer available.'**
+  String get rideNotFoundMessage;
+
+  /// Button that leaves the ride screen for the rider home.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get rideBackToHome;
+
+  /// A saved card, by brand and last four digits.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} •••• {last4}'**
+  String paymentMethodSavedCard(String brand, String last4);
 
   /// Screen reader label of the trip sheet handle while the sheet is collapsed.
   ///
@@ -1598,6 +1646,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading ride options'**
   String get rideOptionsLoadingSemantics;
+
+  /// Screen reader label of the payment row in the trip sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method, {method}'**
+  String paymentMethodRowSemantics(String method);
+
+  /// Screen reader hint for what tapping the payment row does.
+  ///
+  /// In en, this message translates to:
+  /// **'change payment method'**
+  String get paymentMethodChangeHint;
+
+  /// Title of the payment method picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentMethodSheetTitle;
+
+  /// Subtitle of the cash option in the payment picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the driver at drop-off'**
+  String get paymentMethodCashDetail;
+
+  /// Subtitle of a saved card in the payment picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo card · no real charge'**
+  String get paymentMethodCardDetail;
+
+  /// Button that closes the payment picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get paymentMethodSheetDone;
+
+  /// Screen reader label of the payment methods skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading payment methods'**
+  String get paymentMethodsLoadingSemantics;
 
   /// A money amount in rupees.
   ///

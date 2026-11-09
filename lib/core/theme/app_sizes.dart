@@ -88,6 +88,7 @@ abstract final class AppSizes {
   static const double skeletonTitle = 16;
   static const double skeletonSubtitle = 12;
   static const double fitTopInset = 160;
+  static const double rideSummarySkeleton = 180;
   static const double routeStrokeWidth = 5;
   static const double routeBorderWidth = 2;
   static const double tripSheetCollapsedFallback = 0.4;

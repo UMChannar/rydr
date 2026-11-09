@@ -1165,9 +1165,49 @@
   "@rideOptionsConfirmIdle": {
     "description": "Label of the confirm button while no fare is available yet."
   },
-  "rideOptionsConfirmComingNext": "Requesting a ride arrives in the next update.",
-  "@rideOptionsConfirmComingNext": {
-    "description": "Snackbar shown when confirming a ride before requests exist."
+  "rideScreenTitle": "Your ride",
+  "@rideScreenTitle": {
+    "description": "Title of the ride screen app bar."
+  },
+  "rideSearchingProgressLabel": "Searching for a driver",
+  "@rideSearchingProgressLabel": {
+    "description": "Screen reader label of the progress bar while the ride waits for a driver."
+  },
+  "rideRequestedTitle": "Looking for a driver",
+  "@rideRequestedTitle": {
+    "description": "Heading of the ride screen while the request waits for a driver."
+  },
+  "rideRequestedMessage": "We'll let you know as soon as a driver accepts your ride.",
+  "@rideRequestedMessage": {
+    "description": "Body of the ride screen while the request waits for a driver."
+  },
+  "rideLoadingSemantics": "Loading your ride",
+  "@rideLoadingSemantics": {
+    "description": "Screen reader label while the ride screen loads."
+  },
+  "rideNotFoundTitle": "Ride not found",
+  "@rideNotFoundTitle": {
+    "description": "Heading shown when the ride on the ride screen does not exist."
+  },
+  "rideNotFoundMessage": "This ride is no longer available.",
+  "@rideNotFoundMessage": {
+    "description": "Body shown when the ride on the ride screen does not exist."
+  },
+  "rideBackToHome": "Back to home",
+  "@rideBackToHome": {
+    "description": "Button that leaves the ride screen for the rider home."
+  },
+  "paymentMethodSavedCard": "{brand} •••• {last4}",
+  "@paymentMethodSavedCard": {
+    "description": "A saved card, by brand and last four digits.",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "last4": {
+        "type": "String"
+      }
+    }
   },
   "tripSheetExpand": "Show trip details and all rides",
   "@tripSheetExpand": {
@@ -1192,6 +1232,39 @@
   "rideOptionsLoadingSemantics": "Loading ride options",
   "@rideOptionsLoadingSemantics": {
     "description": "Screen reader label of the ride options skeleton."
+  },
+  "paymentMethodRowSemantics": "Payment method, {method}",
+  "@paymentMethodRowSemantics": {
+    "description": "Screen reader label of the payment row in the trip sheet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodChangeHint": "change payment method",
+  "@paymentMethodChangeHint": {
+    "description": "Screen reader hint for what tapping the payment row does."
+  },
+  "paymentMethodSheetTitle": "Payment",
+  "@paymentMethodSheetTitle": {
+    "description": "Title of the payment method picker sheet."
+  },
+  "paymentMethodCashDetail": "Pay the driver at drop-off",
+  "@paymentMethodCashDetail": {
+    "description": "Subtitle of the cash option in the payment picker."
+  },
+  "paymentMethodCardDetail": "Demo card · no real charge",
+  "@paymentMethodCardDetail": {
+    "description": "Subtitle of a saved card in the payment picker."
+  },
+  "paymentMethodSheetDone": "Done",
+  "@paymentMethodSheetDone": {
+    "description": "Button that closes the payment picker sheet."
+  },
+  "paymentMethodsLoadingSemantics": "Loading payment methods",
+  "@paymentMethodsLoadingSemantics": {
+    "description": "Screen reader label of the payment methods skeleton."
   },
   "fareAmount": "Rs {amount}",
   "@fareAmount": {

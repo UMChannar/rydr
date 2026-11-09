@@ -14,6 +14,7 @@ import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dar
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:rydr/features/profile/domain/entities/user_role.dart';
 import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
+import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
 import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
 
 typedef RouteGuard = String? Function(String location);
@@ -101,6 +102,13 @@ GoRouter createAppRouter({
                 redirect: (context, state) => placeTargetRedirect(state),
                 builder: (context, state) =>
                     PickOnMapPage(target: _targetOf(state)),
+              ),
+              GoRoute(
+                path: Routes.riderRideSegment,
+                name: Routes.riderRideName,
+                builder: (context, state) => RidePage(
+                  rideId: state.pathParameters[Routes.rideIdParam]!,
+                ),
               ),
             ],
           ),

@@ -1,10 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/booking/domain/entities/fare_breakdown.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/ride_option.dart';
 import 'package:rydr/features/booking/domain/entities/ride_quote.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
@@ -30,6 +34,16 @@ const faisalMosqueCoordinates = Coordinates(33.7295, 73.0372);
 
 class MockRideOptionsBloc extends MockBloc<RideOptionsEvent, RideOptionsState>
     implements RideOptionsBloc {}
+
+class MockCheckoutBloc extends MockBloc<CheckoutEvent, CheckoutState>
+    implements CheckoutBloc {}
+
+/// A checkout with nothing submitted, for screens that only show the button.
+MockCheckoutBloc idleCheckout() {
+  final checkout = MockCheckoutBloc();
+  when(() => checkout.state).thenReturn(const CheckoutState());
+  return checkout;
+}
 
 FareBreakdown _fare(int rupees) => FareBreakdown(
   baseFare: 0,

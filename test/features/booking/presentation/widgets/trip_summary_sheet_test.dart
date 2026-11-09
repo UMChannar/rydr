@@ -16,6 +16,9 @@ import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
@@ -35,6 +38,7 @@ const _success = RideOptionsStatus.success;
 void main() {
   late _MockBooking booking;
   late MockRideOptionsBloc rideOptions;
+  late MockCheckoutBloc checkout;
   const resolved = Place(
     id: BookingBloc.currentPlaceId,
     name: 'Kohsar Market',
@@ -45,12 +49,22 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const BookingCleared());
     registerFallbackValue(const RideOptionsRetried());
+    registerFallbackValue(
+      CheckoutConfirmed(
+        pickup: centaurus,
+        dropoff: faisalMosque,
+        option: sampleQuote.options.first,
+        route: sampleQuote.route,
+      ),
+    );
   });
 
   setUp(() {
     booking = _MockBooking();
     rideOptions = MockRideOptionsBloc();
     when(() => rideOptions.state).thenReturn(const RideOptionsState());
+    checkout = MockCheckoutBloc();
+    when(() => checkout.state).thenReturn(const CheckoutState());
     when(() => booking.state).thenReturn(
       const BookingState(pickup: resolved, dropoff: centaurus),
     );
@@ -78,6 +92,7 @@ void main() {
         providers: [
           BlocProvider<BookingBloc>.value(value: booking),
           BlocProvider<RideOptionsBloc>.value(value: rideOptions),
+          BlocProvider<CheckoutBloc>.value(value: checkout),
         ],
         child: Scaffold(
           body: Stack(
@@ -220,6 +235,7 @@ void main() {
         providers: [
           BlocProvider<BookingBloc>.value(value: booking),
           BlocProvider<RideOptionsBloc>.value(value: rideOptions),
+          BlocProvider<CheckoutBloc>.value(value: checkout),
         ],
         child: child,
       ),
@@ -278,6 +294,7 @@ void main() {
           providers: [
             BlocProvider<BookingBloc>.value(value: booking),
             BlocProvider<RideOptionsBloc>.value(value: rideOptions),
+            BlocProvider<CheckoutBloc>.value(value: checkout),
           ],
           child: Scaffold(
             body: Stack(
@@ -459,17 +476,72 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the CTA says what comes next', (tester) async {
+    testWidgets('confirm sends the trip and the selected fare to checkout', (
+      tester,
+    ) async {
       stub(success());
       await pump(tester);
 
       await tester.tap(find.text('Confirm Economy · Rs 520'));
       await tester.pump();
 
-      expect(
-        find.text('Requesting a ride arrives in the next update.'),
-        findsOneWidget,
+      verify(
+        () => checkout.add(
+          CheckoutConfirmed(
+            pickup: resolved,
+            dropoff: centaurus,
+            option: sampleQuote.optionFor(RideType.economy),
+            route: sampleQuote.route,
+          ),
+        ),
+      ).called(1);
+    });
+
+    testWidgets('confirm reads the quote at tap time', (tester) async {
+      stub(success());
+      await pump(tester);
+
+      // The quote starts refreshing and the button has not rebuilt yet.
+      stub(
+        RideOptionsState(
+          status: RideOptionsStatus.loading,
+          quote: sampleQuote,
+        ),
       );
+      await tester.tap(find.text('Confirm Economy · Rs 520'));
+      await tester.pump();
+
+      verifyNever(() => checkout.add(any()));
+    });
+
+    testWidgets('confirm is disabled while a newer quote loads', (
+      tester,
+    ) async {
+      stub(
+        RideOptionsState(
+          status: RideOptionsStatus.loading,
+          quote: sampleQuote,
+        ),
+      );
+      await pump(tester);
+
+      await tester.tap(find.text('Confirm ride'));
+      await tester.pump();
+
+      verifyNever(() => checkout.add(any()));
+    });
+
+    testWidgets('confirm shows a spinner while the ride is requested', (
+      tester,
+    ) async {
+      stub(success());
+      when(() => checkout.state).thenReturn(
+        const CheckoutState(submitStatus: CheckoutSubmitStatus.submitting),
+      );
+      await pump(tester);
+
+      expect(find.text('Confirm Economy · Rs 520'), findsNothing);
+      expect(find.bySemanticsLabel('Loading'), findsWidgets);
     });
 
     testWidgets('no route shows a message', (tester) async {
@@ -495,7 +567,7 @@ void main() {
       expect(find.text('Economy'), findsOneWidget);
       expect(find.text('Comfort'), findsNothing);
       expect(find.text('Choose a ride'), findsNothing);
-      expect(find.text('6.4 km · 18 min'), findsOneWidget);
+      expect(find.text('6.4 km · 18 min'), findsNothing);
       expect(find.text('Confirm Economy · Rs 520'), findsOneWidget);
     });
 

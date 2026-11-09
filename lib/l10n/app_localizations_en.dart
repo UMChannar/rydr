@@ -867,8 +867,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideOptionsConfirmIdle => 'Confirm ride';
 
   @override
-  String get rideOptionsConfirmComingNext =>
-      'Requesting a ride arrives in the next update.';
+  String get rideScreenTitle => 'Your ride';
+
+  @override
+  String get rideSearchingProgressLabel => 'Searching for a driver';
+
+  @override
+  String get rideRequestedTitle => 'Looking for a driver';
+
+  @override
+  String get rideRequestedMessage =>
+      'We\'ll let you know as soon as a driver accepts your ride.';
+
+  @override
+  String get rideLoadingSemantics => 'Loading your ride';
+
+  @override
+  String get rideNotFoundTitle => 'Ride not found';
+
+  @override
+  String get rideNotFoundMessage => 'This ride is no longer available.';
+
+  @override
+  String get rideBackToHome => 'Back to home';
+
+  @override
+  String paymentMethodSavedCard(String brand, String last4) {
+    return '$brand •••• $last4';
+  }
 
   @override
   String get tripSheetExpand => 'Show trip details and all rides';
@@ -889,6 +915,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideOptionsLoadingSemantics => 'Loading ride options';
+
+  @override
+  String paymentMethodRowSemantics(String method) {
+    return 'Payment method, $method';
+  }
+
+  @override
+  String get paymentMethodChangeHint => 'change payment method';
+
+  @override
+  String get paymentMethodSheetTitle => 'Payment';
+
+  @override
+  String get paymentMethodCashDetail => 'Pay the driver at drop-off';
+
+  @override
+  String get paymentMethodCardDetail => 'Demo card · no real charge';
+
+  @override
+  String get paymentMethodSheetDone => 'Done';
+
+  @override
+  String get paymentMethodsLoadingSemantics => 'Loading payment methods';
 
   @override
   String fareAmount(int amount) {

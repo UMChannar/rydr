@@ -19,6 +19,7 @@ import 'package:rydr/features/booking/domain/entities/saved_place_kind.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
@@ -164,6 +165,7 @@ void main() {
           BlocProvider<AuthBloc>.value(value: auth),
           BlocProvider<BookingBloc>.value(value: booking),
           BlocProvider<RideOptionsBloc>.value(value: rideOptions),
+          BlocProvider<CheckoutBloc>(create: (_) => idleCheckout()),
           BlocProvider<PlaceShortcutsBloc>.value(value: shortcuts),
         ],
         child: child,
