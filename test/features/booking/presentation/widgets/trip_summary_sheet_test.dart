@@ -527,30 +527,6 @@ void main() {
       expect(find.bySemanticsLabel('Loading'), findsWidgets);
     });
 
-    testWidgets('a failed request shows its message', (tester) async {
-      stub(success());
-      whenListen(
-        checkout,
-        Stream.fromIterable(const [
-          CheckoutState(submitStatus: CheckoutSubmitStatus.submitting),
-          CheckoutState(
-            submitStatus: CheckoutSubmitStatus.failure,
-            failure: NetworkFailure(),
-          ),
-        ]),
-        initialState: const CheckoutState(),
-      );
-      await pump(tester);
-
-      expect(
-        find.text(
-          'No internet connection. Check your connection and try again.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Confirm Economy · Rs 520'), findsOneWidget);
-    });
-
     testWidgets('no route shows a message', (tester) async {
       stub(const RideOptionsState(status: RideOptionsStatus.empty));
       await pump(tester);

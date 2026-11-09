@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rydr/core/di/injection.dart';
+import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
@@ -24,6 +27,22 @@ class BookingScope extends StatelessWidget {
         dropoff: state.dropoff?.coordinates,
         pickupFollowsGps: state.pickupSource == PickupSource.currentLocation,
       );
+
+  static void _onCheckoutChanged(BuildContext context, CheckoutState state) {
+    switch (state.submitStatus) {
+      case CheckoutSubmitStatus.success:
+        final ride = state.requestedRide;
+        if (ride != null) context.push(Routes.riderRide(ride.id));
+      case CheckoutSubmitStatus.failure:
+        final failure = state.failure;
+        if (failure == null) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(failure.message)));
+      case CheckoutSubmitStatus.idle || CheckoutSubmitStatus.submitting:
+        return;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +75,13 @@ class BookingScope extends StatelessWidget {
                 previous.dropoff?.coordinates != current.dropoff?.coordinates,
             listener: (context, state) =>
                 context.read<RideOptionsBloc>().add(_tripOf(state)),
+          ),
+          // Lives here, not on the confirm button, so a ride still opens when
+          // the trip sheet is gone by the time it is created (Back mid-submit).
+          BlocListener<CheckoutBloc, CheckoutState>(
+            listenWhen: (previous, current) =>
+                previous.submitStatus != current.submitStatus,
+            listener: _onCheckoutChanged,
           ),
         ],
         child: child,
