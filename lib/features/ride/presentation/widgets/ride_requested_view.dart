@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:rydr/core/theme/app_radius.dart';
+import 'package:rydr/core/theme/app_spacing.dart';
+import 'package:rydr/core/utils/extensions/context_extensions.dart';
+import 'package:rydr/features/ride/domain/entities/ride.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_fare_row.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_trip_ends.dart';
+
+/// A ride waiting for a driver: what was booked, and that Rydr is looking.
+/// The searching radar takes this place in the next milestone.
+class RideRequestedView extends StatelessWidget {
+  const RideRequestedView({super.key, required this.ride});
+
+  final Ride ride;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.appColors;
+    final text = context.textTheme;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const LinearProgressIndicator(),
+            const SizedBox(height: AppSpacing.xl),
+            Semantics(
+              header: true,
+              child: Text(l10n.rideRequestedTitle, style: text.headlineSmall),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.rideRequestedMessage,
+              style: text.bodyMedium?.copyWith(color: colors.muted),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: colors.outline),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    RideTripEnds(pickup: ride.pickup, dropoff: ride.dropoff),
+                    const Divider(height: AppSpacing.xl),
+                    RideFareRow(ride: ride),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
