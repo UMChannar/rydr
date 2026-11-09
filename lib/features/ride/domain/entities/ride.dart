@@ -10,6 +10,7 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 final class Ride extends Equatable {
   const Ride({
     required this.id,
+    required this.riderId,
     required this.status,
     required this.pickup,
     required this.dropoff,
@@ -21,6 +22,9 @@ final class Ride extends Equatable {
   });
 
   final String id;
+
+  /// The signed-in user who requested the ride.
+  final String riderId;
   final RideStatus status;
   final Place pickup;
   final Place dropoff;
@@ -35,6 +39,7 @@ final class Ride extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    riderId,
     status,
     pickup,
     dropoff,
@@ -45,7 +50,7 @@ final class Ride extends Equatable {
     requestedAt,
   ];
 
-  /// Keeps only what is safe to log: the trip and payment are personal data.
+  /// Keeps only what is safe to log: the rider, trip and payment are personal data.
   @override
   String toString() => 'Ride(${status.name})';
 }

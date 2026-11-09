@@ -133,7 +133,7 @@ void registerBookingFeature(GetIt sl, {required bool demoMode}) {
     ..registerLazySingleton(() => GetPaymentMethods(sl()))
     ..registerFactory(() => BookingBloc(sl(), sl(), sl()))
     ..registerFactory(() => RideOptionsBloc(sl()))
-    ..registerFactory(() => CheckoutBloc(sl(), sl()))
+    ..registerFactory(() => CheckoutBloc(sl(), sl(), sl()))
     ..registerFactory(() => PlaceSearchBloc(sl()))
     ..registerFactory(() => PlaceShortcutsBloc(sl(), sl()))
     ..registerFactory(() => PickOnMapBloc(sl()));

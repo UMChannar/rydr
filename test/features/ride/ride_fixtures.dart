@@ -7,7 +7,10 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import '../booking/booking_fixtures.dart';
 
 /// Economy from Centaurus Mall to Faisal Mosque at Rs 520, paid in cash.
+const sampleRiderId = 'uid-1';
+
 final sampleRequest = RideRequest(
+  riderId: sampleRiderId,
   pickup: centaurus,
   dropoff: faisalMosque,
   rideType: RideType.economy,
@@ -21,6 +24,7 @@ const sampleRideId = '6f1c2a8e-3b7d-4e2a-9c51-0d8f7a1b2c3d';
 /// [sampleRequest] as a ride, requested at 14:00 UTC.
 final sampleRide = Ride(
   id: sampleRideId,
+  riderId: sampleRiderId,
   status: RideStatus.requested,
   pickup: sampleRequest.pickup,
   dropoff: sampleRequest.dropoff,

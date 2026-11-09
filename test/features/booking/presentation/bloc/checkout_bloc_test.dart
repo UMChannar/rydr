@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/usecase/usecase.dart';
+import 'package:rydr/features/auth/domain/usecases/watch_auth_state.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/usecases/get_payment_methods.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
@@ -16,6 +17,7 @@ import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_request.dart';
 import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
 
+import '../../../auth/auth_fixtures.dart';
 import '../../../ride/ride_fixtures.dart';
 import '../../booking_fixtures.dart';
 
@@ -23,9 +25,12 @@ class _MockGetPaymentMethods extends Mock implements GetPaymentMethods {}
 
 class _MockRequestRide extends Mock implements RequestRide {}
 
+class _MockWatchAuthState extends Mock implements WatchAuthState {}
+
 void main() {
   late _MockGetPaymentMethods getPaymentMethods;
   late _MockRequestRide requestRide;
+  late _MockWatchAuthState watchAuthState;
   const cash = CashPayment();
   const visa = CardPayment(brand: 'Visa', last4: '4242');
   final confirmed = CheckoutConfirmed(
@@ -43,12 +48,17 @@ void main() {
   setUp(() {
     getPaymentMethods = _MockGetPaymentMethods();
     requestRide = _MockRequestRide();
+    watchAuthState = _MockWatchAuthState();
+    when(
+      () => watchAuthState(any()),
+    ).thenAnswer((_) => Stream.value(const Ok(testUser)));
     when(
       () => getPaymentMethods(any()),
     ).thenAnswer((_) async => const Ok([cash, visa]));
   });
 
-  CheckoutBloc build() => CheckoutBloc(getPaymentMethods, requestRide);
+  CheckoutBloc build() =>
+      CheckoutBloc(getPaymentMethods, requestRide, watchAuthState);
 
   test('starts idle with cash', () {
     expect(build().state, const CheckoutState());
@@ -186,6 +196,54 @@ void main() {
               as RideRequest;
       expect(request.paymentMethod, visa);
     },
+  );
+
+  blocTest<CheckoutBloc, CheckoutState>(
+    'the request carries the signed-in user as the rider',
+    setUp: () =>
+        when(() => requestRide(any())).thenAnswer((_) async => Ok(sampleRide)),
+    build: build,
+    act: (bloc) => bloc.add(confirmed),
+    verify: (_) {
+      final request =
+          verify(() => requestRide(captureAny())).captured.single
+              as RideRequest;
+      expect(request.riderId, testUser.uid);
+    },
+  );
+
+  blocTest<CheckoutBloc, CheckoutState>(
+    'no signed-in user fails without requesting a ride',
+    setUp: () => when(
+      () => watchAuthState(any()),
+    ).thenAnswer((_) => Stream.value(const Ok(null))),
+    build: build,
+    act: (bloc) => bloc.add(confirmed),
+    expect: () => const [
+      CheckoutState(submitStatus: CheckoutSubmitStatus.submitting),
+      CheckoutState(
+        submitStatus: CheckoutSubmitStatus.failure,
+        failure: AuthFailure(),
+      ),
+    ],
+    verify: (_) => verifyNever(() => requestRide(any())),
+  );
+
+  blocTest<CheckoutBloc, CheckoutState>(
+    'an auth error fails without requesting a ride',
+    setUp: () => when(
+      () => watchAuthState(any()),
+    ).thenAnswer((_) => Stream.value(const Err(NetworkFailure()))),
+    build: build,
+    act: (bloc) => bloc.add(confirmed),
+    expect: () => const [
+      CheckoutState(submitStatus: CheckoutSubmitStatus.submitting),
+      CheckoutState(
+        submitStatus: CheckoutSubmitStatus.failure,
+        failure: NetworkFailure(),
+      ),
+    ],
+    verify: (_) => verifyNever(() => requestRide(any())),
   );
 
   blocTest<CheckoutBloc, CheckoutState>(

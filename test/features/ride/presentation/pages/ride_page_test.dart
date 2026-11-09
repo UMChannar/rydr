@@ -81,6 +81,7 @@ void main() {
       Ok(
         Ride(
           id: sampleRideId,
+          riderId: sampleRiderId,
           status: RideStatus.requested,
           pickup: sampleRide.pickup,
           dropoff: sampleRide.dropoff,

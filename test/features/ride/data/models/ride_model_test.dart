@@ -20,6 +20,7 @@ void main() {
   test('a card ride keeps its brand and last four digits', () {
     final ride = Ride(
       id: sampleRide.id,
+      riderId: sampleRide.riderId,
       status: RideStatus.cancelledByDriver,
       pickup: sampleRide.pickup,
       dropoff: sampleRide.dropoff,
@@ -47,6 +48,7 @@ void main() {
     final map = RideModel.fromEntity(sampleRide).toMap();
 
     expect(map.containsKey('id'), isFalse);
+    expect(map['riderId'], sampleRiderId);
     expect((map['fare']! as Map<String, Object?>)['total'], 52000);
     expect(map['status'], 'requested');
     expect(map['paymentMethod'], {'type': 'cash'});
@@ -80,6 +82,7 @@ void main() {
     for (final MapEntry(:key, :value) in stored.entries) {
       final ride = Ride(
         id: sampleRide.id,
+        riderId: sampleRide.riderId,
         status: key,
         pickup: sampleRide.pickup,
         dropoff: sampleRide.dropoff,
@@ -110,6 +113,7 @@ void main() {
             [1.0, 2.0],
           ],
         },
+      'missing rider': () => doc()..remove('riderId'),
       'missing fare': () => doc()..remove('fare'),
       'unknown payment': () => doc()..['paymentMethod'] = {'type': 'gold'},
       'money as text': () =>

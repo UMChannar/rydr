@@ -1,7 +1,9 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/usecase/usecase.dart';
+import 'package:rydr/features/auth/domain/usecases/watch_auth_state.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/usecases/get_payment_methods.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
@@ -13,7 +15,7 @@ import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
 /// RideOptionsBloc, which keeps the quotes; this bloc owns how the rider pays
 /// and the submit.
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
-  CheckoutBloc(this._getPaymentMethods, this._requestRide)
+  CheckoutBloc(this._getPaymentMethods, this._requestRide, this._watchAuthState)
     : super(const CheckoutState()) {
     // restartable: a retry replaces a load still in flight.
     on<CheckoutStarted>(_onStarted, transformer: restartable());
@@ -25,6 +27,10 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
 
   final GetPaymentMethods _getPaymentMethods;
   final RequestRide _requestRide;
+
+  /// Auth's domain use case: the signed-in user, without booking reaching
+  /// into auth's data or presentation layers.
+  final WatchAuthState _watchAuthState;
 
   Future<void> _onStarted(
     CheckoutStarted event,
@@ -62,8 +68,27 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     Emitter<CheckoutState> emit,
   ) async {
     emit(state.copyWith(submitStatus: CheckoutSubmitStatus.submitting));
+    // The stream emits the current user as soon as it is listened to.
+    final auth = await _watchAuthState(const NoParams()).first;
+    final rider = switch (auth) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    if (rider == null) {
+      emit(
+        state.copyWith(
+          submitStatus: CheckoutSubmitStatus.failure,
+          failure: switch (auth) {
+            Err(:final failure) => failure,
+            Ok() => const AuthFailure(),
+          },
+        ),
+      );
+      return;
+    }
     final result = await _requestRide(
       RideRequest(
+        riderId: rider.uid,
         pickup: event.pickup,
         dropoff: event.dropoff,
         rideType: event.option.type,

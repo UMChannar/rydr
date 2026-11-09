@@ -18,6 +18,7 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 class RideModel extends Equatable {
   const RideModel({
     required this.id,
+    required this.riderId,
     required this.status,
     required this.pickup,
     required this.dropoff,
@@ -35,6 +36,7 @@ class RideModel extends Equatable {
     required DateTime requestedAt,
   }) => RideModel(
     id: id,
+    riderId: request.riderId,
     status: RideStatus.requested,
     pickup: request.pickup,
     dropoff: request.dropoff,
@@ -50,6 +52,7 @@ class RideModel extends Equatable {
     try {
       return RideModel(
         id: id,
+        riderId: map['riderId']! as String,
         status: _statusFromStored(map['status']! as String),
         pickup: _placeFromMap(map['pickup']! as Map<String, Object?>),
         dropoff: _placeFromMap(map['dropoff']! as Map<String, Object?>),
@@ -71,6 +74,7 @@ class RideModel extends Equatable {
 
   factory RideModel.fromEntity(Ride ride) => RideModel(
     id: ride.id,
+    riderId: ride.riderId,
     status: ride.status,
     pickup: ride.pickup,
     dropoff: ride.dropoff,
@@ -82,6 +86,7 @@ class RideModel extends Equatable {
   );
 
   final String id;
+  final String riderId;
   final RideStatus status;
   final Place pickup;
   final Place dropoff;
@@ -92,6 +97,7 @@ class RideModel extends Equatable {
   final int requestedAtMs;
 
   Map<String, Object?> toMap() => {
+    'riderId': riderId,
     'status': _statusToStored(status),
     'pickup': _placeToMap(pickup),
     'dropoff': _placeToMap(dropoff),
@@ -125,6 +131,7 @@ class RideModel extends Equatable {
 
   Ride toEntity() => Ride(
     id: id,
+    riderId: riderId,
     status: status,
     pickup: pickup,
     dropoff: dropoff,
@@ -141,6 +148,7 @@ class RideModel extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    riderId,
     status,
     pickup,
     dropoff,

@@ -9,6 +9,7 @@ import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 /// how they pay.
 final class RideRequest extends Equatable {
   const RideRequest({
+    required this.riderId,
     required this.pickup,
     required this.dropoff,
     required this.rideType,
@@ -17,6 +18,8 @@ final class RideRequest extends Equatable {
     required this.paymentMethod,
   });
 
+  /// The signed-in user making the request.
+  final String riderId;
   final Place pickup;
   final Place dropoff;
   final RideType rideType;
@@ -26,6 +29,7 @@ final class RideRequest extends Equatable {
 
   @override
   List<Object?> get props => [
+    riderId,
     pickup,
     dropoff,
     rideType,
@@ -34,7 +38,7 @@ final class RideRequest extends Equatable {
     paymentMethod,
   ];
 
-  /// Omits the trip on purpose: places are personal data.
+  /// Omits the rider and trip on purpose: they are personal data.
   @override
   String toString() => 'RideRequest(redacted)';
 }
