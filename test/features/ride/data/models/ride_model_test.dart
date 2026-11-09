@@ -56,11 +56,60 @@ void main() {
     );
   });
 
+  test('the route is stored as one polyline6 string', () {
+    final route =
+        RideModel.fromEntity(sampleRide).toMap()['route']!
+            as Map<String, Object?>;
+
+    expect(route['points'], isA<String>());
+  });
+
+  test('every status is stored in snake_case and reads back', () {
+    const stored = {
+      RideStatus.requested: 'requested',
+      RideStatus.accepted: 'accepted',
+      RideStatus.driverArriving: 'driver_arriving',
+      RideStatus.driverArrived: 'driver_arrived',
+      RideStatus.inProgress: 'in_progress',
+      RideStatus.completed: 'completed',
+      RideStatus.cancelledByRider: 'cancelled_by_rider',
+      RideStatus.cancelledByDriver: 'cancelled_by_driver',
+      RideStatus.noDriverFound: 'no_driver_found',
+    };
+    expect(stored.keys, unorderedEquals(RideStatus.values));
+    for (final MapEntry(:key, :value) in stored.entries) {
+      final ride = Ride(
+        id: sampleRide.id,
+        status: key,
+        pickup: sampleRide.pickup,
+        dropoff: sampleRide.dropoff,
+        rideType: sampleRide.rideType,
+        route: sampleRide.route,
+        fare: sampleRide.fare,
+        paymentMethod: sampleRide.paymentMethod,
+        requestedAt: sampleRide.requestedAt,
+      );
+
+      expect(RideModel.fromEntity(ride).toMap()['status'], value);
+      expect(roundTrip(ride).toEntity().status, key);
+    }
+  });
+
   group('a malformed document throws a ServerException', () {
     Map<String, Object?> doc() => RideModel.fromEntity(sampleRide).toMap();
 
     final cases = <String, Map<String, Object?> Function()>{
       'unknown status': () => doc()..['status'] = 'teleported',
+      'camelCase status': () => doc()..['status'] = 'driverArriving',
+      'invalid polyline': () =>
+          doc()..['route'] = {...(doc()['route']! as Map), 'points': '_'},
+      'points as nested lists': () => doc()
+        ..['route'] = {
+          ...(doc()['route']! as Map),
+          'points': [
+            [1.0, 2.0],
+          ],
+        },
       'missing fare': () => doc()..remove('fare'),
       'unknown payment': () => doc()..['paymentMethod'] = {'type': 'gold'},
       'money as text': () =>

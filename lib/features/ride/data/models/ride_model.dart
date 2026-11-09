@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/core/utils/polyline_decoder.dart';
+import 'package:rydr/core/utils/polyline_encoder.dart';
 import 'package:rydr/features/booking/domain/entities/fare_breakdown.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
@@ -48,7 +50,7 @@ class RideModel extends Equatable {
     try {
       return RideModel(
         id: id,
-        status: RideStatus.values.byName(map['status']! as String),
+        status: _statusFromStored(map['status']! as String),
         pickup: _placeFromMap(map['pickup']! as Map<String, Object?>),
         dropoff: _placeFromMap(map['dropoff']! as Map<String, Object?>),
         rideType: RideType.values.byName(map['rideType']! as String),
@@ -90,16 +92,15 @@ class RideModel extends Equatable {
   final int requestedAtMs;
 
   Map<String, Object?> toMap() => {
-    'status': status.name,
+    'status': _statusToStored(status),
     'pickup': _placeToMap(pickup),
     'dropoff': _placeToMap(dropoff),
     'rideType': rideType.name,
     'route': {
       'distanceMeters': route.distanceMeters,
       'durationSeconds': route.durationSeconds,
-      'points': [
-        for (final point in route.points) [point.latitude, point.longitude],
-      ],
+      // One string: Firestore rejects arrays nested in arrays.
+      'points': PolylineEncoder.encode(route.points),
     },
     'fare': {
       'baseFare': fare.baseFare,
@@ -174,16 +175,30 @@ class RideModel extends Equatable {
   static TripRoute _routeFromMap(Map<String, Object?> map) => TripRoute(
     distanceMeters: map['distanceMeters']! as int,
     durationSeconds: map['durationSeconds']! as int,
-    points: [
-      for (final point in map['points']! as List<Object?>)
-        _pointFromList(point! as List<Object?>),
-    ],
+    points: PolylineDecoder.decode(map['points']! as String),
   );
 
-  static Coordinates _pointFromList(List<Object?> point) => Coordinates(
-    (point[0]! as num).toDouble(),
-    (point[1]! as num).toDouble(),
-  );
+  // Explicit, so renaming an enum value can never change stored documents.
+  static const _storedStatuses = {
+    RideStatus.requested: 'requested',
+    RideStatus.accepted: 'accepted',
+    RideStatus.driverArriving: 'driver_arriving',
+    RideStatus.driverArrived: 'driver_arrived',
+    RideStatus.inProgress: 'in_progress',
+    RideStatus.completed: 'completed',
+    RideStatus.cancelledByRider: 'cancelled_by_rider',
+    RideStatus.cancelledByDriver: 'cancelled_by_driver',
+    RideStatus.noDriverFound: 'no_driver_found',
+  };
+
+  static String _statusToStored(RideStatus status) => _storedStatuses[status]!;
+
+  static RideStatus _statusFromStored(String stored) {
+    for (final MapEntry(:key, :value) in _storedStatuses.entries) {
+      if (value == stored) return key;
+    }
+    throw const ServerException('Unknown ride status');
+  }
 
   static FareBreakdown _fareFromMap(Map<String, Object?> map) => FareBreakdown(
     baseFare: map['baseFare']! as int,
