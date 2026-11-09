@@ -1225,6 +1225,39 @@
   "@rideOptionsLoadingSemantics": {
     "description": "Screen reader label of the ride options skeleton."
   },
+  "paymentMethodRowSemantics": "Payment method, {method}",
+  "@paymentMethodRowSemantics": {
+    "description": "Screen reader label of the payment row in the trip sheet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMethodChangeHint": "change payment method",
+  "@paymentMethodChangeHint": {
+    "description": "Screen reader hint for what tapping the payment row does."
+  },
+  "paymentMethodSheetTitle": "Payment",
+  "@paymentMethodSheetTitle": {
+    "description": "Title of the payment method picker sheet."
+  },
+  "paymentMethodCashDetail": "Pay the driver at drop-off",
+  "@paymentMethodCashDetail": {
+    "description": "Subtitle of the cash option in the payment picker."
+  },
+  "paymentMethodCardDetail": "Demo card · no real charge",
+  "@paymentMethodCardDetail": {
+    "description": "Subtitle of a saved card in the payment picker."
+  },
+  "paymentMethodSheetDone": "Done",
+  "@paymentMethodSheetDone": {
+    "description": "Button that closes the payment picker sheet."
+  },
+  "paymentMethodsLoadingSemantics": "Loading payment methods",
+  "@paymentMethodsLoadingSemantics": {
+    "description": "Screen reader label of the payment methods skeleton."
+  },
   "fareAmount": "Rs {amount}",
   "@fareAmount": {
     "description": "A money amount in rupees.",

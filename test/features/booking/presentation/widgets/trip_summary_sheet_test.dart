@@ -550,7 +550,7 @@ void main() {
       expect(find.text('Economy'), findsOneWidget);
       expect(find.text('Comfort'), findsNothing);
       expect(find.text('Choose a ride'), findsNothing);
-      expect(find.text('6.4 km · 18 min'), findsOneWidget);
+      expect(find.text('6.4 km · 18 min'), findsNothing);
       expect(find.text('Confirm Economy · Rs 520'), findsOneWidget);
     });
 

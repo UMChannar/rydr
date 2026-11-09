@@ -7,6 +7,7 @@ import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
@@ -52,7 +53,9 @@ class BookingScope extends StatelessWidget {
         // Hears trips only through the listener below; BookingBloc starts
         // empty here, so there is nothing to replay.
         BlocProvider(create: (_) => sl<RideOptionsBloc>()),
-        BlocProvider(create: (_) => sl<CheckoutBloc>()),
+        BlocProvider(
+          create: (_) => sl<CheckoutBloc>()..add(const CheckoutStarted()),
+        ),
         BlocProvider(
           create: (_) =>
               sl<PlaceShortcutsBloc>()

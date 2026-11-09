@@ -1635,6 +1635,48 @@ abstract class AppLocalizations {
   /// **'Loading ride options'**
   String get rideOptionsLoadingSemantics;
 
+  /// Screen reader label of the payment row in the trip sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method, {method}'**
+  String paymentMethodRowSemantics(String method);
+
+  /// Screen reader hint for what tapping the payment row does.
+  ///
+  /// In en, this message translates to:
+  /// **'change payment method'**
+  String get paymentMethodChangeHint;
+
+  /// Title of the payment method picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentMethodSheetTitle;
+
+  /// Subtitle of the cash option in the payment picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the driver at drop-off'**
+  String get paymentMethodCashDetail;
+
+  /// Subtitle of a saved card in the payment picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo card · no real charge'**
+  String get paymentMethodCardDetail;
+
+  /// Button that closes the payment picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get paymentMethodSheetDone;
+
+  /// Screen reader label of the payment methods skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading payment methods'**
+  String get paymentMethodsLoadingSemantics;
+
   /// A money amount in rupees.
   ///
   /// In en, this message translates to:

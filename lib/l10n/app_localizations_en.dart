@@ -911,6 +911,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideOptionsLoadingSemantics => 'Loading ride options';
 
   @override
+  String paymentMethodRowSemantics(String method) {
+    return 'Payment method, $method';
+  }
+
+  @override
+  String get paymentMethodChangeHint => 'change payment method';
+
+  @override
+  String get paymentMethodSheetTitle => 'Payment';
+
+  @override
+  String get paymentMethodCashDetail => 'Pay the driver at drop-off';
+
+  @override
+  String get paymentMethodCardDetail => 'Demo card · no real charge';
+
+  @override
+  String get paymentMethodSheetDone => 'Done';
+
+  @override
+  String get paymentMethodsLoadingSemantics => 'Loading payment methods';
+
+  @override
   String fareAmount(int amount) {
     final intl.NumberFormat amountNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

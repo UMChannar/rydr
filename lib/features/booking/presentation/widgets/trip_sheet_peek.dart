@@ -8,10 +8,9 @@ import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart'
 import 'package:rydr/features/booking/presentation/widgets/ride_option_card.dart';
 import 'package:rydr/features/booking/presentation/widgets/ride_options_message.dart';
 import 'package:rydr/features/booking/presentation/widgets/ride_options_skeleton.dart';
-import 'package:rydr/features/booking/presentation/widgets/route_stats_line.dart';
 
-/// The collapsed body of the trip sheet: the route stats and only the
-/// selected ride type. Tapping the card opens the full list ([onExpand]).
+/// The collapsed body of the trip sheet: only the selected ride type. The
+/// route stats live in the expanded view. Tapping the card opens the full list ([onExpand]).
 class TripSheetPeek extends StatelessWidget {
   const TripSheetPeek({super.key, required this.onExpand});
 
@@ -62,7 +61,6 @@ class TripSheetPeek extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const RouteStatsLine(topPadding: AppSpacing.xs),
               // The progress bar lives in the gap, so refreshing never
               // changes the height of the peek.
               SizedBox(

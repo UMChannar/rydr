@@ -8,6 +8,7 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/draggable_sheet_extensions.dart';
 import 'package:rydr/core/widgets/measure_size.dart';
 import 'package:rydr/features/booking/presentation/widgets/confirm_ride_button.dart';
+import 'package:rydr/features/booking/presentation/widgets/payment_method_row.dart';
 import 'package:rydr/features/booking/presentation/widgets/trip_sheet_details.dart';
 import 'package:rydr/features/booking/presentation/widgets/trip_sheet_header.dart';
 import 'package:rydr/features/booking/presentation/widgets/trip_sheet_peek.dart';
@@ -220,7 +221,17 @@ class _TripSummarySheetState extends State<TripSummarySheet> {
                         AppSpacing.xl,
                         AppSpacing.md,
                       ),
-                      child: ConfirmRideButton(),
+                      // Part of the measured footer, so the collapsed height
+                      // and the camera fit include the payment row.
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PaymentMethodRow(),
+                          SizedBox(height: AppSpacing.sm),
+                          ConfirmRideButton(),
+                        ],
+                      ),
                     ),
                   ),
                 ),
