@@ -35,7 +35,10 @@ class RideView extends StatelessWidget {
       builder: (context, isActive) => PopScope(
         canPop: !isActive,
         child: Scaffold(
-          appBar: AppBar(automaticallyImplyLeading: !isActive),
+          appBar: AppBar(
+            automaticallyImplyLeading: !isActive,
+            title: Text(l10n.rideScreenTitle),
+          ),
           body: BlocBuilder<RideBloc, RideState>(
             builder: (context, state) => switch (state) {
               RideState(status: RideViewStatus.failure, :final failure) =>

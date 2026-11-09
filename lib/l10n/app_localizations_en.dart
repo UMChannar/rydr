@@ -867,6 +867,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideOptionsConfirmIdle => 'Confirm ride';
 
   @override
+  String get rideScreenTitle => 'Your ride';
+
+  @override
+  String get rideSearchingProgressLabel => 'Searching for a driver';
+
+  @override
   String get rideRequestedTitle => 'Looking for a driver';
 
   @override

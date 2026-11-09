@@ -1557,6 +1557,18 @@ abstract class AppLocalizations {
   /// **'Confirm ride'**
   String get rideOptionsConfirmIdle;
 
+  /// Title of the ride screen app bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ride'**
+  String get rideScreenTitle;
+
+  /// Screen reader label of the progress bar while the ride waits for a driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for a driver'**
+  String get rideSearchingProgressLabel;
+
   /// Heading of the ride screen while the request waits for a driver.
   ///
   /// In en, this message translates to:

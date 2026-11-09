@@ -25,7 +25,9 @@ class RideRequestedView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const LinearProgressIndicator(),
+            LinearProgressIndicator(
+              semanticsLabel: l10n.rideSearchingProgressLabel,
+            ),
             const SizedBox(height: AppSpacing.xl),
             Semantics(
               header: true,

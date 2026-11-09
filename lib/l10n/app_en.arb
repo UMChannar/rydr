@@ -1165,6 +1165,14 @@
   "@rideOptionsConfirmIdle": {
     "description": "Label of the confirm button while no fare is available yet."
   },
+  "rideScreenTitle": "Your ride",
+  "@rideScreenTitle": {
+    "description": "Title of the ride screen app bar."
+  },
+  "rideSearchingProgressLabel": "Searching for a driver",
+  "@rideSearchingProgressLabel": {
+    "description": "Screen reader label of the progress bar while the ride waits for a driver."
+  },
   "rideRequestedTitle": "Looking for a driver",
   "@rideRequestedTitle": {
     "description": "Heading of the ride screen while the request waits for a driver."

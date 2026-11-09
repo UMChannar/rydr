@@ -68,6 +68,8 @@ void main() {
     await pump(tester);
     await deliver(tester, Ok(sampleRide));
 
+    expect(find.text('Your ride'), findsOneWidget);
+    expect(find.bySemanticsLabel('Searching for a driver'), findsOneWidget);
     expect(find.text('Looking for a driver'), findsOneWidget);
     expect(find.text('Centaurus Mall'), findsOneWidget);
     expect(find.text('Faisal Mosque'), findsOneWidget);
