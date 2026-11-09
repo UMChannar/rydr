@@ -8,8 +8,6 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 class RideLoadingView extends StatelessWidget {
   const RideLoadingView({super.key});
 
-  static const double _cardHeight = 180;
-
   @override
   Widget build(BuildContext context) {
     final raised = context.appColors.raised;
@@ -45,7 +43,7 @@ class RideLoadingView extends StatelessWidget {
                 decoration: block(AppRadius.lg),
                 child: const SizedBox(
                   width: double.infinity,
-                  height: _cardHeight,
+                  height: AppSizes.rideSummarySkeleton,
                 ),
               ),
             ],
