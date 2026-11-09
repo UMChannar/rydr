@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/booking/domain/entities/fare_breakdown.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
@@ -36,6 +37,13 @@ class MockRideOptionsBloc extends MockBloc<RideOptionsEvent, RideOptionsState>
 
 class MockCheckoutBloc extends MockBloc<CheckoutEvent, CheckoutState>
     implements CheckoutBloc {}
+
+/// A checkout with nothing submitted, for screens that only show the button.
+MockCheckoutBloc idleCheckout() {
+  final checkout = MockCheckoutBloc();
+  when(() => checkout.state).thenReturn(const CheckoutState());
+  return checkout;
+}
 
 FareBreakdown _fare(int rupees) => FareBreakdown(
   baseFare: 0,

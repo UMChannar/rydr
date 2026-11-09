@@ -33,6 +33,7 @@ import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_state.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
@@ -173,6 +174,7 @@ void main() {
       ..registerSingleton<Clock>(FakeClock())
       ..registerFactory<BookingBloc>(() => bookingBloc)
       ..registerFactory<RideOptionsBloc>(() => rideOptionsBloc)
+      ..registerFactory<CheckoutBloc>(idleCheckout)
       ..registerFactory<PlaceShortcutsBloc>(() => shortcutsBloc)
       ..registerFactory<LocationBloc>(() => locationBloc)
       ..registerFactory<NearbyDriversBloc>(() => nearbyBloc)
