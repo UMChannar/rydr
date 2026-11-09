@@ -5,6 +5,7 @@ import 'package:rydr/features/ride/data/repositories/ride_repository_impl.dart';
 import 'package:rydr/features/ride/domain/repositories/ride_repository.dart';
 import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_ride.dart';
+import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 void registerRideFeature(GetIt sl) {
@@ -21,5 +22,6 @@ void registerRideFeature(GetIt sl) {
       ),
     )
     ..registerLazySingleton(() => RequestRide(sl()))
-    ..registerLazySingleton(() => WatchRide(sl()));
+    ..registerLazySingleton(() => WatchRide(sl()))
+    ..registerFactory(() => RideBloc(sl()));
 }
