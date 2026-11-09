@@ -1,6 +1,9 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/usecase/usecase.dart';
+import 'package:rydr/features/booking/domain/entities/payment_method.dart';
+import 'package:rydr/features/booking/domain/usecases/get_payment_methods.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_state.dart';
 import 'package:rydr/features/ride/domain/entities/ride_request.dart';
@@ -10,13 +13,49 @@ import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
 /// RideOptionsBloc, which keeps the quotes; this bloc owns how the rider pays
 /// and the submit.
 class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
-  CheckoutBloc(this._requestRide) : super(const CheckoutState()) {
+  CheckoutBloc(this._getPaymentMethods, this._requestRide)
+    : super(const CheckoutState()) {
+    // restartable: a retry replaces a load still in flight.
+    on<CheckoutStarted>(_onStarted, transformer: restartable());
+    on<PaymentMethodSelected>(_onPaymentSelected);
     // droppable: taps that arrive while a request is in flight are ignored,
     // so a fast double tap books one ride.
     on<CheckoutConfirmed>(_onConfirmed, transformer: droppable());
   }
 
+  final GetPaymentMethods _getPaymentMethods;
   final RequestRide _requestRide;
+
+  Future<void> _onStarted(
+    CheckoutStarted event,
+    Emitter<CheckoutState> emit,
+  ) async {
+    emit(state.copyWith(methodsStatus: PaymentMethodsStatus.loading));
+    final result = await _getPaymentMethods(const NoParams());
+    emit(switch (result) {
+      Ok(:final value) => state.copyWith(
+        paymentMethods: value,
+        methodsStatus: PaymentMethodsStatus.success,
+        // A choice that is no longer offered falls back to the first method.
+        selectedPayment: value.contains(state.selectedPayment)
+            ? state.selectedPayment
+            : value.firstOrNull ?? const CashPayment(),
+      ),
+      Err(:final failure) => state.copyWith(
+        methodsStatus: PaymentMethodsStatus.failure,
+        methodsFailure: failure,
+      ),
+    });
+  }
+
+  void _onPaymentSelected(
+    PaymentMethodSelected event,
+    Emitter<CheckoutState> emit,
+  ) {
+    // The request in flight already carries the old choice.
+    if (state.isSubmitting) return;
+    emit(state.copyWith(selectedPayment: event.method));
+  }
 
   Future<void> _onConfirmed(
     CheckoutConfirmed event,

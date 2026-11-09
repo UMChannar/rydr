@@ -1,10 +1,29 @@
 import 'package:equatable/equatable.dart';
+import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/ride_option.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 
 sealed class CheckoutEvent extends Equatable {
   const CheckoutEvent();
+}
+
+/// The rider area opened, or the rider retried: load the payment methods.
+final class CheckoutStarted extends CheckoutEvent {
+  const CheckoutStarted();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// The rider picked how to pay.
+final class PaymentMethodSelected extends CheckoutEvent {
+  const PaymentMethodSelected(this.method);
+
+  final PaymentMethod method;
+
+  @override
+  List<Object?> get props => [method];
 }
 
 /// The rider tapped Confirm. Carries the trip and fare exactly as the screen
