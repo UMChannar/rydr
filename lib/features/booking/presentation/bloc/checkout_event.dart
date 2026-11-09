@@ -1,0 +1,27 @@
+import 'package:equatable/equatable.dart';
+import 'package:rydr/features/booking/domain/entities/place.dart';
+import 'package:rydr/features/booking/domain/entities/ride_option.dart';
+import 'package:rydr/features/booking/domain/entities/trip_route.dart';
+
+sealed class CheckoutEvent extends Equatable {
+  const CheckoutEvent();
+}
+
+/// The rider tapped Confirm. Carries the trip and fare exactly as the screen
+/// showed them, read from the sibling blocs at tap time.
+final class CheckoutConfirmed extends CheckoutEvent {
+  const CheckoutConfirmed({
+    required this.pickup,
+    required this.dropoff,
+    required this.option,
+    required this.route,
+  });
+
+  final Place pickup;
+  final Place dropoff;
+  final RideOption option;
+  final TripRoute route;
+
+  @override
+  List<Object?> get props => [pickup, dropoff, option, route];
+}

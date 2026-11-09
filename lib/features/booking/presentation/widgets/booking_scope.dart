@@ -4,12 +4,13 @@ import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/ride_options_event.dart';
 
-/// Provides the trip draft, its ride options and the saved places to
+/// Provides the trip draft, its ride options, checkout and the saved places to
 /// everything in the rider area, so the home screen, search and map pick
 /// share one trip. Signing out leaves the area, which closes these blocs.
 class BookingScope extends StatelessWidget {
@@ -32,6 +33,7 @@ class BookingScope extends StatelessWidget {
         // Hears trips only through the listener below; BookingBloc starts
         // empty here, so there is nothing to replay.
         BlocProvider(create: (_) => sl<RideOptionsBloc>()),
+        BlocProvider(create: (_) => sl<CheckoutBloc>()),
         BlocProvider(
           create: (_) =>
               sl<PlaceShortcutsBloc>()

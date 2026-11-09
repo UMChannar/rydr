@@ -37,6 +37,7 @@ import 'package:rydr/features/booking/domain/usecases/search_places.dart';
 import 'package:rydr/features/booking/domain/usecases/watch_recent_places.dart';
 import 'package:rydr/features/booking/domain/usecases/watch_saved_places.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/pick_on_map_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_search_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
@@ -120,6 +121,7 @@ void registerBookingFeature(GetIt sl, {required bool demoMode}) {
     ..registerLazySingleton(() => AddRecentPlace(sl()))
     ..registerFactory(() => BookingBloc(sl(), sl(), sl()))
     ..registerFactory(() => RideOptionsBloc(sl()))
+    ..registerFactory(() => CheckoutBloc(sl()))
     ..registerFactory(() => PlaceSearchBloc(sl()))
     ..registerFactory(() => PlaceShortcutsBloc(sl(), sl()))
     ..registerFactory(() => PickOnMapBloc(sl()));
