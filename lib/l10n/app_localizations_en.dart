@@ -867,8 +867,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideOptionsConfirmIdle => 'Confirm ride';
 
   @override
-  String get rideOptionsConfirmComingNext =>
-      'Requesting a ride arrives in the next update.';
+  String get rideRequestedTitle => 'Looking for a driver';
+
+  @override
+  String get rideRequestedMessage =>
+      'We\'ll let you know as soon as a driver accepts your ride.';
+
+  @override
+  String get rideLoadingSemantics => 'Loading your ride';
+
+  @override
+  String get rideNotFoundTitle => 'Ride not found';
+
+  @override
+  String get rideNotFoundMessage => 'This ride is no longer available.';
+
+  @override
+  String get rideBackToHome => 'Back to home';
+
+  @override
+  String paymentMethodSavedCard(String brand, String last4) {
+    return '$brand •••• $last4';
+  }
 
   @override
   String get tripSheetExpand => 'Show trip details and all rides';

@@ -1557,11 +1557,47 @@ abstract class AppLocalizations {
   /// **'Confirm ride'**
   String get rideOptionsConfirmIdle;
 
-  /// Snackbar shown when confirming a ride before requests exist.
+  /// Heading of the ride screen while the request waits for a driver.
   ///
   /// In en, this message translates to:
-  /// **'Requesting a ride arrives in the next update.'**
-  String get rideOptionsConfirmComingNext;
+  /// **'Looking for a driver'**
+  String get rideRequestedTitle;
+
+  /// Body of the ride screen while the request waits for a driver.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll let you know as soon as a driver accepts your ride.'**
+  String get rideRequestedMessage;
+
+  /// Screen reader label while the ride screen loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your ride'**
+  String get rideLoadingSemantics;
+
+  /// Heading shown when the ride on the ride screen does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride not found'**
+  String get rideNotFoundTitle;
+
+  /// Body shown when the ride on the ride screen does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'This ride is no longer available.'**
+  String get rideNotFoundMessage;
+
+  /// Button that leaves the ride screen for the rider home.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get rideBackToHome;
+
+  /// A saved card, by brand and last four digits.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} •••• {last4}'**
+  String paymentMethodSavedCard(String brand, String last4);
 
   /// Screen reader label of the trip sheet handle while the sheet is collapsed.
   ///

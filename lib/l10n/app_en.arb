@@ -1165,9 +1165,41 @@
   "@rideOptionsConfirmIdle": {
     "description": "Label of the confirm button while no fare is available yet."
   },
-  "rideOptionsConfirmComingNext": "Requesting a ride arrives in the next update.",
-  "@rideOptionsConfirmComingNext": {
-    "description": "Snackbar shown when confirming a ride before requests exist."
+  "rideRequestedTitle": "Looking for a driver",
+  "@rideRequestedTitle": {
+    "description": "Heading of the ride screen while the request waits for a driver."
+  },
+  "rideRequestedMessage": "We'll let you know as soon as a driver accepts your ride.",
+  "@rideRequestedMessage": {
+    "description": "Body of the ride screen while the request waits for a driver."
+  },
+  "rideLoadingSemantics": "Loading your ride",
+  "@rideLoadingSemantics": {
+    "description": "Screen reader label while the ride screen loads."
+  },
+  "rideNotFoundTitle": "Ride not found",
+  "@rideNotFoundTitle": {
+    "description": "Heading shown when the ride on the ride screen does not exist."
+  },
+  "rideNotFoundMessage": "This ride is no longer available.",
+  "@rideNotFoundMessage": {
+    "description": "Body shown when the ride on the ride screen does not exist."
+  },
+  "rideBackToHome": "Back to home",
+  "@rideBackToHome": {
+    "description": "Button that leaves the ride screen for the rider home."
+  },
+  "paymentMethodSavedCard": "{brand} •••• {last4}",
+  "@paymentMethodSavedCard": {
+    "description": "A saved card, by brand and last four digits.",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "last4": {
+        "type": "String"
+      }
+    }
   },
   "tripSheetExpand": "Show trip details and all rides",
   "@tripSheetExpand": {
