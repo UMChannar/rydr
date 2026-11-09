@@ -1,0 +1,51 @@
+import 'package:equatable/equatable.dart';
+import 'package:rydr/features/booking/domain/entities/fare_breakdown.dart';
+import 'package:rydr/features/booking/domain/entities/payment_method.dart';
+import 'package:rydr/features/booking/domain/entities/place.dart';
+import 'package:rydr/features/booking/domain/entities/trip_route.dart';
+import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+
+/// A ride the rider requested, as the backend knows it. [fare] is in paisa.
+final class Ride extends Equatable {
+  const Ride({
+    required this.id,
+    required this.status,
+    required this.pickup,
+    required this.dropoff,
+    required this.rideType,
+    required this.route,
+    required this.fare,
+    required this.paymentMethod,
+    required this.requestedAt,
+  });
+
+  final String id;
+  final RideStatus status;
+  final Place pickup;
+  final Place dropoff;
+  final RideType rideType;
+  final TripRoute route;
+  final FareBreakdown fare;
+  final PaymentMethod paymentMethod;
+
+  /// When the rider confirmed, in UTC.
+  final DateTime requestedAt;
+
+  @override
+  List<Object?> get props => [
+    id,
+    status,
+    pickup,
+    dropoff,
+    rideType,
+    route,
+    fare,
+    paymentMethod,
+    requestedAt,
+  ];
+
+  /// Keeps only what is safe to log: the trip and payment are personal data.
+  @override
+  String toString() => 'Ride(${status.name})';
+}

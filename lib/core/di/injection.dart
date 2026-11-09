@@ -23,6 +23,7 @@ import 'package:rydr/features/auth/auth_injection.dart';
 import 'package:rydr/features/booking/booking_injection.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/profile/profile_injection.dart';
+import 'package:rydr/features/ride/ride_injection.dart';
 import 'package:rydr/features/rider_home/rider_home_injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
@@ -80,4 +81,5 @@ Future<void> configureDependencies({
   registerOnboardingFeature(sl);
   registerBookingFeature(sl, demoMode: Env.demoMode);
   registerRiderHomeFeature(sl);
+  registerRideFeature(sl);
 }
