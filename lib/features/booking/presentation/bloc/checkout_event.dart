@@ -26,6 +26,15 @@ final class PaymentMethodSelected extends CheckoutEvent {
   List<Object?> get props => [method];
 }
 
+/// The requested ride has been opened: forget it, so the submit state cannot
+/// open it again. The payment choice stays.
+final class CheckoutReset extends CheckoutEvent {
+  const CheckoutReset();
+
+  @override
+  List<Object?> get props => [];
+}
+
 /// The rider tapped Confirm. Carries the trip and fare exactly as the screen
 /// showed them, read from the sibling blocs at tap time.
 final class CheckoutConfirmed extends CheckoutEvent {

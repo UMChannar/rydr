@@ -13,6 +13,7 @@ import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/place_shortcuts_event.dart';
@@ -46,15 +47,16 @@ void main() {
     coordinates: blueArea,
   );
 
-  setUpAll(
-    () => registerFallbackValue(
+  setUpAll(() {
+    registerFallbackValue(
       const RideOptionsTripChanged(
         pickup: null,
         dropoff: null,
         pickupFollowsGps: true,
       ),
-    ),
-  );
+    );
+    registerFallbackValue(const BookingCleared());
+  });
 
   setUp(() async {
     await sl.reset();
@@ -201,6 +203,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ride $sampleRideId'), findsOneWidget);
+    });
+
+    testWidgets('a created ride clears the trip and the submit state', (
+      tester,
+    ) async {
+      await pumpRouted(tester);
+
+      checkoutEmissions.add(
+        CheckoutState(
+          submitStatus: CheckoutSubmitStatus.success,
+          requestedRide: sampleRide,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      verify(() => booking.add(const BookingCleared())).called(1);
+      verify(() => checkout.add(const CheckoutReset())).called(1);
+    });
+
+    testWidgets('a failed request keeps the trip', (tester) async {
+      await pumpRouted(tester);
+
+      checkoutEmissions.add(
+        const CheckoutState(
+          submitStatus: CheckoutSubmitStatus.failure,
+          failure: NetworkFailure(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      verifyNever(() => booking.add(any()));
+      verifyNever(() => checkout.add(const CheckoutReset()));
     });
 
     testWidgets('a failed request shows its message', (tester) async {

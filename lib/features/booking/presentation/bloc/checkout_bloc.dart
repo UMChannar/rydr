@@ -20,6 +20,7 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     // restartable: a retry replaces a load still in flight.
     on<CheckoutStarted>(_onStarted, transformer: restartable());
     on<PaymentMethodSelected>(_onPaymentSelected);
+    on<CheckoutReset>(_onReset);
     // droppable: taps that arrive while a request is in flight are ignored,
     // so a fast double tap books one ride.
     on<CheckoutConfirmed>(_onConfirmed, transformer: droppable());
@@ -61,6 +62,18 @@ class CheckoutBloc extends Bloc<CheckoutEvent, CheckoutState> {
     // The request in flight already carries the old choice.
     if (state.isSubmitting) return;
     emit(state.copyWith(selectedPayment: event.method));
+  }
+
+  void _onReset(CheckoutReset event, Emitter<CheckoutState> emit) {
+    // Built anew: copyWith cannot clear requestedRide.
+    emit(
+      CheckoutState(
+        paymentMethods: state.paymentMethods,
+        methodsStatus: state.methodsStatus,
+        methodsFailure: state.methodsFailure,
+        selectedPayment: state.selectedPayment,
+      ),
+    );
   }
 
   Future<void> _onConfirmed(

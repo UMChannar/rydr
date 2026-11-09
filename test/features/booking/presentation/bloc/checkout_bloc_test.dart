@@ -282,6 +282,26 @@ void main() {
   );
 
   blocTest<CheckoutBloc, CheckoutState>(
+    'reset forgets the ride and keeps the payment choice',
+    build: build,
+    seed: () => CheckoutState(
+      paymentMethods: const [cash, visa],
+      methodsStatus: PaymentMethodsStatus.success,
+      selectedPayment: visa,
+      submitStatus: CheckoutSubmitStatus.success,
+      requestedRide: sampleRide,
+    ),
+    act: (bloc) => bloc.add(const CheckoutReset()),
+    expect: () => const [
+      CheckoutState(
+        paymentMethods: [cash, visa],
+        methodsStatus: PaymentMethodsStatus.success,
+        selectedPayment: visa,
+      ),
+    ],
+  );
+
+  blocTest<CheckoutBloc, CheckoutState>(
     'a double tap books one ride',
     setUp: () {
       final pending = Completer<Result<Ride>>();

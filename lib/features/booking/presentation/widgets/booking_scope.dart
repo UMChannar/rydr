@@ -5,6 +5,7 @@ import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/features/booking/domain/entities/pickup_source.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_bloc.dart';
+import 'package:rydr/features/booking/presentation/bloc/booking_event.dart';
 import 'package:rydr/features/booking/presentation/bloc/booking_state.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_bloc.dart';
 import 'package:rydr/features/booking/presentation/bloc/checkout_event.dart';
@@ -33,7 +34,12 @@ class BookingScope extends StatelessWidget {
     switch (state.submitStatus) {
       case CheckoutSubmitStatus.success:
         final ride = state.requestedRide;
-        if (ride != null) context.push(Routes.riderRide(ride.id));
+        if (ride == null) return;
+        context.push(Routes.riderRide(ride.id));
+        // The trip is booked: home goes back to Where to, so Back from the
+        // ride cannot confirm the same trip twice.
+        context.read<BookingBloc>().add(const BookingCleared());
+        context.read<CheckoutBloc>().add(const CheckoutReset());
       case CheckoutSubmitStatus.failure:
         final failure = state.failure;
         if (failure == null) return;
