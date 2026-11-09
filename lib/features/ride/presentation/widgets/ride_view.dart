@@ -24,34 +24,46 @@ class RideView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(),
-      body: BlocBuilder<RideBloc, RideState>(
-        builder: (context, state) => switch (state) {
-          RideState(status: RideViewStatus.failure, :final failure) =>
-            ErrorView(
-              message: (failure ?? const UnexpectedFailure()).message,
-              onRetry: () => context.read<RideBloc>().add(
-                RideSubscriptionRequested(rideId),
+    // Back is blocked while the ride is active: there is no Cancel yet (it
+    // arrives with the searching screen in Milestone 4), and leaving would
+    // strand the rider with a ride they cannot reach.
+    return BlocSelector<RideBloc, RideState, bool>(
+      selector: (state) =>
+          state.status == RideViewStatus.success &&
+          state.ride != null &&
+          !state.ride!.status.isTerminal,
+      builder: (context, isActive) => PopScope(
+        canPop: !isActive,
+        child: Scaffold(
+          appBar: AppBar(automaticallyImplyLeading: !isActive),
+          body: BlocBuilder<RideBloc, RideState>(
+            builder: (context, state) => switch (state) {
+              RideState(status: RideViewStatus.failure, :final failure) =>
+                ErrorView(
+                  message: (failure ?? const UnexpectedFailure()).message,
+                  onRetry: () => context.read<RideBloc>().add(
+                    RideSubscriptionRequested(rideId),
+                  ),
+                ),
+              RideState(status: RideViewStatus.empty) => EmptyView(
+                icon: Icons.search_off,
+                title: l10n.rideNotFoundTitle,
+                message: l10n.rideNotFoundMessage,
+                action: AppButton(
+                  label: l10n.rideBackToHome,
+                  onPressed: () => context.go(Routes.riderHome),
+                ),
               ),
-            ),
-          RideState(status: RideViewStatus.empty) => EmptyView(
-            icon: Icons.search_off,
-            title: l10n.rideNotFoundTitle,
-            message: l10n.rideNotFoundMessage,
-            action: AppButton(
-              label: l10n.rideBackToHome,
-              onPressed: () => context.go(Routes.riderHome),
-            ),
-          ),
-          RideState(status: RideViewStatus.success, :final ride?) =>
-            switch (ride.status) {
-              RideStatus.requested => RideRequestedView(ride: ride),
-              // Each later status gets its own view with the state machine.
-              _ => RideRequestedView(ride: ride),
+              RideState(status: RideViewStatus.success, :final ride?) =>
+                switch (ride.status) {
+                  RideStatus.requested => RideRequestedView(ride: ride),
+                  // Each later status gets its own view with the state machine.
+                  _ => RideRequestedView(ride: ride),
+                },
+              _ => const RideLoadingView(),
             },
-          _ => const RideLoadingView(),
-        },
+          ),
+        ),
       ),
     );
   }

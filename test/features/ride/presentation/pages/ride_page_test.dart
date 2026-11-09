@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/error/failures.dart';
@@ -122,6 +124,87 @@ void main() {
 
     expect(find.text('Looking for a driver'), findsOneWidget);
     verify(() => watchRide(sampleRideId)).called(2);
+  });
+
+  group('leaving the ride screen', () {
+    late GoRouter router;
+
+    /// Home at `/rider` with the ride screen pushed over it, as BookingScope
+    /// opens it.
+    Future<void> pumpOverHome(WidgetTester tester) async {
+      router = GoRouter(
+        initialLocation: '/rider',
+        routes: [
+          GoRoute(
+            path: '/rider',
+            builder: (_, _) => const Scaffold(body: Text('rider home')),
+            routes: [
+              GoRoute(
+                path: 'ride/:rideId',
+                builder: (_, state) =>
+                    RidePage(rideId: state.pathParameters['rideId']!),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpLocalizedRouter(router);
+      unawaited(router.push('/rider/ride/$sampleRideId'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('system back is ignored while the ride is requested', (
+      tester,
+    ) async {
+      await pumpOverHome(tester);
+      await deliver(tester, Ok(sampleRide));
+
+      await tester.binding.handlePopRoute();
+      // The progress bar animates forever, so pumpAndSettle would not return.
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Looking for a driver'), findsOneWidget);
+      expect(find.text('rider home'), findsNothing);
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('back works once the ride is over', (tester) async {
+      await pumpOverHome(tester);
+      await deliver(
+        tester,
+        Ok(
+          Ride(
+            id: sampleRideId,
+            riderId: sampleRiderId,
+            status: RideStatus.noDriverFound,
+            pickup: sampleRide.pickup,
+            dropoff: sampleRide.dropoff,
+            rideType: sampleRide.rideType,
+            route: sampleRide.route,
+            fare: sampleRide.fare,
+            paymentMethod: sampleRide.paymentMethod,
+            requestedAt: sampleRide.requestedAt,
+          ),
+        ),
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('rider home'), findsOneWidget);
+    });
+
+    testWidgets('Back to home on an unknown ride goes home', (tester) async {
+      await pumpOverHome(tester);
+      await deliver(tester, const Ok(null));
+
+      await tester.tap(find.text('Back to home'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('rider home'), findsOneWidget);
+      expect(find.text('Ride not found'), findsNothing);
+    });
   });
 
   for (final dark in [false, true]) {

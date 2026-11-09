@@ -9,5 +9,15 @@ enum RideStatus {
   completed,
   cancelledByRider,
   cancelledByDriver,
-  noDriverFound,
+  noDriverFound;
+
+  /// Whether the ride is over, one way or another.
+  bool get isTerminal => switch (this) {
+    completed || cancelledByRider || cancelledByDriver || noDriverFound => true,
+    requested ||
+    accepted ||
+    driverArriving ||
+    driverArrived ||
+    inProgress => false,
+  };
 }
