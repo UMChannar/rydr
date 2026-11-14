@@ -21,6 +21,7 @@ import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/auth_injection.dart';
 import 'package:rydr/features/booking/booking_injection.dart';
+import 'package:rydr/features/driver/driver_injection.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/profile/profile_injection.dart';
 import 'package:rydr/features/ride/ride_injection.dart';
@@ -82,4 +83,5 @@ Future<void> configureDependencies({
   registerBookingFeature(sl, demoMode: Env.demoMode);
   registerRiderHomeFeature(sl);
   registerRideFeature(sl);
+  registerDriverFeature(sl);
 }

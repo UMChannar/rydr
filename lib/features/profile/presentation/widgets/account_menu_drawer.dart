@@ -10,9 +10,9 @@ import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/profile/presentation/widgets/profile_summary_card.dart';
 
-/// The rider menu: who is signed in, sign out and (in debug) the theme preview.
-class RiderMenuDrawer extends StatelessWidget {
-  const RiderMenuDrawer({super.key});
+/// The account menu: who is signed in, sign out and (in debug) the theme preview.
+class AccountMenuDrawer extends StatelessWidget {
+  const AccountMenuDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {

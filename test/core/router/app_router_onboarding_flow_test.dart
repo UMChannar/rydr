@@ -1,8 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rydr/app.dart';
 import 'package:rydr/core/database/user_data_cleaner.dart';
@@ -22,8 +25,14 @@ import 'package:rydr/features/auth/data/datasources/auth_remote_data_source.dart
 import 'package:rydr/features/auth/data/datasources/simulated_auth_remote_data_source.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
-import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_event.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_state.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
+import 'package:rydr/features/driver/presentation/pages/driver_home_page.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
@@ -53,6 +62,14 @@ class _SilentTicker extends Ticker {
   }) => const Stream<int>.empty();
 }
 
+class _MockDriverBloc
+    extends MockBloc<DriverAvailabilityEvent, DriverAvailabilityState>
+    implements DriverAvailabilityBloc {}
+
+class _MockIncomingBloc
+    extends MockBloc<IncomingRequestEvent, IncomingRequestState>
+    implements IncomingRequestBloc {}
+
 class _NoopCleaner implements UserDataCleaner {
   @override
   Future<void> clearUserTables() async {}
@@ -65,6 +82,21 @@ void main() {
   late List<String> visited;
 
   setUp(() {
+    // The driver map's default tile provider asks for a cache folder.
+    final cacheDir = Directory.systemTemp.createTempSync('rydr_router_test_');
+    addTearDown(() => cacheDir.deleteSync(recursive: true));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => cacheDir.path,
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          ),
+    );
     SharedPreferences.setMockInitialValues({});
     storage = FakeSecureStorage();
   });
@@ -112,6 +144,16 @@ void main() {
       registerProfileFeature(sl);
       registerOnboardingFeature(sl);
       sl
+        ..registerFactory<DriverAvailabilityBloc>(() {
+          final bloc = _MockDriverBloc();
+          when(() => bloc.state).thenReturn(const DriverAvailabilityState());
+          return bloc;
+        })
+        ..registerFactory<IncomingRequestBloc>(() {
+          final bloc = _MockIncomingBloc();
+          when(() => bloc.state).thenReturn(const IncomingRequestState());
+          return bloc;
+        })
         ..registerLazySingleton<AuthRemoteDataSource>(
           () => SimulatedAuthRemoteDataSource(
             secureStorage: sl(),
@@ -176,6 +218,14 @@ void main() {
     await settle(tester);
   }
 
+  /// Opens the menu drawer and taps Sign out.
+  Future<void> signOut(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await settle(tester);
+  }
+
   testWidgets('first launch to the driver home, then relaunch and sign out', (
     tester,
   ) async {
@@ -217,35 +267,31 @@ void main() {
     await tester.tap(find.text('Finish setup'));
     await settle(tester);
 
-    expect(find.byType(HomePlaceholderPage), findsOneWidget);
-    expect(find.text('Imran Khalid'), findsOneWidget);
+    expect(find.byType(DriverHomePage), findsOneWidget);
     expect(find.text('White Toyota Corolla · LEB 4821'), findsOneWidget);
-    expect(find.text('Signed in as a driver'), findsOneWidget);
+    expect(find.text('Go online'), findsOneWidget);
     expect(visited.last, Routes.driverHome);
 
     // Relaunch with the same storage: straight to the driver home.
     await close(tester);
     await launch(tester);
-    expect(find.byType(HomePlaceholderPage), findsOneWidget);
-    expect(find.text('Signed in as a driver'), findsOneWidget);
+    expect(find.byType(DriverHomePage), findsOneWidget);
     expect(visited, isNot(contains(Routes.roleSelect)));
     expect(visited, isNot(contains(Routes.onboarding)));
 
     // Sign out: the phone screen, never the slides again.
-    await tester.tap(find.text('Sign out'));
-    await settle(tester);
+    await signOut(tester);
     expect(find.byType(PhoneEntryPage), findsOneWidget);
     expect(visited, isNot(contains(Routes.onboarding)));
 
     // The same phone remembers its role.
     await signIn(tester, '3001234567');
-    expect(find.text('Signed in as a driver'), findsOneWidget);
+    expect(find.byType(DriverHomePage), findsOneWidget);
     expect(visited.last, Routes.driverHome);
     expect(visited, isNot(contains(Routes.roleSelect)));
 
     // Another phone is a new user and must pick a role.
-    await tester.tap(find.text('Sign out'));
-    await settle(tester);
+    await signOut(tester);
     await signIn(tester, '3009999999');
     expect(find.byType(RoleSelectPage), findsOneWidget);
     expect(visited.last, Routes.roleSelect);

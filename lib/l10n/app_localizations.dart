@@ -394,30 +394,6 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get backTooltip;
 
-  /// Title of the temporary home placeholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get homePlaceholderTitle;
-
-  /// Temporary home placeholder text.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as {phoneNumber}'**
-  String homePlaceholderSignedInAs(String phoneNumber);
-
-  /// Temporary home placeholder sign out button.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get homePlaceholderSignOut;
-
-  /// Temporary home placeholder link to the theme preview.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme preview'**
-  String get homePlaceholderThemePreview;
-
   /// Tagline under the logo on the splash screen.
   ///
   /// In en, this message translates to:
@@ -681,18 +657,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {current} of {total}'**
   String roleSelectStepSemantics(int current, int total);
-
-  /// Temporary home placeholder text for riders.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as a rider'**
-  String get homeSignedInAsRider;
-
-  /// Temporary home placeholder text for drivers.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as a driver'**
-  String get homeSignedInAsDriver;
 
   /// Screen reader label of the sign-up progress bar on the profile setup screen.
   ///
@@ -1767,6 +1731,18 @@ abstract class AppLocalizations {
   /// **'Ride cancelled'**
   String get rideCancelled;
 
+  /// Heading once a driver has accepted the ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver found'**
+  String get rideDriverFoundTitle;
+
+  /// Explanation under the driver found heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver accepted the trip. Live tracking arrives in the next update.'**
+  String get rideDriverFoundMessage;
+
   /// Search timeout heading.
   ///
   /// In en, this message translates to:
@@ -1784,6 +1760,190 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your trip is updating.'**
   String get rideStatusPlaceholder;
+
+  /// Tooltip and screen reader label of the menu button on the driver home map.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get driverMenuTooltip;
+
+  /// Small label above the driver's earnings for the day on the driver home map.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get driverTodayLabel;
+
+  /// Shown in place of a driver statistic that is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get driverStatUnavailable;
+
+  /// Screen reader text read after a statistic name when its value is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get driverStatUnavailableSemantics;
+
+  /// Label of the driver's trips-today statistic tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get driverStatTrips;
+
+  /// Label of the driver's time-online statistic tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get driverStatOnline;
+
+  /// Label of the driver's rating statistic tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get driverStatRating;
+
+  /// Title of the driver status header while online.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re online'**
+  String get driverStatusOnlineTitle;
+
+  /// Title of the driver status header while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get driverStatusOfflineTitle;
+
+  /// Title of the driver status header while going online.
+  ///
+  /// In en, this message translates to:
+  /// **'Going online…'**
+  String get driverStatusGoingOnline;
+
+  /// Title of the driver status header while going offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Going offline…'**
+  String get driverStatusGoingOffline;
+
+  /// Subtitle of the driver status header while online.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for trips nearby'**
+  String get driverStatusOnlineSubtitle;
+
+  /// Subtitle of the driver status header while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to start receiving trips'**
+  String get driverStatusOfflineSubtitle;
+
+  /// Subtitle of the driver status header after the driver accepted a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip accepted'**
+  String get driverStatusTripAccepted;
+
+  /// Heading of the incoming ride request sheet, with the ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'New request · {rideType}'**
+  String incomingRequestTitle(String rideType);
+
+  /// How the rider pays and how long the requested trip is, for example 'Cash · 6.4 km · 18 min trip'.
+  ///
+  /// In en, this message translates to:
+  /// **'{payment} · {distance} · {duration} trip'**
+  String incomingRequestTripSummary(
+    String payment,
+    String distance,
+    String duration,
+  );
+
+  /// Label above the pickup place of a request, with how far it is from the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup · {distance} away'**
+  String incomingRequestPickupLabel(String distance);
+
+  /// Label above the drop-off place of an incoming request.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get incomingRequestDropoffLabel;
+
+  /// Screen reader label of the countdown ring of an incoming request.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 second left to respond} other{{seconds} seconds left to respond}}'**
+  String incomingRequestCountdownSemantics(int seconds);
+
+  /// Spoken by screen readers when a new ride request appears in front of the driver, with the ride type and the fare.
+  ///
+  /// In en, this message translates to:
+  /// **'New {rideType} request, {fare}'**
+  String incomingRequestAnnouncement(String rideType, String fare);
+
+  /// Button that accepts the incoming ride request.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept ride'**
+  String get incomingRequestAccept;
+
+  /// Button that declines the incoming ride request.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get incomingRequestDecline;
+
+  /// Message after the driver accepted a ride request.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip accepted. Head to the pickup.'**
+  String get incomingRequestAcceptedSnackbar;
+
+  /// Message when another driver took the request or the rider cancelled it.
+  ///
+  /// In en, this message translates to:
+  /// **'That request is no longer available.'**
+  String get incomingRequestUnavailable;
+
+  /// Message when the countdown ended and the request was declined automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined because time ran out.'**
+  String get incomingRequestTimedOut;
+
+  /// Button that puts the driver online.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online'**
+  String get driverGoOnline;
+
+  /// Button that puts the driver offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go offline'**
+  String get driverGoOffline;
+
+  /// Message when the driver tries to go online without location permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to go online and receive trips.'**
+  String get driverLocationDenied;
+
+  /// Message when the driver tries to go online with device location switched off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on your device location to go online.'**
+  String get driverLocationServicesOff;
+
+  /// Snackbar action that opens the system settings so the driver can fix location access.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get driverLocationSettingsAction;
 }
 
 class _AppLocalizationsDelegate

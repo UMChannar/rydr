@@ -73,6 +73,31 @@ void main() {
           .thenAnswer((_) => Stream.fromIterable(results));
 
   blocTest<RideBloc, RideState>(
+    'an accepted ride can be cancelled',
+    setUp: () => when(() => cancelRide(any())).thenAnswer(
+      (_) async => Ok(rideWith(RideStatus.cancelledByRider)),
+    ),
+    build: build,
+    seed: () => RideState(
+      status: RideViewStatus.success,
+      ride: rideWith(RideStatus.accepted),
+    ),
+    act: (bloc) =>
+        bloc.add(const RideCancelRequested(CancelReason.plansChanged)),
+    expect: () => [
+      RideState(
+        status: RideViewStatus.success,
+        ride: rideWith(RideStatus.accepted),
+        action: RideActionStatus.submitting,
+      ),
+      RideState(
+        status: RideViewStatus.success,
+        ride: rideWith(RideStatus.accepted),
+      ),
+    ],
+    verify: (_) => verify(() => cancelRide(any())).called(1),
+  );
+  blocTest<RideBloc, RideState>(
     'a ride gives success',
     setUp: () => stub([Ok(sampleRide)]),
     build: build,

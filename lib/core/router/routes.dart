@@ -36,7 +36,6 @@ abstract final class Routes {
   static const riderRideName = 'riderRide';
   static String riderRide(String rideId) => '/rider/ride/$rideId';
 
-  /// TEMPORARY: replaced by the driver shell in a later branch.
   static const driverHome = '/driver';
   static const driverHomeName = 'driverHome';
 

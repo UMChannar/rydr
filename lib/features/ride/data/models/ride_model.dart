@@ -22,6 +22,7 @@ class RideModel extends Equatable {
     required this.riderId,
     required this.status,
     this.cancelReason,
+    this.driverId,
     required this.pickup,
     required this.dropoff,
     required this.rideType,
@@ -59,6 +60,7 @@ class RideModel extends Equatable {
         cancelReason: map['cancelReason'] == null
             ? null
             : _reasonFromStored(map['cancelReason']! as String),
+        driverId: map['driverId'] as String?,
         pickup: _placeFromMap(map['pickup']! as Map<String, Object?>),
         dropoff: _placeFromMap(map['dropoff']! as Map<String, Object?>),
         rideType: RideType.values.byName(map['rideType']! as String),
@@ -82,6 +84,7 @@ class RideModel extends Equatable {
     riderId: ride.riderId,
     status: ride.status,
     cancelReason: ride.cancelReason,
+    driverId: ride.driverId,
     pickup: ride.pickup,
     dropoff: ride.dropoff,
     rideType: ride.rideType,
@@ -95,6 +98,7 @@ class RideModel extends Equatable {
   final String riderId;
   final RideStatus status;
   final CancelReason? cancelReason;
+  final String? driverId;
   final Place pickup;
   final Place dropoff;
   final RideType rideType;
@@ -107,6 +111,7 @@ class RideModel extends Equatable {
     'riderId': riderId,
     'status': _statusToStored(status),
     if (cancelReason != null) 'cancelReason': _storedReasons[cancelReason]!,
+    if (driverId != null) 'driverId': driverId,
     'pickup': _placeToMap(pickup),
     'dropoff': _placeToMap(dropoff),
     'rideType': rideType.name,
@@ -142,6 +147,7 @@ class RideModel extends Equatable {
     riderId: riderId,
     status: status,
     cancelReason: cancelReason,
+    driverId: driverId,
     pickup: pickup,
     dropoff: dropoff,
     rideType: rideType,
@@ -160,6 +166,7 @@ class RideModel extends Equatable {
     riderId,
     status,
     cancelReason,
+    driverId,
     pickup,
     dropoff,
     rideType,
@@ -225,20 +232,25 @@ class RideModel extends Equatable {
   }
 
   /// Returns the document with its status and cancellation reason replaced.
-  RideModel withStatus(RideStatus status, {CancelReason? cancelReason}) =>
-      RideModel(
-        id: id,
-        riderId: riderId,
-        status: status,
-        cancelReason: cancelReason,
-        pickup: pickup,
-        dropoff: dropoff,
-        rideType: rideType,
-        route: route,
-        fare: fare,
-        paymentMethod: paymentMethod,
-        requestedAtMs: requestedAtMs,
-      );
+  /// The driver stays unless [driverId] is given.
+  RideModel withStatus(
+    RideStatus status, {
+    CancelReason? cancelReason,
+    String? driverId,
+  }) => RideModel(
+    id: id,
+    riderId: riderId,
+    status: status,
+    cancelReason: cancelReason,
+    driverId: driverId ?? this.driverId,
+    pickup: pickup,
+    dropoff: dropoff,
+    rideType: rideType,
+    route: route,
+    fare: fare,
+    paymentMethod: paymentMethod,
+    requestedAtMs: requestedAtMs,
+  );
 
   static String _statusToStored(RideStatus status) => _storedStatuses[status]!;
 

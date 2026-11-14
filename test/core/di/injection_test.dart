@@ -19,7 +19,12 @@ import 'package:rydr/features/booking/domain/repositories/fare_config_repository
 import 'package:rydr/features/booking/domain/repositories/places_repository.dart';
 import 'package:rydr/features/booking/domain/repositories/saved_places_repository.dart';
 import 'package:rydr/features/booking/domain/usecases/get_ride_quote.dart';
+import 'package:rydr/features/driver/domain/repositories/driver_availability_repository.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/onboarding_cubit.dart';
+import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
+import 'package:rydr/features/ride/domain/usecases/watch_open_ride_requests.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/role_select_cubit.dart';
 import 'package:rydr/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
@@ -89,6 +94,26 @@ void main() {
   test('registers the onboarding cubits as factories', () {
     expect(sl<OnboardingCubit>(), isNot(same(sl<OnboardingCubit>())));
     expect(sl<RoleSelectCubit>(), isNot(same(sl<RoleSelectCubit>())));
+  });
+
+  test('registers the driver availability bloc as a factory', () {
+    expect(sl.isRegistered<DriverAvailabilityRepository>(), isTrue);
+    expect(
+      sl<DriverAvailabilityBloc>(),
+      isNot(same(sl<DriverAvailabilityBloc>())),
+    );
+  });
+
+  test('registers the incoming request bloc as a factory', () {
+    expect(
+      sl<IncomingRequestBloc>(),
+      isNot(same(sl<IncomingRequestBloc>())),
+    );
+  });
+
+  test('registers the open ride requests feed', () {
+    expect(sl<RideRemoteDataSource>(), isA<RideRemoteDataSource>());
+    expect(sl<WatchOpenRideRequests>(), isA<WatchOpenRideRequests>());
   });
 
   test('reset closes the auth bloc', () async {

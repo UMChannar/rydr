@@ -247,27 +247,6 @@
   "@backTooltip": {
     "description": "Tooltip and screen reader label of back buttons."
   },
-  "homePlaceholderTitle": "Home",
-  "@homePlaceholderTitle": {
-    "description": "Title of the temporary home placeholder."
-  },
-  "homePlaceholderSignedInAs": "Signed in as {phoneNumber}",
-  "@homePlaceholderSignedInAs": {
-    "description": "Temporary home placeholder text.",
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "homePlaceholderSignOut": "Sign out",
-  "@homePlaceholderSignOut": {
-    "description": "Temporary home placeholder sign out button."
-  },
-  "homePlaceholderThemePreview": "Theme preview",
-  "@homePlaceholderThemePreview": {
-    "description": "Temporary home placeholder link to the theme preview."
-  },
   "splashTagline": "Your city, on demand.",
   "@splashTagline": {
     "description": "Tagline under the logo on the splash screen."
@@ -459,14 +438,6 @@
         "type": "int"
       }
     }
-  },
-  "homeSignedInAsRider": "Signed in as a rider",
-  "@homeSignedInAsRider": {
-    "description": "Temporary home placeholder text for riders."
-  },
-  "homeSignedInAsDriver": "Signed in as a driver",
-  "@homeSignedInAsDriver": {
-    "description": "Temporary home placeholder text for drivers."
   },
   "profileSetupStepSemantics": "Step {current} of {total}",
   "@profileSetupStepSemantics": {
@@ -1336,6 +1307,14 @@
   "@rideCancelled": {
     "description": "Cancellation success snackbar."
   },
+  "rideDriverFoundTitle": "Driver found",
+  "@rideDriverFoundTitle": {
+    "description": "Heading once a driver has accepted the ride."
+  },
+  "rideDriverFoundMessage": "Your driver accepted the trip. Live tracking arrives in the next update.",
+  "@rideDriverFoundMessage": {
+    "description": "Explanation under the driver found heading."
+  },
   "rideNoDriverTitle": "No drivers available",
   "@rideNoDriverTitle": {
     "description": "Search timeout heading."
@@ -1353,5 +1332,159 @@
   "rideStatusPlaceholder": "Your trip is updating.",
   "@rideStatusPlaceholder": {
     "description": "Placeholder for later trip milestones."
+  },
+  "driverMenuTooltip": "Menu",
+  "@driverMenuTooltip": {
+    "description": "Tooltip and screen reader label of the menu button on the driver home map."
+  },
+  "driverTodayLabel": "TODAY",
+  "@driverTodayLabel": {
+    "description": "Small label above the driver's earnings for the day on the driver home map."
+  },
+  "driverStatUnavailable": "—",
+  "@driverStatUnavailable": {
+    "description": "Shown in place of a driver statistic that is not available yet."
+  },
+  "driverStatUnavailableSemantics": "Not available yet",
+  "@driverStatUnavailableSemantics": {
+    "description": "Screen reader text read after a statistic name when its value is not available yet."
+  },
+  "driverStatTrips": "Trips",
+  "@driverStatTrips": {
+    "description": "Label of the driver's trips-today statistic tile."
+  },
+  "driverStatOnline": "Online",
+  "@driverStatOnline": {
+    "description": "Label of the driver's time-online statistic tile."
+  },
+  "driverStatRating": "Rating",
+  "@driverStatRating": {
+    "description": "Label of the driver's rating statistic tile."
+  },
+  "driverStatusOnlineTitle": "You're online",
+  "@driverStatusOnlineTitle": {
+    "description": "Title of the driver status header while online."
+  },
+  "driverStatusOfflineTitle": "You're offline",
+  "@driverStatusOfflineTitle": {
+    "description": "Title of the driver status header while offline."
+  },
+  "driverStatusGoingOnline": "Going online…",
+  "@driverStatusGoingOnline": {
+    "description": "Title of the driver status header while going online."
+  },
+  "driverStatusGoingOffline": "Going offline…",
+  "@driverStatusGoingOffline": {
+    "description": "Title of the driver status header while going offline."
+  },
+  "driverStatusOnlineSubtitle": "Looking for trips nearby",
+  "@driverStatusOnlineSubtitle": {
+    "description": "Subtitle of the driver status header while online."
+  },
+  "driverStatusOfflineSubtitle": "Go online to start receiving trips",
+  "@driverStatusOfflineSubtitle": {
+    "description": "Subtitle of the driver status header while offline."
+  },
+  "driverStatusTripAccepted": "Trip accepted",
+  "@driverStatusTripAccepted": {
+    "description": "Subtitle of the driver status header after the driver accepted a request."
+  },
+  "incomingRequestTitle": "New request · {rideType}",
+  "@incomingRequestTitle": {
+    "description": "Heading of the incoming ride request sheet, with the ride type.",
+    "placeholders": {
+      "rideType": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestTripSummary": "{payment} · {distance} · {duration} trip",
+  "@incomingRequestTripSummary": {
+    "description": "How the rider pays and how long the requested trip is, for example 'Cash · 6.4 km · 18 min trip'.",
+    "placeholders": {
+      "payment": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestPickupLabel": "Pickup · {distance} away",
+  "@incomingRequestPickupLabel": {
+    "description": "Label above the pickup place of a request, with how far it is from the driver.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestDropoffLabel": "Drop-off",
+  "@incomingRequestDropoffLabel": {
+    "description": "Label above the drop-off place of an incoming request."
+  },
+  "incomingRequestCountdownSemantics": "{seconds, plural, =1{1 second left to respond} other{{seconds} seconds left to respond}}",
+  "@incomingRequestCountdownSemantics": {
+    "description": "Screen reader label of the countdown ring of an incoming request.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingRequestAnnouncement": "New {rideType} request, {fare}",
+  "@incomingRequestAnnouncement": {
+    "description": "Spoken by screen readers when a new ride request appears in front of the driver, with the ride type and the fare.",
+    "placeholders": {
+      "rideType": {
+        "type": "String"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestAccept": "Accept ride",
+  "@incomingRequestAccept": {
+    "description": "Button that accepts the incoming ride request."
+  },
+  "incomingRequestDecline": "Decline",
+  "@incomingRequestDecline": {
+    "description": "Button that declines the incoming ride request."
+  },
+  "incomingRequestAcceptedSnackbar": "Trip accepted. Head to the pickup.",
+  "@incomingRequestAcceptedSnackbar": {
+    "description": "Message after the driver accepted a ride request."
+  },
+  "incomingRequestUnavailable": "That request is no longer available.",
+  "@incomingRequestUnavailable": {
+    "description": "Message when another driver took the request or the rider cancelled it."
+  },
+  "incomingRequestTimedOut": "Request declined because time ran out.",
+  "@incomingRequestTimedOut": {
+    "description": "Message when the countdown ended and the request was declined automatically."
+  },
+  "driverGoOnline": "Go online",
+  "@driverGoOnline": {
+    "description": "Button that puts the driver online."
+  },
+  "driverGoOffline": "Go offline",
+  "@driverGoOffline": {
+    "description": "Button that puts the driver offline."
+  },
+  "driverLocationDenied": "Allow location to go online and receive trips.",
+  "@driverLocationDenied": {
+    "description": "Message when the driver tries to go online without location permission."
+  },
+  "driverLocationServicesOff": "Turn on your device location to go online.",
+  "@driverLocationServicesOff": {
+    "description": "Message when the driver tries to go online with device location switched off."
+  },
+  "driverLocationSettingsAction": "Settings",
+  "@driverLocationSettingsAction": {
+    "description": "Snackbar action that opens the system settings so the driver can fix location access."
   }
 }

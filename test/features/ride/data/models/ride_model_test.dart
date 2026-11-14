@@ -33,6 +33,22 @@ void main() {
     expect(model.toMap().containsKey('cancelReason'), isFalse);
     expect(RideModel.fromMap(model.id, model.toMap()).cancelReason, isNull);
   });
+  test('driverId round trips and survives a status change', () {
+    final model = RideModel.fromEntity(
+      sampleRide,
+    ).withStatus(RideStatus.accepted, driverId: 'driver-1');
+    expect(model.toMap()['driverId'], 'driver-1');
+    final restored = RideModel.fromMap(model.id, model.toMap());
+    expect(restored, model);
+    expect(restored.toEntity().driverId, 'driver-1');
+    expect(RideModel.fromEntity(restored.toEntity()), model);
+    expect(restored.withStatus(RideStatus.driverArriving).driverId, 'driver-1');
+  });
+  test('absent driverId stays null', () {
+    final model = RideModel.fromEntity(sampleRide);
+    expect(model.toMap().containsKey('driverId'), isFalse);
+    expect(RideModel.fromMap(model.id, model.toMap()).driverId, isNull);
+  });
   test('unknown reason is rejected', () {
     final map = RideModel.fromEntity(sampleRide).toMap()
       ..['cancelReason'] = 'unknown';
