@@ -61,36 +61,32 @@ class RideStatusBanner extends StatelessWidget {
     final minutes = remaining == null
         ? null
         : TripEta.displayMinutes(remaining);
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      label: [
-        title,
-        detail,
-        if (minutes != null) l10n.rideEtaSemantics(minutes),
-      ].join('. '),
-      child: ExcludeSemantics(
-        child: Material(
-          color: colors.surface,
-          elevation: AppSizes.mapControlElevation,
+    return Material(
+      color: colors.surface,
+      elevation: AppSizes.mapControlElevation,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: arrived ? colors.successContainer : null,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: arrived ? colors.successContainer : null,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.md,
-              ),
-              child: Row(
-                children: [
-                  if (arrived) ...[
-                    Icon(Icons.check_circle, color: colors.success),
-                    const SizedBox(width: AppSpacing.md),
-                  ],
-                  Expanded(
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              if (arrived) ...[
+                Icon(Icons.check_circle, color: colors.success),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  container: true,
+                  label: '$title. $detail',
+                  child: ExcludeSemantics(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,16 +99,24 @@ class RideStatusBanner extends StatelessWidget {
                         ),
                         Text(
                           detail,
-                          style: text.bodySmall?.copyWith(color: colors.muted),
+                          style: text.bodySmall?.copyWith(
+                            color: colors.muted,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  if (minutes != null) ...[
-                    const SizedBox(width: AppSpacing.md),
-                    DecoratedBox(
+                ),
+              ),
+              if (minutes != null) ...[
+                const SizedBox(width: AppSpacing.md),
+                Semantics(
+                  container: true,
+                  label: l10n.rideEtaSemantics(minutes),
+                  child: ExcludeSemantics(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: colors.accentContainer,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -134,10 +138,10 @@ class RideStatusBanner extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),

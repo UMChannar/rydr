@@ -75,6 +75,26 @@ void main() {
     expect(find.byIcon(Icons.check_circle), findsNothing);
   });
 
+  testWidgets('the live announcement leaves out the minutes', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(
+      tester,
+      status: RideStatus.driverArriving,
+      eta: const Duration(minutes: 3),
+    );
+
+    final live = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('on the way')),
+    );
+    expect(live.label, 'Driver is on the way. Meet at Centaurus Mall');
+    expect(live.flagsCollection.isLiveRegion, isTrue);
+    final eta = tester.getSemantics(
+      find.bySemanticsLabel('Arriving in 3 minutes'),
+    );
+    expect(eta.flagsCollection.isLiveRegion, isFalse);
+    handle.dispose();
+  });
+
   for (final (eta, shown) in [
     (Duration.zero, '1'),
     (const Duration(seconds: 20), '1'),
