@@ -82,16 +82,22 @@ void main() {
   });
 
   test('a stream that never emits yields null after 3 seconds', () {
-    when(
-      () => watch(any()),
-    ).thenAnswer((_) => StreamController<Result<List<NearbyDriver>>>().stream);
     fakeAsync((async) {
+      var cancelled = false;
+      final controller = StreamController<Result<List<NearbyDriver>>>(
+        onCancel: () async {
+          cancelled = true;
+        },
+      );
+      when(() => watch(any())).thenAnswer((_) => controller.stream);
       String? picked = 'unset';
       unawaited(dispatch.pickDriver(ride).then((id) => picked = id));
       async.elapse(const Duration(seconds: 2));
       expect(picked, 'unset');
       async.elapse(const Duration(seconds: 1));
+      async.flushMicrotasks();
       expect(picked, isNull);
+      expect(cancelled, isTrue);
     });
   });
 }
