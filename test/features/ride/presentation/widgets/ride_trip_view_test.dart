@@ -7,9 +7,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/core/widgets/car_marker.dart';
+import 'package:rydr/core/widgets/location_pin.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
@@ -356,8 +358,14 @@ void main() {
     final sheet = tester.getSize(find.byType(TripInProgressSheet)).height;
     final banner = tester.getRect(find.byType(RideStatusBanner));
     expect(sheet, isNot(closeTo(arrivedSheet, 8)));
-    expect(fits.last.bottom, closeTo(sheet + AppSpacing.lg, 8));
-    expect(fits.last.top, closeTo(banner.bottom + AppSpacing.sm, 8));
+    expect(
+      fits.last.bottom,
+      closeTo(sheet + AppSpacing.lg + AppSizes.carMarkerHitBox / 2, 8),
+    );
+    expect(
+      fits.last.top,
+      closeTo(banner.bottom + AppSpacing.sm + LocationPin.height, 8),
+    );
   });
 
   testWidgets('at the pickup the arrived banner and sheet replace the rest', (
