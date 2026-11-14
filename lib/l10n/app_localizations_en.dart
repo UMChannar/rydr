@@ -1281,6 +1281,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverTripArrived => 'I\'ve arrived';
 
   @override
+  String get driverTripRetry => 'Retry';
+
+  @override
   String get driverTripConfirmRider => 'Confirm the rider before starting';
 
   @override

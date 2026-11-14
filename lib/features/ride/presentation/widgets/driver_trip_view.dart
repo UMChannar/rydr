@@ -53,12 +53,22 @@ class DriverTripView extends StatelessWidget {
         BlocListener<DriverTripBloc, DriverTripState>(
           listenWhen: (previous, current) =>
               current.action == RideActionStatus.failure &&
-              (previous.action != current.action ||
-                  previous.actionFailure != current.actionFailure),
+              previous.actionFailureId != current.actionFailureId,
           listener: (context, state) {
             if (state.actionFailure case final failure?) {
+              final bloc = context.read<DriverTripBloc>();
+              final settingOff = state.ride?.status == RideStatus.accepted;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(failure.message)),
+                SnackBar(
+                  content: Text(failure.message),
+                  action: settingOff
+                      ? SnackBarAction(
+                          label: l10n.driverTripRetry,
+                          onPressed: () =>
+                              bloc.add(const DriverTripHeadingRequested()),
+                        )
+                      : null,
+                ),
               );
             }
           },

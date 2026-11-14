@@ -107,22 +107,36 @@ class DriverTripBloc extends Bloc<DriverTripEvent, DriverTripState> {
     DriverTripHeadingRequested event,
     Emitter<DriverTripState> emit,
   ) async {
-    final ride = state.ride;
-    if (ride == null || ride.status != RideStatus.accepted) return;
-    final subscription = _subscription;
-    final result = await _headToPickup(ride.id);
-    if (subscription != _subscription || emit.isDone) return;
-    // Another writer moved the ride first: the stream shows where it is now.
-    if (result case Err(:final failure) when failure is! ValidationFailure) {
-      _headingRequested = false;
-      emit(
-        state.copyWith(
-          action: RideActionStatus.failure,
-          actionFailure: failure,
-        ),
-      );
+    while (true) {
+      final ride = state.ride;
+      if (ride == null || ride.status != RideStatus.accepted) return;
+      final subscription = _subscription;
+      emit(state.copyWith(action: RideActionStatus.submitting));
+      final result = await _headToPickup(ride.id);
+      if (emit.isDone) return;
+      if (subscription != _subscription) {
+        // The ride was resubscribed while this ran, so the new subscription's
+        // own request was dropped: set off again if it is still accepted.
+        if (state.ride?.status == RideStatus.accepted) continue;
+        return;
+      }
+      // Another writer moving the ride first is not a failure: the stream
+      // shows where it is now.
+      if (result case Err(:final failure) when failure is! ValidationFailure) {
+        _headingRequested = false;
+        emit(_failed(failure));
+      } else {
+        emit(state.copyWith(action: RideActionStatus.idle));
+      }
+      return;
     }
   }
+
+  DriverTripState _failed(Failure failure) => state.copyWith(
+    action: RideActionStatus.failure,
+    actionFailure: failure,
+    actionFailureId: state.actionFailureId + 1,
+  );
 
   Future<void> _command(
     Emitter<DriverTripState> emit,
@@ -141,10 +155,7 @@ class DriverTripBloc extends Bloc<DriverTripEvent, DriverTripState> {
     if (subscription != _subscription || emit.isDone) return;
     emit(switch (result) {
       Ok() => state.copyWith(action: RideActionStatus.idle),
-      Err(:final failure) => state.copyWith(
-        action: RideActionStatus.failure,
-        actionFailure: failure,
-      ),
+      Err(:final failure) => _failed(failure),
     });
   }
 }

@@ -2221,6 +2221,12 @@ abstract class AppLocalizations {
   /// **'I\'ve arrived'**
   String get driverTripArrived;
 
+  /// Button and snackbar action that tries again to set off for the pickup after it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get driverTripRetry;
+
   /// Hint above the slider that starts the trip, asking the driver to check who is getting in.
   ///
   /// In en, this message translates to:

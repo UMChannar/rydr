@@ -184,6 +184,64 @@ void main() {
       },
     );
 
+    test(
+      'an explicit retry after a failure sets off when the stream is quiet',
+      () async {
+        var attempts = 0;
+        when(() => head(sampleRideId)).thenAnswer((_) async {
+          attempts++;
+          return attempts == 1
+              ? const Err(NetworkFailure())
+              : Ok(rideWith(RideStatus.driverArriving));
+        });
+        await open(RideStatus.accepted);
+        expect(bloc.state.action, RideActionStatus.failure);
+        expect(bloc.state.actionFailureId, 1);
+
+        bloc.add(const DriverTripHeadingRequested());
+        await pumpEventQueue();
+
+        verify(() => head(sampleRideId)).called(2);
+        expect(bloc.state.action, RideActionStatus.idle);
+        await emitRide(RideStatus.driverArriving);
+        expect(bloc.state.ride!.status, RideStatus.driverArriving);
+      },
+    );
+
+    test('each failure counts, even the same one twice', () async {
+      when(() => head(sampleRideId)).thenAnswer(
+        (_) async => const Err(NetworkFailure()),
+      );
+      await open(RideStatus.accepted);
+      bloc.add(const DriverTripHeadingRequested());
+      await pumpEventQueue();
+
+      expect(bloc.state.actionFailureId, 2);
+    });
+
+    test('a result that arrives after a resubscribe sets off again', () async {
+      final first = Completer<Result<Ride>>();
+      var calls = 0;
+      when(() => head(sampleRideId)).thenAnswer((_) {
+        calls++;
+        return calls == 1
+            ? first.future
+            : Future.value(Ok(rideWith(RideStatus.driverArriving)));
+      });
+      await open(RideStatus.accepted);
+
+      feed = StreamController<Result<Ride?>>();
+      when(() => watchRide(sampleRideId)).thenAnswer((_) => feed.stream);
+      bloc.add(subscribe);
+      await pumpEventQueue();
+      await emitRide(RideStatus.accepted);
+      first.complete(const Err(NetworkFailure()));
+      await pumpEventQueue();
+
+      verify(() => head(sampleRideId)).called(2);
+      expect(bloc.state.action, RideActionStatus.idle);
+    });
+
     test('a resubscribe sets off again for a still accepted ride', () async {
       await open(RideStatus.accepted);
       feed = StreamController<Result<Ride?>>();

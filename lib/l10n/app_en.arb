@@ -1782,6 +1782,10 @@
   "@driverTripArrived": {
     "description": "Button the driver taps on reaching the pickup."
   },
+  "driverTripRetry": "Retry",
+  "@driverTripRetry": {
+    "description": "Button and snackbar action that tries again to set off for the pickup after it failed."
+  },
   "driverTripConfirmRider": "Confirm the rider before starting",
   "@driverTripConfirmRider": {
     "description": "Hint above the slider that starts the trip, asking the driver to check who is getting in."

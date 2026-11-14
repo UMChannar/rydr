@@ -250,12 +250,36 @@ void main() {
         ready(RideStatus.driverArrived).copyWith(
           action: RideActionStatus.failure,
           actionFailure: const NetworkFailure(),
+          actionFailureId: 1,
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text(const NetworkFailure().message), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('a failed set-off offers Retry that sets off again', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      ready(RideStatus.accepted),
+      changes: Stream.value(
+        ready(RideStatus.accepted).copyWith(
+          action: RideActionStatus.failure,
+          actionFailure: const NetworkFailure(),
+          actionFailureId: 1,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text(const NetworkFailure().message), findsOneWidget);
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
+
+    verify(() => trip.add(const DriverTripHeadingRequested())).called(1);
   });
 
   testWidgets('a maps problem shows a snackbar', (tester) async {

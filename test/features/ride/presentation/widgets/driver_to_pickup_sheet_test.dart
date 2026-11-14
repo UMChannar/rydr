@@ -33,6 +33,7 @@ void main() {
     RideStatus status = RideStatus.driverArriving,
     RouteProgress? progress = toPickup,
     bool submitting = false,
+    bool headingFailed = false,
     bool dark = false,
     double textScale = 1,
   }) => tester.pumpLocalized(
@@ -46,6 +47,7 @@ void main() {
             ride: tripRide(status),
             toPickup: progress,
             submitting: submitting,
+            headingFailed: headingFailed,
             maxHeight: 444,
           ),
         ),
@@ -108,6 +110,17 @@ void main() {
     expect(arrived(tester).onPressed, isNull);
     await tester.tap(find.text("I've arrived"), warnIfMissed: false);
     verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('a failed set-off shows Retry instead of I\'ve arrived', (
+    tester,
+  ) async {
+    await pump(tester, status: RideStatus.accepted, headingFailed: true);
+
+    expect(find.text("I've arrived"), findsNothing);
+    await tester.tap(find.text('Retry'));
+
+    verify(() => bloc.add(const DriverTripHeadingRequested())).called(1);
   });
 
   testWidgets("I've arrived does nothing while a command is sent", (

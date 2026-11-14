@@ -13,6 +13,7 @@ final class DriverTripState extends Equatable {
     this.failure,
     this.action = RideActionStatus.idle,
     this.actionFailure,
+    this.actionFailureId = 0,
     this.payout,
   });
 
@@ -21,6 +22,10 @@ final class DriverTripState extends Equatable {
   final Failure? failure;
   final RideActionStatus action;
   final Failure? actionFailure;
+
+  /// Counts action failures, so a repeat of the same failure is still news
+  /// to the screen.
+  final int actionFailureId;
 
   /// How the fare splits; set once the ride is completed.
   final DriverPayout? payout;
@@ -33,6 +38,7 @@ final class DriverTripState extends Equatable {
     Failure? failure,
     RideActionStatus? action,
     Failure? actionFailure,
+    int? actionFailureId,
     DriverPayout? payout,
   }) => DriverTripState(
     status: status ?? this.status,
@@ -40,6 +46,7 @@ final class DriverTripState extends Equatable {
     failure: failure,
     action: action ?? this.action,
     actionFailure: action == null ? this.actionFailure : actionFailure,
+    actionFailureId: actionFailureId ?? this.actionFailureId,
     payout: payout ?? this.payout,
   );
 
@@ -50,6 +57,7 @@ final class DriverTripState extends Equatable {
     failure,
     action,
     actionFailure,
+    actionFailureId,
     payout,
   ];
 }

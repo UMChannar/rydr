@@ -141,6 +141,12 @@ class _DriverTripStackState extends State<DriverTripStack> {
                         (bloc) =>
                             bloc.state.action == RideActionStatus.submitting,
                       );
+                      final headingFailed = context
+                          .select<DriverTripBloc, bool>(
+                            (bloc) =>
+                                bloc.state.action == RideActionStatus.failure &&
+                                status == RideStatus.accepted,
+                          );
                       return switch (status) {
                         RideStatus.driverArrived => DriverAtPickupSheet(
                           ride: ride,
@@ -157,6 +163,7 @@ class _DriverTripStackState extends State<DriverTripStack> {
                           ride: ride,
                           toPickup: progress.$1,
                           submitting: submitting,
+                          headingFailed: headingFailed,
                           maxHeight: maxHeight,
                         ),
                       };

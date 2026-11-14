@@ -19,7 +19,7 @@ import 'package:rydr/features/ride/presentation/widgets/ride_trip_end.dart';
 /// The sheet on the way to the pickup: the time and distance left, where the
 /// rider waits, a shortcut to the maps app and I've arrived. I've arrived
 /// stays disabled until the ride has moved to `driverArriving` and while a
-/// command is being sent. Without a [toPickup] (no position yet) the time and
+/// command is being sent; if setting off failed, Retry replaces it. Without a [toPickup] (no position yet) the time and
 /// distance are left out.
 class DriverToPickupSheet extends StatelessWidget {
   const DriverToPickupSheet({
@@ -28,12 +28,16 @@ class DriverToPickupSheet extends StatelessWidget {
     required this.toPickup,
     required this.submitting,
     required this.maxHeight,
+    this.headingFailed = false,
   });
 
   final Ride ride;
   final RouteProgress? toPickup;
   final bool submitting;
   final double maxHeight;
+
+  /// Setting off for the pickup failed: Retry takes the place of I've arrived.
+  final bool headingFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -80,15 +84,23 @@ class DriverToPickupSheet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: l10n.driverTripArrived,
-          isLoading: submitting,
-          onPressed: canArrive
-              ? () => context.read<DriverTripBloc>().add(
-                  const DriverArrivalConfirmed(),
-                )
-              : null,
-        ),
+        if (headingFailed)
+          AppButton(
+            label: l10n.driverTripRetry,
+            onPressed: () => context.read<DriverTripBloc>().add(
+              const DriverTripHeadingRequested(),
+            ),
+          )
+        else
+          AppButton(
+            label: l10n.driverTripArrived,
+            isLoading: submitting,
+            onPressed: canArrive
+                ? () => context.read<DriverTripBloc>().add(
+                    const DriverArrivalConfirmed(),
+                  )
+                : null,
+          ),
       ],
     );
   }
