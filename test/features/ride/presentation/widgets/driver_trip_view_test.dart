@@ -170,6 +170,34 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
+  for (final status in [
+    RideStatus.requested,
+    RideStatus.cancelledByDriver,
+    RideStatus.noDriverFound,
+  ]) {
+    testWidgets('${status.name} shows the unavailable view and leaves', (
+      tester,
+    ) async {
+      await pump(tester, ready(status));
+
+      expect(find.byType(RideLoadingView), findsNothing);
+      expect(find.byType(EmptyView), findsOneWidget);
+      expect(find.text('This ride is no longer available.'), findsOneWidget);
+
+      await pressBack(tester);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('${status.name} has a Back to home button', (tester) async {
+      await pump(tester, ready(status));
+
+      await tester.tap(find.text('Back to home'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home'), findsOneWidget);
+    });
+  }
+
   testWidgets('heading to the pickup shows the pill, the sheet and the car', (
     tester,
   ) async {

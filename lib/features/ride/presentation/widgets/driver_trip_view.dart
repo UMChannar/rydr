@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
-import 'package:rydr/core/widgets/app_button.dart';
-import 'package:rydr/core/widgets/empty_view.dart';
 import 'package:rydr/core/widgets/error_view.dart';
 import 'package:rydr/features/ride/domain/entities/driver_payout.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
@@ -22,6 +20,7 @@ import 'package:rydr/features/ride/presentation/bloc/trip_actions_cubit.dart';
 import 'package:rydr/features/ride/presentation/bloc/trip_actions_state.dart';
 import 'package:rydr/features/ride/presentation/widgets/collect_cash_view.dart';
 import 'package:rydr/features/ride/presentation/widgets/driver_trip_stack.dart';
+import 'package:rydr/features/ride/presentation/widgets/driver_trip_unavailable_view.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_loading_view.dart';
 
 /// The driver's active trip. While the trip runs, and on the completion
@@ -91,9 +90,7 @@ class DriverTripView extends StatelessWidget {
       child: BlocBuilder<DriverTripBloc, DriverTripState>(
         builder: (context, state) {
           final ride = state.ride;
-          final leaving =
-              ride == null ||
-              (ride.status.isTerminal && ride.status != RideStatus.completed);
+          final leaving = ride == null || !_staysOnTrip(ride.status);
           return PopScope(
             canPop: leaving,
             child: Scaffold(
@@ -109,15 +106,8 @@ class DriverTripView extends StatelessWidget {
                       DriverTripSubscriptionRequested(rideId),
                     ),
                   ),
-                DriverTripState(status: RideViewStatus.empty) => EmptyView(
-                  icon: Icons.search_off,
-                  title: l10n.rideNotFoundTitle,
-                  message: l10n.rideNotFoundMessage,
-                  action: AppButton(
-                    label: l10n.rideBackToHome,
-                    onPressed: () => context.pop(),
-                  ),
-                ),
+                DriverTripState(status: RideViewStatus.empty) =>
+                  const DriverTripUnavailableView(),
                 DriverTripState(
                   status: RideViewStatus.success,
                   :final ride?,
@@ -132,6 +122,17 @@ class DriverTripView extends StatelessWidget {
       ),
     );
   }
+
+  /// Statuses the driver works through, and the completion screen after them.
+  /// Any other status means the ride is no longer theirs to work on.
+  static bool _staysOnTrip(RideStatus status) => switch (status) {
+    RideStatus.accepted ||
+    RideStatus.driverArriving ||
+    RideStatus.driverArrived ||
+    RideStatus.inProgress ||
+    RideStatus.completed => true,
+    _ => false,
+  };
 
   Widget _body(Ride ride, DriverPayout? payout) => switch (ride.status) {
     RideStatus.accepted ||
@@ -158,6 +159,7 @@ class DriverTripView extends StatelessWidget {
       ride: ride,
       payout: payout,
     ),
-    _ => const RideLoadingView(),
+    RideStatus.completed => const RideLoadingView(),
+    _ => const DriverTripUnavailableView(),
   };
 }
