@@ -1,3 +1,7 @@
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
+import 'package:rydr/features/ride/domain/usecases/expire_ride_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
@@ -15,6 +19,70 @@ void main() {
   late _MockRepository repository;
 
   setUp(() => repository = _MockRepository());
+
+  group('status use cases', () {
+    for (final failure in [false, true]) {
+      test(
+        'CancelRide forwards reason and result (failure: $failure)',
+        () async {
+          final Result<Ride> expected = failure
+              ? const Err(NetworkFailure())
+              : Ok(sampleRide);
+          when(
+            () => repository.changeStatus(
+              sampleRideId,
+              RideStatus.cancelledByRider,
+              reason: CancelReason.plansChanged,
+            ),
+          ).thenAnswer((_) async => expected);
+          final result = await CancelRide(repository)(
+            const CancelRideParams(
+              rideId: sampleRideId,
+              reason: CancelReason.plansChanged,
+            ),
+          );
+          expect(result, same(expected));
+          verify(
+            () => repository.changeStatus(
+              sampleRideId,
+              RideStatus.cancelledByRider,
+              reason: CancelReason.plansChanged,
+            ),
+          ).called(1);
+        },
+      );
+      test(
+        'ExpireRideRequest forwards status and result (failure: $failure)',
+        () async {
+          final Result<Ride> expected = failure
+              ? const Err(NetworkFailure())
+              : Ok(sampleRide);
+          when(
+            () =>
+                repository.changeStatus(sampleRideId, RideStatus.noDriverFound),
+          ).thenAnswer((_) async => expected);
+          expect(
+            await ExpireRideRequest(repository)(sampleRideId),
+            same(expected),
+          );
+        },
+      );
+    }
+    test('cancellation parameters have value equality without leaking ids', () {
+      const params = CancelRideParams(
+        rideId: sampleRideId,
+        reason: CancelReason.other,
+      );
+      expect(
+        params,
+        const CancelRideParams(
+          rideId: sampleRideId,
+          reason: CancelReason.other,
+        ),
+      );
+      expect(params.toString(), 'CancelRideParams(redacted)');
+    });
+  });
 
   group('RequestRide', () {
     test('returns the created ride', () async {

@@ -1,10 +1,21 @@
 import 'package:rydr/core/error/result.dart';
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_request.dart';
 
 abstract interface class RideRepository {
   /// Creates a ride in the `requested` status and returns it.
   Future<Result<Ride>> requestRide(RideRequest request);
+
+  /// Validates the lifecycle move and atomically updates the current status.
+  /// A reason is accepted only for rider or driver cancellations.
+  Future<Result<Ride>> changeStatus(
+    String rideId,
+    RideStatus to, {
+    CancelReason? reason,
+  });
 
   /// Emits the ride on listen and after every change, or null while no ride
   /// has that [id].
