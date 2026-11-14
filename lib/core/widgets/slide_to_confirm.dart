@@ -11,13 +11,15 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 /// enabled and idle the knob nudges to hint at the gesture, except under
 /// reduced motion. Screen readers get a button that confirms on activation.
 ///
-/// Once confirmed it stays at the end until it is enabled again, which resets
-/// it, so a failed action can be retried.
+/// Once confirmed it stays at the end until it is enabled again or
+/// [resetToken] changes, either of which resets it, so a failed action can be
+/// retried even when the failure arrives before the next frame.
 class SlideToConfirm extends StatefulWidget {
   const SlideToConfirm({
     super.key,
     required this.label,
     required this.onConfirmed,
+    this.resetToken = 0,
   });
 
   /// Share of the track the knob must pass to confirm.
@@ -25,6 +27,9 @@ class SlideToConfirm extends StatefulWidget {
 
   final String label;
   final VoidCallback? onConfirmed;
+
+  /// Springs the knob back whenever this value changes.
+  final int resetToken;
 
   @override
   State<SlideToConfirm> createState() => _SlideToConfirmState();
@@ -55,7 +60,8 @@ class _SlideToConfirmState extends State<SlideToConfirm>
   @override
   void didUpdateWidget(SlideToConfirm oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.onConfirmed == null && widget.onConfirmed != null) {
+    if ((oldWidget.onConfirmed == null && widget.onConfirmed != null) ||
+        oldWidget.resetToken != widget.resetToken) {
       _confirmed = false;
       _springBack();
     }

@@ -141,6 +141,10 @@ class _DriverTripStackState extends State<DriverTripStack> {
                         (bloc) =>
                             bloc.state.action == RideActionStatus.submitting,
                       );
+                      final actionFailureId = context
+                          .select<DriverTripBloc, int>(
+                            (bloc) => bloc.state.actionFailureId,
+                          );
                       final headingFailed = context
                           .select<DriverTripBloc, bool>(
                             (bloc) =>
@@ -152,6 +156,7 @@ class _DriverTripStackState extends State<DriverTripStack> {
                           ride: ride,
                           submitting: submitting,
                           maxHeight: maxHeight,
+                          actionFailureId: actionFailureId,
                         ),
                         RideStatus.inProgress => DriverOnTripSheet(
                           ride: ride,

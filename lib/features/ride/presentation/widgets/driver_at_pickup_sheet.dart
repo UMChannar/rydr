@@ -27,12 +27,16 @@ class DriverAtPickupSheet extends StatelessWidget {
     required this.ride,
     required this.submitting,
     required this.maxHeight,
+    this.actionFailureId = 0,
     this.clock = const SystemClock(),
   });
 
   final Ride ride;
   final bool submitting;
   final double maxHeight;
+
+  /// Changes whenever an action failed, which resets the slider.
+  final int actionFailureId;
   final Clock clock;
 
   @override
@@ -95,6 +99,7 @@ class DriverAtPickupSheet extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         SlideToConfirm(
           label: l10n.driverTripSlideToStart,
+          resetToken: actionFailureId,
           onConfirmed: canStart
               ? () => context.read<DriverTripBloc>().add(
                   const TripStartConfirmed(),

@@ -17,12 +17,17 @@ void main() {
     VoidCallback? onConfirmed, {
     double textScale = 1,
     bool dark = false,
+    int resetToken = 0,
   }) => tester.pumpLocalized(
     Padding(
       padding: const EdgeInsets.all(24),
       child: Align(
         alignment: Alignment.center,
-        child: SlideToConfirm(label: label, onConfirmed: onConfirmed),
+        child: SlideToConfirm(
+          label: label,
+          onConfirmed: onConfirmed,
+          resetToken: resetToken,
+        ),
       ),
     ),
     textScale: textScale,
@@ -134,6 +139,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect((tester.getCenter(knob()) - start).dx.abs(), lessThan(10));
+  });
+
+  testWidgets('it resets when the reset token changes', (tester) async {
+    var confirmed = 0;
+    await pump(tester, () => confirmed++);
+    final start = tester.getCenter(knob());
+    await drag(tester, 1);
+    expect(confirmed, 1);
+
+    await pump(tester, () => confirmed++, resetToken: 1);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect((tester.getCenter(knob()) - start).dx.abs(), lessThan(10));
+    await drag(tester, 1);
+    expect(confirmed, 2);
   });
 
   testWidgets('the idle knob nudges while animations are on', (tester) async {
