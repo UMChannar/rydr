@@ -1,3 +1,4 @@
+import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
 import 'package:rydr/features/profile/domain/entities/driver_details.dart';
 import 'package:rydr/features/profile/domain/entities/profile_draft.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
@@ -45,4 +46,18 @@ const validDriverDraft = ProfileDraft(
   vehicleMake: 'Toyota',
   vehicleModel: 'Corolla',
   plate: 'LEB 4821',
+);
+
+const sampleDriverPublicProfile = DriverPublicProfile(
+  id: 'sim-driver-2',
+  name: 'Bilal Raza',
+  rating: 4.9,
+  phone: '+920000000000',
+  rideType: RideType.economy,
+  vehicle: Vehicle(
+    make: 'Suzuki',
+    model: 'Cultus',
+    color: VehicleColor.white,
+    plate: 'ICT / AKD 305',
+  ),
 );
