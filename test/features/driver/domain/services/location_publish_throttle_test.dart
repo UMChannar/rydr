@@ -23,10 +23,22 @@ void main() {
           expected: false,
         ),
         (
-          name: '5 s and 20 m publishes',
+          name: '5 s and just under 20 m is too close',
           elapsed: const Duration(seconds: 5),
-          meters: 20.5,
+          meters: 19.999,
+          expected: false,
+        ),
+        (
+          name: '5 s and just over 20 m publishes',
+          elapsed: const Duration(seconds: 5),
+          meters: 20.001,
           expected: true,
+        ),
+        (
+          name: '4.999 s and 50 m is too soon',
+          elapsed: const Duration(milliseconds: 4999),
+          meters: 50,
+          expected: false,
         ),
         (
           name: '60 s and 0 m has not moved',
@@ -52,6 +64,17 @@ void main() {
       );
     });
   }
+
+  test('the distance boundary sits at 20 m', () {
+    expect(
+      GeoMath.distanceMeters(origin, GeoMath.offset(origin, 20.001, 90)),
+      greaterThanOrEqualTo(LocationPublishThrottle.minDistanceMeters),
+    );
+    expect(
+      GeoMath.distanceMeters(origin, GeoMath.offset(origin, 19.999, 90)),
+      lessThan(LocationPublishThrottle.minDistanceMeters),
+    );
+  });
 
   test('the first fix always publishes', () {
     expect(throttle.shouldPublish(next: origin, now: lastAt), isTrue);

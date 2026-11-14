@@ -416,6 +416,33 @@ void main() {
       });
     });
 
+    test('closing undoes the write once and releases the stream', () async {
+      final bloc = build();
+      await goOnlineWithFix(bloc);
+      await bloc.close();
+      write.complete(const Ok<void>(null));
+      await pumpEventQueue();
+      expect(log, ['online', 'offline']);
+      expect(positions.hasListener, isFalse);
+    });
+
+    test(
+      'going offline undoes the write once and releases the stream',
+      () async {
+        final bloc = build();
+        await goOnlineWithFix(bloc);
+        bloc.add(const DriverOfflineRequested());
+        await pumpEventQueue();
+        write.complete(const Ok<void>(null));
+        await pumpEventQueue();
+        // One from the offline request, one undo of the late write.
+        expect(log, ['online', 'offline', 'offline']);
+        expect(bloc.state.status, DriverAvailabilityStatus.offline);
+        expect(positions.hasListener, isFalse);
+        await bloc.close();
+      },
+    );
+
     test('a second online request is not undone by the first', () async {
       final feed = StreamController<Result<Coordinates>>.broadcast();
       addTearDown(() => unawaited(feed.close()));
