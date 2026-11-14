@@ -9,6 +9,8 @@ import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.da
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_request_factory.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
+import 'package:rydr/features/ride/domain/services/ride_state_machine.dart';
 import 'package:rydr/features/ride/domain/services/ride_timeouts.dart';
 import 'package:uuid/uuid.dart';
 
@@ -23,6 +25,7 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   SimulatedRideRemoteDataSource({
     this.latency = const Duration(milliseconds: 600),
     this.dispatch,
+    this.tripDriver,
     this.acceptDelay = const Duration(seconds: 5),
     this.clock = const SystemClock(),
     this.requestFactory,
@@ -39,6 +42,10 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   /// Picks the simulated driver who accepts each new ride; none means rides
   /// stay `requested`.
   final SimulatedDriverDispatch? dispatch;
+
+  /// Drives the accepted ride in demo mode; none means a ride stays
+  /// `accepted`.
+  final SimulatedTripDriver? tripDriver;
 
   /// How long after creation the simulated driver accepts.
   final Duration acceptDelay;
@@ -81,14 +88,20 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   }
 
   Future<void> _autoAccept(RideModel ride) async {
-    final driverId = await dispatch?.pickDriver(ride);
-    if (driverId == null) return;
+    final matched = await dispatch?.pickDriver(ride);
+    if (matched == null) return;
     try {
-      _compareAndSet(
+      final updated = _compareAndSet(
         ride.id,
         from: RideStatus.requested,
         to: RideStatus.accepted,
-        driverId: driverId,
+        driverId: matched.id,
+      );
+      tripDriver?.drive(
+        ride: updated,
+        driver: matched,
+        advance: (from, to) => _compareAndSet(ride.id, from: from, to: to),
+        readStatus: () => _statusOf(ride.id),
       );
     } on ServerException {
       // The rider cancelled or the request expired first.
@@ -133,14 +146,24 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
     if (current.status != from) {
       throw const ServerException('Ride status changed');
     }
+    if (!RideStateMachine.canTransition(from, to)) {
+      throw const ServerException('Invalid status change');
+    }
     final updated = current.withStatus(
       to,
       cancelReason: cancelReason,
       driverId: driverId,
+      atMs: clock.now().millisecondsSinceEpoch,
     );
     _docs[id] = updated.toMap();
     _changes.add(id);
+    if (to.isTerminal) tripDriver?.stop(id);
     return updated;
+  }
+
+  RideStatus? _statusOf(String id) {
+    final doc = _docs[id];
+    return doc == null ? null : RideModel.statusOfMap(doc);
   }
 
   @override

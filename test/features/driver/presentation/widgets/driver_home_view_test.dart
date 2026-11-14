@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/services/coordinates.dart';
@@ -346,19 +347,142 @@ void main() {
       verify(() => incoming.add(const IncomingRequestsStopped())).called(1);
     });
 
-    testWidgets('a trip accepted shows in the status header and a snackbar', (
+    testWidgets('the status header says Trip accepted after an accept', (
       tester,
     ) async {
       when(() => driver.state).thenReturn(online);
-      whenListen(
-        incoming,
-        Stream.value(const IncomingRequestState(acceptedRideId: 'a')),
-        initialState: const IncomingRequestState(),
-      );
+      when(
+        () => incoming.state,
+      ).thenReturn(const IncomingRequestState(acceptedRideId: 'a'));
       await pump(tester);
 
-      expect(find.text('Trip accepted. Head to the pickup.'), findsOneWidget);
       expect(find.text('Trip accepted'), findsOneWidget);
+    });
+
+    group('accepting a request', () {
+      late GoRouter router;
+      late ValueNotifier<bool> homeShown;
+      var leaveHomeFirst = false;
+
+      setUp(() {
+        leaveHomeFirst = false;
+        homeShown = ValueNotifier<bool>(true);
+        addTearDown(homeShown.dispose);
+        when(() => incoming.isClosed).thenReturn(false);
+      });
+
+      Future<void> pumpRouted(
+        WidgetTester tester, {
+        bool dark = false,
+        double textScale = 1,
+      }) async {
+        router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => ValueListenableBuilder<bool>(
+                valueListenable: homeShown,
+                builder: (context, shown, _) => shown
+                    ? DriverHomeView(tileProvider: FakeTileProvider())
+                    : const SizedBox.shrink(),
+              ),
+            ),
+            GoRoute(
+              path: '/driver/trip/:rideId',
+              builder: (context, state) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () {
+                      if (!leaveHomeFirst) {
+                        context.pop();
+                        return;
+                      }
+                      // The home goes first (on the next frame), then the trip.
+                      homeShown.value = false;
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => context.pop(),
+                      );
+                    },
+                    child: Text('trip ${state.pathParameters['rideId']}'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpLocalizedRouter(
+          router,
+          wrap: (child) => MultiBlocProvider(
+            providers: [
+              BlocProvider<DriverAvailabilityBloc>.value(value: driver),
+              BlocProvider<IncomingRequestBloc>.value(value: incoming),
+              BlocProvider<UserProfileBloc>.value(value: profile),
+              BlocProvider<AuthBloc>.value(value: auth),
+            ],
+            child: child,
+          ),
+          dark: dark,
+          textScale: textScale,
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      testWidgets('opens the trip for the accepted ride', (tester) async {
+        when(() => driver.state).thenReturn(online);
+        whenListen(
+          incoming,
+          Stream.value(const IncomingRequestState(acceptedRideId: 'ride-9')),
+          initialState: const IncomingRequestState(),
+        );
+
+        await pumpRouted(tester);
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('trip ride-9'), findsOneWidget);
+        verifyNever(() => incoming.add(const IncomingRequestTripEnded()));
+        expect(find.text('Trip accepted. Head to the pickup.'), findsNothing);
+      });
+
+      testWidgets('leaving the trip lets the next request in', (tester) async {
+        when(() => driver.state).thenReturn(online);
+        whenListen(
+          incoming,
+          Stream.value(const IncomingRequestState(acceptedRideId: 'ride-9')),
+          initialState: const IncomingRequestState(),
+        );
+        await pumpRouted(tester);
+        await tester.pump(const Duration(milliseconds: 400));
+
+        await tester.tap(find.text('trip ride-9'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        verify(() => incoming.add(const IncomingRequestTripEnded())).called(1);
+        expect(find.text('trip ride-9'), findsNothing);
+      });
+
+      testWidgets('nothing is added if the home is gone when the trip ends', (
+        tester,
+      ) async {
+        leaveHomeFirst = true;
+        when(() => driver.state).thenReturn(online);
+        whenListen(
+          incoming,
+          Stream.value(const IncomingRequestState(acceptedRideId: 'ride-9')),
+          initialState: const IncomingRequestState(),
+        );
+        await pumpRouted(tester);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('trip ride-9'), findsOneWidget);
+
+        await tester.tap(find.text('trip ride-9'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('trip ride-9'), findsNothing);
+        verifyNever(() => incoming.add(const IncomingRequestTripEnded()));
+      });
     });
 
     for (final notice in IncomingRequestNotice.values) {

@@ -1307,13 +1307,133 @@
   "@rideCancelled": {
     "description": "Cancellation success snackbar."
   },
-  "rideDriverFoundTitle": "Driver found",
-  "@rideDriverFoundTitle": {
-    "description": "Heading once a driver has accepted the ride."
+  "rideBannerOnTheWayTitle": "Driver is on the way",
+  "@rideBannerOnTheWayTitle": {
+    "description": "Title of the status banner while the driver heads to the pickup."
   },
-  "rideDriverFoundMessage": "Your driver accepted the trip. Live tracking arrives in the next update.",
-  "@rideDriverFoundMessage": {
-    "description": "Explanation under the driver found heading."
+  "rideBannerMeetAt": "Meet at {pickup}",
+  "@rideBannerMeetAt": {
+    "description": "Subtitle of the status banner naming where the rider meets the driver.",
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      }
+    }
+  },
+  "rideBannerArrivedTitle": "{name} has arrived",
+  "@rideBannerArrivedTitle": {
+    "description": "Title of the status banner once the driver has reached the pickup.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideBannerArrivedFallback": "Your driver has arrived",
+  "@rideBannerArrivedFallback": {
+    "description": "Title of the status banner at the pickup when the driver's name is not available."
+  },
+  "rideBannerLookFor": "Look for a {colour} {model}",
+  "@rideBannerLookFor": {
+    "description": "Subtitle of the arrived banner telling the rider which car to look for.",
+    "placeholders": {
+      "colour": {
+        "type": "String",
+        "example": "white"
+      },
+      "model": {
+        "type": "String",
+        "example": "Cultus"
+      }
+    }
+  },
+  "rideMatchPlate": "Match this plate",
+  "@rideMatchPlate": {
+    "description": "Label above the large number plate shown when the driver has arrived."
+  },
+  "rideFreeWaiting": "Free waiting time",
+  "@rideFreeWaiting": {
+    "description": "Label of the countdown of free waiting time at the pickup."
+  },
+  "rideFreeWaitingOver": "Free waiting time is over",
+  "@rideFreeWaitingOver": {
+    "description": "Shown in place of the countdown once the free waiting time has run out."
+  },
+  "rideCancelWithFee": "Cancel ride · {fee} fee applies",
+  "@rideCancelWithFee": {
+    "description": "Cancel button once the driver has arrived, naming the late cancellation fee.",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "Rs 100"
+      }
+    }
+  },
+  "rideEtaMinutesUnit": "min",
+  "@rideEtaMinutesUnit": {
+    "description": "Unit shown under the arrival minutes in the status banner."
+  },
+  "rideEtaSemantics": "{minutes, plural, =1{Arriving in 1 minute} other{Arriving in {minutes} minutes}}",
+  "@rideEtaSemantics": {
+    "description": "Screen reader label of the driver's arrival estimate.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rideDriverFallbackName": "Your driver",
+  "@rideDriverFallbackName": {
+    "description": "Name shown when the driver's details cannot be loaded."
+  },
+  "rideDriverRatingSemantics": "Rated {rating} out of 5",
+  "@rideDriverRatingSemantics": {
+    "description": "Screen reader label of the driver's rating.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "rideVehicleLine": "{make} {model} · {colour}",
+  "@rideVehicleLine": {
+    "description": "The driver's vehicle: make, model and colour.",
+    "placeholders": {
+      "make": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "ridePlateSemantics": "Number plate {plate}",
+  "@ridePlateSemantics": {
+    "description": "Screen reader label of the vehicle's number plate.",
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "rideDriverLoadingSemantics": "Loading driver details",
+  "@rideDriverLoadingSemantics": {
+    "description": "Screen reader label of the driver card skeleton."
+  },
+  "rideRecenterTooltip": "Recenter map",
+  "@rideRecenterTooltip": {
+    "description": "Tooltip and screen reader label of the button that recenters the trip map on the car and pickup."
+  },
+  "rideLocationUnavailable": "Live location unavailable",
+  "@rideLocationUnavailable": {
+    "description": "Shown when the driver's live position cannot be read."
+  },
+  "rideCancelTrip": "Cancel ride",
+  "@rideCancelTrip": {
+    "description": "Opens the cancellation sheet from the driver card."
   },
   "rideNoDriverTitle": "No drivers available",
   "@rideNoDriverTitle": {
@@ -1455,10 +1575,6 @@
   "@incomingRequestDecline": {
     "description": "Button that declines the incoming ride request."
   },
-  "incomingRequestAcceptedSnackbar": "Trip accepted. Head to the pickup.",
-  "@incomingRequestAcceptedSnackbar": {
-    "description": "Message after the driver accepted a ride request."
-  },
   "incomingRequestUnavailable": "That request is no longer available.",
   "@incomingRequestUnavailable": {
     "description": "Message when another driver took the request or the rider cancelled it."
@@ -1486,5 +1602,298 @@
   "driverLocationSettingsAction": "Settings",
   "@driverLocationSettingsAction": {
     "description": "Snackbar action that opens the system settings so the driver can fix location access."
+  },
+  "rideBannerTripTitle": "Trip in progress",
+  "@rideBannerTripTitle": {
+    "description": "Title of the status banner while the rider is on the way to the drop-off."
+  },
+  "rideBannerCompletedTitle": "Trip completed",
+  "@rideBannerCompletedTitle": {
+    "description": "Title of the status banner once the trip has ended."
+  },
+  "rideArrivingAt": "Arriving at {place}",
+  "@rideArrivingAt": {
+    "description": "Heading of the trip sheet naming the drop-off while the trip is in progress.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "rideArrivalTime": "ETA {time}",
+  "@rideArrivalTime": {
+    "description": "Estimated clock time of arrival at the drop-off, for example ETA 3:45 PM.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rideTripProgressSemantics": "{percent}% of the trip done",
+  "@rideTripProgressSemantics": {
+    "description": "Screen reader value of the trip progress bar.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rideCompletedTitle": "You've arrived",
+  "@rideCompletedTitle": {
+    "description": "Heading of the sheet shown when the trip is completed."
+  },
+  "rideCompletedPayCash": "Pay {fare} in cash to your driver",
+  "@rideCompletedPayCash": {
+    "description": "Payment line on the completed sheet when the rider pays cash.",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCompletedPaidCard": "{fare} charged to your card",
+  "@rideCompletedPaidCard": {
+    "description": "Payment line on the completed sheet when the rider pays by card.",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "rideDone": "Done",
+  "@rideDone": {
+    "description": "Button on the completed sheet that returns to the home screen."
+  },
+  "rideCall": "Call",
+  "@rideCall": {
+    "description": "Label of the button that phones the driver."
+  },
+  "rideMessage": "Message",
+  "@rideMessage": {
+    "description": "Label of the button that will open the chat with the driver."
+  },
+  "rideShareTrip": "Share trip",
+  "@rideShareTrip": {
+    "description": "Label of the button that shares the trip summary."
+  },
+  "rideShareLiveTrip": "Share live trip",
+  "@rideShareLiveTrip": {
+    "description": "Label of the button on the trip sheet that shares the trip summary."
+  },
+  "rideSos": "SOS",
+  "@rideSos": {
+    "description": "Label of the emergency button during the trip."
+  },
+  "rideSosTooltip": "Call emergency services ({number})",
+  "@rideSosTooltip": {
+    "description": "Tooltip and screen reader label of the SOS button.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "rideChatComingSoon": "Chat is coming in the next update",
+  "@rideChatComingSoon": {
+    "description": "Snackbar shown when the Message button is tapped before chat exists."
+  },
+  "rideCallUnavailable": "Phone number unavailable",
+  "@rideCallUnavailable": {
+    "description": "Tooltip of the Call button when the driver has no phone number."
+  },
+  "rideShareMessage": "I'm on a Rydr trip with {driver} in a {vehicle} ({plate}) from {pickup} to {dropoff}.",
+  "@rideShareMessage": {
+    "description": "Text shared from the trip screen when the driver is known.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      },
+      "pickup": {
+        "type": "String"
+      },
+      "dropoff": {
+        "type": "String"
+      }
+    }
+  },
+  "rideShareMessageNoDriver": "I'm on a Rydr trip from {pickup} to {dropoff}.",
+  "@rideShareMessageNoDriver": {
+    "description": "Text shared from the trip screen when the driver details are not available.",
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "dropoff": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCallFailed": "Couldn't open the phone app",
+  "@rideCallFailed": {
+    "description": "Snackbar shown when the phone app could not be opened."
+  },
+  "rideShareFailed": "Couldn't open sharing",
+  "@rideShareFailed": {
+    "description": "Snackbar shown when the share sheet could not be opened."
+  },
+  "rideDirectionsFailed": "Couldn't open maps",
+  "@rideDirectionsFailed": {
+    "description": "Snackbar shown when the maps app could not be opened."
+  },
+  "driverTripHeading": "Heading to pickup",
+  "@driverTripHeading": {
+    "description": "Status pill of the driver trip screen while the driver drives to the pickup."
+  },
+  "driverTripAtPickup": "At pickup · waiting for rider",
+  "@driverTripAtPickup": {
+    "description": "Status pill of the driver trip screen once the driver is at the pickup."
+  },
+  "driverTripOnTrip": "On trip",
+  "@driverTripOnTrip": {
+    "description": "Status pill of the driver trip screen while the rider is in the car."
+  },
+  "driverTripPickingUp": "Picking up",
+  "@driverTripPickingUp": {
+    "description": "Label above the pickup address on the driver's way to the rider."
+  },
+  "driverTripEtaDistance": "{eta} · {distance}",
+  "@driverTripEtaDistance": {
+    "description": "Time and distance left, for example \"6 min \u00b7 2.4 km\".",
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "driverTripOpenInMaps": "Open in Google Maps",
+  "@driverTripOpenInMaps": {
+    "description": "Button that opens turn-by-turn directions to the pickup in the maps app."
+  },
+  "driverTripArrived": "I've arrived",
+  "@driverTripArrived": {
+    "description": "Button the driver taps on reaching the pickup."
+  },
+  "driverTripRetry": "Retry",
+  "@driverTripRetry": {
+    "description": "Button and snackbar action that tries again to set off for the pickup after it failed."
+  },
+  "driverTripConfirmRider": "Confirm the rider before starting",
+  "@driverTripConfirmRider": {
+    "description": "Hint above the slider that starts the trip, asking the driver to check who is getting in."
+  },
+  "driverTripSlideToStart": "Slide to start trip",
+  "@driverTripSlideToStart": {
+    "description": "Label of the slider that starts the trip."
+  },
+  "driverTripDroppingOff": "Dropping off",
+  "@driverTripDroppingOff": {
+    "description": "Label above the drop-off address while the trip is in progress."
+  },
+  "driverTripFare": "Fare",
+  "@driverTripFare": {
+    "description": "Label of the fare tile on the driver trip sheet."
+  },
+  "driverTripElapsed": "Elapsed",
+  "@driverTripElapsed": {
+    "description": "Label of the tile showing how long the trip has been running."
+  },
+  "driverTripRideType": "Ride type",
+  "@driverTripRideType": {
+    "description": "Label of the tile showing the ride type."
+  },
+  "driverTripFareMethod": "{fare} · {method}",
+  "@driverTripFareMethod": {
+    "description": "Fare and how the rider pays, for example \"Rs 520 \u00b7 Cash\".",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "driverTripComplete": "Complete trip",
+  "@driverTripComplete": {
+    "description": "Button the driver taps once the rider has been dropped off."
+  },
+  "driverTripRiderCancelled": "The rider cancelled this trip",
+  "@driverTripRiderCancelled": {
+    "description": "Snackbar shown to the driver when the rider cancels before the trip starts."
+  },
+  "driverTripDone": "Done",
+  "@driverTripDone": {
+    "description": "Button on the card-payment completion screen that returns to the driver home."
+  },
+  "collectCashCompleted": "Trip completed · {place}",
+  "@collectCashCompleted": {
+    "description": "Heading of the completion screen, with the drop-off place.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCashFrom": "Collect from rider",
+  "@collectCashFrom": {
+    "description": "Label above the fare the driver must collect in cash."
+  },
+  "collectCashTripStats": "{distance} · {duration} · {type}",
+  "@collectCashTripStats": {
+    "description": "Distance, time taken and ride type of the finished trip, for example \"6.4 km \u00b7 18 min \u00b7 Economy\".",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCashTripFare": "Trip fare",
+  "@collectCashTripFare": {
+    "description": "Line of the payout breakdown showing the whole fare."
+  },
+  "collectCashCommission": "Rydr commission (demo {percent}%)",
+  "@collectCashCommission": {
+    "description": "Line of the payout breakdown showing the platform commission; a demo figure.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "collectCashCommissionAmount": "−{amount}",
+  "@collectCashCommissionAmount": {
+    "description": "The commission amount on the payout breakdown, shown as a deduction with a minus sign.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCashYouEarn": "You earn",
+  "@collectCashYouEarn": {
+    "description": "Line of the payout breakdown showing what the driver keeps."
+  },
+  "collectCashReceived": "Cash received",
+  "@collectCashReceived": {
+    "description": "Button the driver taps after collecting the cash fare."
+  },
+  "collectCashPaidByCard": "Paid by card",
+  "@collectCashPaidByCard": {
+    "description": "Message on the completion screen when the rider paid by card, so nothing is collected."
   }
 }

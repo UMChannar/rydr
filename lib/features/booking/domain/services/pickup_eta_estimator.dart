@@ -28,8 +28,20 @@ class PickupEtaEstimator {
       if (nearest == null || meters < nearest) nearest = meters;
     }
     if (nearest == null) return null;
+    return _durationFor(nearest, type);
+  }
+
+  /// How long a driver of [type] needs to get from [from] to [to], by the same
+  /// rule as [estimate].
+  Duration etaFor({
+    required Coordinates from,
+    required Coordinates to,
+    required RideType type,
+  }) => _durationFor(GeoMath.distanceMeters(from, to), type);
+
+  Duration _durationFor(double meters, RideType type) {
     final kmh = type == RideType.bike ? bikeKmh : carKmh;
-    final seconds = nearest * roadFactor / (kmh * 1000 / 3600);
+    final seconds = meters * roadFactor / (kmh * 1000 / 3600);
     return Duration(minutes: math.max(1, (seconds / 60).ceil()));
   }
 }

@@ -1731,17 +1731,119 @@ abstract class AppLocalizations {
   /// **'Ride cancelled'**
   String get rideCancelled;
 
-  /// Heading once a driver has accepted the ride.
+  /// Title of the status banner while the driver heads to the pickup.
   ///
   /// In en, this message translates to:
-  /// **'Driver found'**
-  String get rideDriverFoundTitle;
+  /// **'Driver is on the way'**
+  String get rideBannerOnTheWayTitle;
 
-  /// Explanation under the driver found heading.
+  /// Subtitle of the status banner naming where the rider meets the driver.
   ///
   /// In en, this message translates to:
-  /// **'Your driver accepted the trip. Live tracking arrives in the next update.'**
-  String get rideDriverFoundMessage;
+  /// **'Meet at {pickup}'**
+  String rideBannerMeetAt(String pickup);
+
+  /// Title of the status banner once the driver has reached the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has arrived'**
+  String rideBannerArrivedTitle(String name);
+
+  /// Title of the status banner at the pickup when the driver's name is not available.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver has arrived'**
+  String get rideBannerArrivedFallback;
+
+  /// Subtitle of the arrived banner telling the rider which car to look for.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a {colour} {model}'**
+  String rideBannerLookFor(String colour, String model);
+
+  /// Label above the large number plate shown when the driver has arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Match this plate'**
+  String get rideMatchPlate;
+
+  /// Label of the countdown of free waiting time at the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Free waiting time'**
+  String get rideFreeWaiting;
+
+  /// Shown in place of the countdown once the free waiting time has run out.
+  ///
+  /// In en, this message translates to:
+  /// **'Free waiting time is over'**
+  String get rideFreeWaitingOver;
+
+  /// Cancel button once the driver has arrived, naming the late cancellation fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride · {fee} fee applies'**
+  String rideCancelWithFee(String fee);
+
+  /// Unit shown under the arrival minutes in the status banner.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get rideEtaMinutesUnit;
+
+  /// Screen reader label of the driver's arrival estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Arriving in 1 minute} other{Arriving in {minutes} minutes}}'**
+  String rideEtaSemantics(int minutes);
+
+  /// Name shown when the driver's details cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver'**
+  String get rideDriverFallbackName;
+
+  /// Screen reader label of the driver's rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5'**
+  String rideDriverRatingSemantics(String rating);
+
+  /// The driver's vehicle: make, model and colour.
+  ///
+  /// In en, this message translates to:
+  /// **'{make} {model} · {colour}'**
+  String rideVehicleLine(String make, String model, String colour);
+
+  /// Screen reader label of the vehicle's number plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Number plate {plate}'**
+  String ridePlateSemantics(String plate);
+
+  /// Screen reader label of the driver card skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading driver details'**
+  String get rideDriverLoadingSemantics;
+
+  /// Tooltip and screen reader label of the button that recenters the trip map on the car and pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter map'**
+  String get rideRecenterTooltip;
+
+  /// Shown when the driver's live position cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location unavailable'**
+  String get rideLocationUnavailable;
+
+  /// Opens the cancellation sheet from the driver card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get rideCancelTrip;
 
   /// Search timeout heading.
   ///
@@ -1897,12 +1999,6 @@ abstract class AppLocalizations {
   /// **'Decline'**
   String get incomingRequestDecline;
 
-  /// Message after the driver accepted a ride request.
-  ///
-  /// In en, this message translates to:
-  /// **'Trip accepted. Head to the pickup.'**
-  String get incomingRequestAcceptedSnackbar;
-
   /// Message when another driver took the request or the rider cancelled it.
   ///
   /// In en, this message translates to:
@@ -1944,6 +2040,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get driverLocationSettingsAction;
+
+  /// Title of the status banner while the rider is on the way to the drop-off.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip in progress'**
+  String get rideBannerTripTitle;
+
+  /// Title of the status banner once the trip has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip completed'**
+  String get rideBannerCompletedTitle;
+
+  /// Heading of the trip sheet naming the drop-off while the trip is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving at {place}'**
+  String rideArrivingAt(String place);
+
+  /// Estimated clock time of arrival at the drop-off, for example ETA 3:45 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA {time}'**
+  String rideArrivalTime(String time);
+
+  /// Screen reader value of the trip progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the trip done'**
+  String rideTripProgressSemantics(int percent);
+
+  /// Heading of the sheet shown when the trip is completed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve arrived'**
+  String get rideCompletedTitle;
+
+  /// Payment line on the completed sheet when the rider pays cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {fare} in cash to your driver'**
+  String rideCompletedPayCash(String fare);
+
+  /// Payment line on the completed sheet when the rider pays by card.
+  ///
+  /// In en, this message translates to:
+  /// **'{fare} charged to your card'**
+  String rideCompletedPaidCard(String fare);
+
+  /// Button on the completed sheet that returns to the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get rideDone;
+
+  /// Label of the button that phones the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get rideCall;
+
+  /// Label of the button that will open the chat with the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get rideMessage;
+
+  /// Label of the button that shares the trip summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Share trip'**
+  String get rideShareTrip;
+
+  /// Label of the button on the trip sheet that shares the trip summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Share live trip'**
+  String get rideShareLiveTrip;
+
+  /// Label of the emergency button during the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS'**
+  String get rideSos;
+
+  /// Tooltip and screen reader label of the SOS button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call emergency services ({number})'**
+  String rideSosTooltip(String number);
+
+  /// Snackbar shown when the Message button is tapped before chat exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat is coming in the next update'**
+  String get rideChatComingSoon;
+
+  /// Tooltip of the Call button when the driver has no phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number unavailable'**
+  String get rideCallUnavailable;
+
+  /// Text shared from the trip screen when the driver is known.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m on a Rydr trip with {driver} in a {vehicle} ({plate}) from {pickup} to {dropoff}.'**
+  String rideShareMessage(
+    String driver,
+    String vehicle,
+    String plate,
+    String pickup,
+    String dropoff,
+  );
+
+  /// Text shared from the trip screen when the driver details are not available.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m on a Rydr trip from {pickup} to {dropoff}.'**
+  String rideShareMessageNoDriver(String pickup, String dropoff);
+
+  /// Snackbar shown when the phone app could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app'**
+  String get rideCallFailed;
+
+  /// Snackbar shown when the share sheet could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open sharing'**
+  String get rideShareFailed;
+
+  /// Snackbar shown when the maps app could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open maps'**
+  String get rideDirectionsFailed;
+
+  /// Status pill of the driver trip screen while the driver drives to the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to pickup'**
+  String get driverTripHeading;
+
+  /// Status pill of the driver trip screen once the driver is at the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'At pickup · waiting for rider'**
+  String get driverTripAtPickup;
+
+  /// Status pill of the driver trip screen while the rider is in the car.
+  ///
+  /// In en, this message translates to:
+  /// **'On trip'**
+  String get driverTripOnTrip;
+
+  /// Label above the pickup address on the driver's way to the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking up'**
+  String get driverTripPickingUp;
+
+  /// Time and distance left, for example "6 min · 2.4 km".
+  ///
+  /// In en, this message translates to:
+  /// **'{eta} · {distance}'**
+  String driverTripEtaDistance(String eta, String distance);
+
+  /// Button that opens turn-by-turn directions to the pickup in the maps app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get driverTripOpenInMaps;
+
+  /// Button the driver taps on reaching the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve arrived'**
+  String get driverTripArrived;
+
+  /// Button and snackbar action that tries again to set off for the pickup after it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get driverTripRetry;
+
+  /// Hint above the slider that starts the trip, asking the driver to check who is getting in.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the rider before starting'**
+  String get driverTripConfirmRider;
+
+  /// Label of the slider that starts the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to start trip'**
+  String get driverTripSlideToStart;
+
+  /// Label above the drop-off address while the trip is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropping off'**
+  String get driverTripDroppingOff;
+
+  /// Label of the fare tile on the driver trip sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare'**
+  String get driverTripFare;
+
+  /// Label of the tile showing how long the trip has been running.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed'**
+  String get driverTripElapsed;
+
+  /// Label of the tile showing the ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride type'**
+  String get driverTripRideType;
+
+  /// Fare and how the rider pays, for example "Rs 520 · Cash".
+  ///
+  /// In en, this message translates to:
+  /// **'{fare} · {method}'**
+  String driverTripFareMethod(String fare, String method);
+
+  /// Button the driver taps once the rider has been dropped off.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete trip'**
+  String get driverTripComplete;
+
+  /// Snackbar shown to the driver when the rider cancels before the trip starts.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider cancelled this trip'**
+  String get driverTripRiderCancelled;
+
+  /// Button on the card-payment completion screen that returns to the driver home.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get driverTripDone;
+
+  /// Heading of the completion screen, with the drop-off place.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip completed · {place}'**
+  String collectCashCompleted(String place);
+
+  /// Label above the fare the driver must collect in cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from rider'**
+  String get collectCashFrom;
+
+  /// Distance, time taken and ride type of the finished trip, for example "6.4 km · 18 min · Economy".
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {duration} · {type}'**
+  String collectCashTripStats(String distance, String duration, String type);
+
+  /// Line of the payout breakdown showing the whole fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip fare'**
+  String get collectCashTripFare;
+
+  /// Line of the payout breakdown showing the platform commission; a demo figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Rydr commission (demo {percent}%)'**
+  String collectCashCommission(int percent);
+
+  /// The commission amount on the payout breakdown, shown as a deduction with a minus sign.
+  ///
+  /// In en, this message translates to:
+  /// **'−{amount}'**
+  String collectCashCommissionAmount(String amount);
+
+  /// Line of the payout breakdown showing what the driver keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'You earn'**
+  String get collectCashYouEarn;
+
+  /// Button the driver taps after collecting the cash fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get collectCashReceived;
+
+  /// Message on the completion screen when the rider paid by card, so nothing is collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by card'**
+  String get collectCashPaidByCard;
 }
 
 class _AppLocalizationsDelegate

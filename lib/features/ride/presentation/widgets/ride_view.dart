@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rydr/core/error/failures.dart';
@@ -10,20 +11,21 @@ import 'package:rydr/core/widgets/error_view.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/presentation/widgets/cancel_ride_sheet.dart';
-import 'package:rydr/features/ride/presentation/widgets/ride_driver_found_view.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_no_driver_view.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_event.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_state.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_loading_view.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_searching_view.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_trip_view.dart';
 
 /// The ride screen. Everything below the app bar renders from the ride's
 /// status.
 class RideView extends StatefulWidget {
-  const RideView({super.key, required this.rideId});
+  const RideView({super.key, required this.rideId, this.tileProvider});
 
   final String rideId;
+  final TileProvider? tileProvider;
 
   @override
   State<RideView> createState() => _RideViewState();
@@ -122,8 +124,13 @@ class _RideViewState extends State<RideView> {
         builder: (context, state) {
           final isActive = state.ride != null && !state.ride!.status.isTerminal;
           final status = state.ride?.status;
-          final cancellable =
-              status == RideStatus.requested || status == RideStatus.accepted;
+          final cancellable = switch (status) {
+            RideStatus.requested ||
+            RideStatus.accepted ||
+            RideStatus.driverArriving ||
+            RideStatus.driverArrived => true,
+            _ => false,
+          };
           return PopScope(
             canPop: !isActive,
             onPopInvokedWithResult: (didPop, _) {
@@ -160,8 +167,14 @@ class _RideViewState extends State<RideView> {
                           ? null
                           : _cancel,
                     ),
-                    RideStatus.accepted => RideDriverFoundView(
+                    RideStatus.accepted ||
+                    RideStatus.driverArriving ||
+                    RideStatus.driverArrived ||
+                    RideStatus.inProgress ||
+                    RideStatus.completed => RideTripView(
+                      key: ValueKey(ride.id),
                       ride: ride,
+                      tileProvider: widget.tileProvider,
                       onCancel: state.action == RideActionStatus.submitting
                           ? null
                           : _cancel,

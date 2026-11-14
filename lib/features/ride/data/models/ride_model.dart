@@ -30,6 +30,9 @@ class RideModel extends Equatable {
     required this.fare,
     required this.paymentMethod,
     required this.requestedAtMs,
+    this.arrivedAtMs,
+    this.startedAtMs,
+    this.completedAtMs,
   });
 
   /// A new ride in the `requested` status.
@@ -70,6 +73,9 @@ class RideModel extends Equatable {
           map['paymentMethod']! as Map<String, Object?>,
         ),
         requestedAtMs: map['requestedAt']! as int,
+        arrivedAtMs: map['arrivedAt'] as int?,
+        startedAtMs: map['startedAt'] as int?,
+        completedAtMs: map['completedAt'] as int?,
       );
     } on ServerException {
       rethrow;
@@ -92,6 +98,9 @@ class RideModel extends Equatable {
     fare: ride.fare,
     paymentMethod: ride.paymentMethod,
     requestedAtMs: ride.requestedAt.toUtc().millisecondsSinceEpoch,
+    arrivedAtMs: ride.arrivedAt?.toUtc().millisecondsSinceEpoch,
+    startedAtMs: ride.startedAt?.toUtc().millisecondsSinceEpoch,
+    completedAtMs: ride.completedAt?.toUtc().millisecondsSinceEpoch,
   );
 
   final String id;
@@ -106,6 +115,9 @@ class RideModel extends Equatable {
   final FareBreakdown fare;
   final PaymentMethod paymentMethod;
   final int requestedAtMs;
+  final int? arrivedAtMs;
+  final int? startedAtMs;
+  final int? completedAtMs;
 
   Map<String, Object?> toMap() => {
     'riderId': riderId,
@@ -140,6 +152,9 @@ class RideModel extends Equatable {
       },
     },
     'requestedAt': requestedAtMs,
+    if (arrivedAtMs != null) 'arrivedAt': arrivedAtMs,
+    if (startedAtMs != null) 'startedAt': startedAtMs,
+    if (completedAtMs != null) 'completedAt': completedAtMs,
   };
 
   Ride toEntity() => Ride(
@@ -158,7 +173,13 @@ class RideModel extends Equatable {
       requestedAtMs,
       isUtc: true,
     ),
+    arrivedAt: _dateOf(arrivedAtMs),
+    startedAt: _dateOf(startedAtMs),
+    completedAt: _dateOf(completedAtMs),
   );
+
+  static DateTime? _dateOf(int? ms) =>
+      ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 
   @override
   List<Object?> get props => [
@@ -174,6 +195,9 @@ class RideModel extends Equatable {
     fare,
     paymentMethod,
     requestedAtMs,
+    arrivedAtMs,
+    startedAtMs,
+    completedAtMs,
   ];
 
   @override
@@ -232,11 +256,14 @@ class RideModel extends Equatable {
   }
 
   /// Returns the document with its status and cancellation reason replaced.
-  /// The driver stays unless [driverId] is given.
+  /// The driver stays unless [driverId] is given. [atMs] stamps the moment
+  /// of the change on the field that matches [status] (arrived, started or
+  /// completed); other fields keep their value.
   RideModel withStatus(
     RideStatus status, {
     CancelReason? cancelReason,
     String? driverId,
+    int? atMs,
   }) => RideModel(
     id: id,
     riderId: riderId,
@@ -250,7 +277,27 @@ class RideModel extends Equatable {
     fare: fare,
     paymentMethod: paymentMethod,
     requestedAtMs: requestedAtMs,
+    arrivedAtMs: status == RideStatus.driverArrived
+        ? atMs ?? arrivedAtMs
+        : arrivedAtMs,
+    startedAtMs: status == RideStatus.inProgress
+        ? atMs ?? startedAtMs
+        : startedAtMs,
+    completedAtMs: status == RideStatus.completed
+        ? atMs ?? completedAtMs
+        : completedAtMs,
   );
+
+  /// Reads only the status of a stored document; null when it is absent or
+  /// not a known status.
+  static RideStatus? statusOfMap(Map<String, Object?> map) {
+    final stored = map['status'];
+    if (stored is! String) return null;
+    for (final MapEntry(:key, :value) in _storedStatuses.entries) {
+      if (value == stored) return key;
+    }
+    return null;
+  }
 
   static String _statusToStored(RideStatus status) => _storedStatuses[status]!;
 

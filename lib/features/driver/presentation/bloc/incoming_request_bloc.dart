@@ -25,6 +25,7 @@ class IncomingRequestBloc
     );
     on<IncomingRequestAccepted>(_onAccepted, transformer: droppable());
     on<IncomingRequestDeclined>(_onDeclined, transformer: droppable());
+    on<IncomingRequestTripEnded>(_onTripEnded);
   }
 
   final WatchOpenRideRequests _watchRequests;
@@ -140,6 +141,14 @@ class IncomingRequestBloc
         ),
       ),
     );
+  }
+
+  void _onTripEnded(
+    IncomingRequestTripEnded event,
+    Emitter<IncomingRequestState> emit,
+  ) {
+    if (state.acceptedRideId == null) return;
+    emit(_withNextRequest(state.copyWith(clearAcceptedRideId: true)));
   }
 
   Future<void> _onAccepted(

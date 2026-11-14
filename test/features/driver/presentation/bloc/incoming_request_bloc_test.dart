@@ -208,6 +208,63 @@ void main() {
   );
 
   blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'the trip ending resumes with the next open request',
+    build: build,
+    setUp: () => when(() => accept(any())).thenAnswer((_) async => Ok(a)),
+    act: (bloc) async {
+      await start(bloc, [a, b]);
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+      await settle();
+      feed.add(Ok([b]));
+      await settle();
+      expect(bloc.state.current, isNull);
+      expect(bloc.state.acceptedRideId, 'a');
+      bloc.add(const IncomingRequestTripEnded());
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.acceptedRideId, isNull);
+      expect(bloc.state.current, b);
+      expect(bloc.state.secondsLeft, 15);
+      expect(ticker.started, hasLength(2));
+    },
+  );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'the trip ending with nothing open leaves the driver watching',
+    build: build,
+    setUp: () => when(() => accept(any())).thenAnswer((_) async => Ok(a)),
+    act: (bloc) async {
+      await start(bloc, [a]);
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+      await settle();
+      feed.add(const Ok([]));
+      await settle();
+      bloc.add(const IncomingRequestTripEnded());
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.acceptedRideId, isNull);
+      expect(bloc.state.current, isNull);
+      expect(bloc.state.status, IncomingRequestStatus.watching);
+    },
+  );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'the trip ending without an accepted ride changes nothing',
+    build: build,
+    act: (bloc) async {
+      await start(bloc, [a]);
+      bloc.add(const IncomingRequestTripEnded());
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.current, a);
+      expect(ticker.started, hasLength(1));
+    },
+  );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
     'a validation failure means the request is gone, and the next is shown',
     build: build,
     setUp: () => when(() => accept(any())).thenAnswer(

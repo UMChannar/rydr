@@ -178,9 +178,97 @@ void main() {
     }
   });
 
+  test('statusOfMap reads just the status, null when absent or unknown', () {
+    expect(
+      RideModel.statusOfMap({'status': 'driver_arriving'}),
+      RideStatus.driverArriving,
+    );
+    expect(RideModel.statusOfMap({'status': 'teleporting'}), isNull);
+    expect(RideModel.statusOfMap({'status': 3}), isNull);
+    expect(RideModel.statusOfMap({}), isNull);
+  });
+
   test('toString leaks nothing but the status', () {
     expect(RideModel.fromEntity(sampleRide).toString(), 'RideModel(requested)');
     expect(sampleRide.toString(), 'Ride(requested)');
     expect(sampleRequest.toString(), 'RideRequest(redacted)');
+  });
+
+  group('trip timestamps', () {
+    final at = DateTime.utc(2026, 11, 8, 14, 5).millisecondsSinceEpoch;
+    final base = RideModel.fromEntity(sampleRide);
+
+    test('are absent by default and stay out of the document', () {
+      final map = base.toMap();
+      expect(map.containsKey('arrivedAt'), isFalse);
+      expect(map.containsKey('startedAt'), isFalse);
+      expect(map.containsKey('completedAt'), isFalse);
+      final entity = RideModel.fromMap(base.id, map).toEntity();
+      expect(entity.arrivedAt, isNull);
+      expect(entity.startedAt, isNull);
+      expect(entity.completedAt, isNull);
+    });
+
+    test('round trip through the document and the entity', () {
+      final model = RideModel(
+        id: base.id,
+        riderId: base.riderId,
+        status: RideStatus.completed,
+        pickup: base.pickup,
+        dropoff: base.dropoff,
+        rideType: base.rideType,
+        route: base.route,
+        fare: base.fare,
+        paymentMethod: base.paymentMethod,
+        requestedAtMs: base.requestedAtMs,
+        arrivedAtMs: at,
+        startedAtMs: at + 1000,
+        completedAtMs: at + 2000,
+      );
+      final map = model.toMap();
+      expect(map['arrivedAt'], at);
+      expect(map['startedAt'], at + 1000);
+      expect(map['completedAt'], at + 2000);
+      final restored = RideModel.fromMap(model.id, map);
+      expect(restored, model);
+      final entity = restored.toEntity();
+      expect(
+        entity.arrivedAt,
+        DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+      );
+      expect(RideModel.fromEntity(entity), model);
+    });
+
+    test('withStatus stamps only the field that matches the status', () {
+      final arrived = base.withStatus(RideStatus.driverArrived, atMs: at);
+      expect(arrived.arrivedAtMs, at);
+      expect(arrived.startedAtMs, isNull);
+      expect(arrived.completedAtMs, isNull);
+
+      final started = arrived.withStatus(RideStatus.inProgress, atMs: at + 1);
+      expect(started.arrivedAtMs, at);
+      expect(started.startedAtMs, at + 1);
+      expect(started.completedAtMs, isNull);
+
+      final done = started.withStatus(RideStatus.completed, atMs: at + 2);
+      expect(done.arrivedAtMs, at);
+      expect(done.startedAtMs, at + 1);
+      expect(done.completedAtMs, at + 2);
+    });
+
+    test('other statuses and a missing time stamp nothing', () {
+      final accepted = base.withStatus(RideStatus.accepted, atMs: at);
+      expect(accepted.arrivedAtMs, isNull);
+      expect(accepted.startedAtMs, isNull);
+      expect(accepted.completedAtMs, isNull);
+
+      final arrived = base.withStatus(RideStatus.driverArrived, atMs: at);
+      final cancelled = arrived.withStatus(
+        RideStatus.cancelledByRider,
+        atMs: at + 9,
+      );
+      expect(cancelled.arrivedAtMs, at);
+      expect(arrived.withStatus(RideStatus.driverArrived).arrivedAtMs, at);
+    });
   });
 }

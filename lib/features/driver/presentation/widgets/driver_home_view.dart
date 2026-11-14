@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/money_l10n.dart';
@@ -126,6 +128,14 @@ class _DriverHomeViewState extends State<DriverHomeView> {
     );
   }
 
+  /// Opens the trip and, once the driver leaves it, lets the next request in.
+  Future<void> _openTrip(String rideId) async {
+    final requests = context.read<IncomingRequestBloc>();
+    await context.push<void>(Routes.driverTrip(rideId));
+    if (!mounted || requests.isClosed) return;
+    requests.add(const IncomingRequestTripEnded());
+  }
+
   void _showNotice(IncomingRequestNotice notice) {
     final l10n = context.l10n;
     _showMessage(switch (notice) {
@@ -173,8 +183,7 @@ class _DriverHomeViewState extends State<DriverHomeView> {
           listenWhen: (previous, current) =>
               previous.acceptedRideId != current.acceptedRideId &&
               current.acceptedRideId != null,
-          listener: (context, state) =>
-              _showMessage(context.l10n.incomingRequestAcceptedSnackbar),
+          listener: (context, state) => _openTrip(state.acceptedRideId!),
         ),
         BlocListener<IncomingRequestBloc, IncomingRequestState>(
           listenWhen: (previous, current) =>

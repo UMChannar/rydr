@@ -39,6 +39,10 @@ abstract final class Routes {
   static const driverHome = '/driver';
   static const driverHomeName = 'driverHome';
 
+  static const driverTripSegment = 'trip/:$rideIdParam';
+  static const driverTripName = 'driverTrip';
+  static String driverTrip(String rideId) => '/driver/trip/$rideId';
+
   static const themePreview = '/dev/theme-preview';
   static const themePreviewName = 'themePreview';
 }

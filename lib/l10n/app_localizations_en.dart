@@ -968,11 +968,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideCancelled => 'Ride cancelled';
 
   @override
-  String get rideDriverFoundTitle => 'Driver found';
+  String get rideBannerOnTheWayTitle => 'Driver is on the way';
 
   @override
-  String get rideDriverFoundMessage =>
-      'Your driver accepted the trip. Live tracking arrives in the next update.';
+  String rideBannerMeetAt(String pickup) {
+    return 'Meet at $pickup';
+  }
+
+  @override
+  String rideBannerArrivedTitle(String name) {
+    return '$name has arrived';
+  }
+
+  @override
+  String get rideBannerArrivedFallback => 'Your driver has arrived';
+
+  @override
+  String rideBannerLookFor(String colour, String model) {
+    return 'Look for a $colour $model';
+  }
+
+  @override
+  String get rideMatchPlate => 'Match this plate';
+
+  @override
+  String get rideFreeWaiting => 'Free waiting time';
+
+  @override
+  String get rideFreeWaitingOver => 'Free waiting time is over';
+
+  @override
+  String rideCancelWithFee(String fee) {
+    return 'Cancel ride · $fee fee applies';
+  }
+
+  @override
+  String get rideEtaMinutesUnit => 'min';
+
+  @override
+  String rideEtaSemantics(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Arriving in $minutes minutes',
+      one: 'Arriving in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rideDriverFallbackName => 'Your driver';
+
+  @override
+  String rideDriverRatingSemantics(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
+  String rideVehicleLine(String make, String model, String colour) {
+    return '$make $model · $colour';
+  }
+
+  @override
+  String ridePlateSemantics(String plate) {
+    return 'Number plate $plate';
+  }
+
+  @override
+  String get rideDriverLoadingSemantics => 'Loading driver details';
+
+  @override
+  String get rideRecenterTooltip => 'Recenter map';
+
+  @override
+  String get rideLocationUnavailable => 'Live location unavailable';
+
+  @override
+  String get rideCancelTrip => 'Cancel ride';
 
   @override
   String get rideNoDriverTitle => 'No drivers available';
@@ -1073,10 +1145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomingRequestDecline => 'Decline';
 
   @override
-  String get incomingRequestAcceptedSnackbar =>
-      'Trip accepted. Head to the pickup.';
-
-  @override
   String get incomingRequestUnavailable =>
       'That request is no longer available.';
 
@@ -1100,4 +1168,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverLocationSettingsAction => 'Settings';
+
+  @override
+  String get rideBannerTripTitle => 'Trip in progress';
+
+  @override
+  String get rideBannerCompletedTitle => 'Trip completed';
+
+  @override
+  String rideArrivingAt(String place) {
+    return 'Arriving at $place';
+  }
+
+  @override
+  String rideArrivalTime(String time) {
+    return 'ETA $time';
+  }
+
+  @override
+  String rideTripProgressSemantics(int percent) {
+    return '$percent% of the trip done';
+  }
+
+  @override
+  String get rideCompletedTitle => 'You\'ve arrived';
+
+  @override
+  String rideCompletedPayCash(String fare) {
+    return 'Pay $fare in cash to your driver';
+  }
+
+  @override
+  String rideCompletedPaidCard(String fare) {
+    return '$fare charged to your card';
+  }
+
+  @override
+  String get rideDone => 'Done';
+
+  @override
+  String get rideCall => 'Call';
+
+  @override
+  String get rideMessage => 'Message';
+
+  @override
+  String get rideShareTrip => 'Share trip';
+
+  @override
+  String get rideShareLiveTrip => 'Share live trip';
+
+  @override
+  String get rideSos => 'SOS';
+
+  @override
+  String rideSosTooltip(String number) {
+    return 'Call emergency services ($number)';
+  }
+
+  @override
+  String get rideChatComingSoon => 'Chat is coming in the next update';
+
+  @override
+  String get rideCallUnavailable => 'Phone number unavailable';
+
+  @override
+  String rideShareMessage(
+    String driver,
+    String vehicle,
+    String plate,
+    String pickup,
+    String dropoff,
+  ) {
+    return 'I\'m on a Rydr trip with $driver in a $vehicle ($plate) from $pickup to $dropoff.';
+  }
+
+  @override
+  String rideShareMessageNoDriver(String pickup, String dropoff) {
+    return 'I\'m on a Rydr trip from $pickup to $dropoff.';
+  }
+
+  @override
+  String get rideCallFailed => 'Couldn\'t open the phone app';
+
+  @override
+  String get rideShareFailed => 'Couldn\'t open sharing';
+
+  @override
+  String get rideDirectionsFailed => 'Couldn\'t open maps';
+
+  @override
+  String get driverTripHeading => 'Heading to pickup';
+
+  @override
+  String get driverTripAtPickup => 'At pickup · waiting for rider';
+
+  @override
+  String get driverTripOnTrip => 'On trip';
+
+  @override
+  String get driverTripPickingUp => 'Picking up';
+
+  @override
+  String driverTripEtaDistance(String eta, String distance) {
+    return '$eta · $distance';
+  }
+
+  @override
+  String get driverTripOpenInMaps => 'Open in Google Maps';
+
+  @override
+  String get driverTripArrived => 'I\'ve arrived';
+
+  @override
+  String get driverTripRetry => 'Retry';
+
+  @override
+  String get driverTripConfirmRider => 'Confirm the rider before starting';
+
+  @override
+  String get driverTripSlideToStart => 'Slide to start trip';
+
+  @override
+  String get driverTripDroppingOff => 'Dropping off';
+
+  @override
+  String get driverTripFare => 'Fare';
+
+  @override
+  String get driverTripElapsed => 'Elapsed';
+
+  @override
+  String get driverTripRideType => 'Ride type';
+
+  @override
+  String driverTripFareMethod(String fare, String method) {
+    return '$fare · $method';
+  }
+
+  @override
+  String get driverTripComplete => 'Complete trip';
+
+  @override
+  String get driverTripRiderCancelled => 'The rider cancelled this trip';
+
+  @override
+  String get driverTripDone => 'Done';
+
+  @override
+  String collectCashCompleted(String place) {
+    return 'Trip completed · $place';
+  }
+
+  @override
+  String get collectCashFrom => 'Collect from rider';
+
+  @override
+  String collectCashTripStats(String distance, String duration, String type) {
+    return '$distance · $duration · $type';
+  }
+
+  @override
+  String get collectCashTripFare => 'Trip fare';
+
+  @override
+  String collectCashCommission(int percent) {
+    return 'Rydr commission (demo $percent%)';
+  }
+
+  @override
+  String collectCashCommissionAmount(String amount) {
+    return '−$amount';
+  }
+
+  @override
+  String get collectCashYouEarn => 'You earn';
+
+  @override
+  String get collectCashReceived => 'Cash received';
+
+  @override
+  String get collectCashPaidByCard => 'Paid by card';
 }

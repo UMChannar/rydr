@@ -9,4 +9,8 @@ abstract interface class DriverAvailabilityRepository {
   Future<Result<void>> publishLocation(DriverLocation location);
 
   Future<Result<void>> goOffline(String driverId);
+
+  /// Where the driver is, on listen and after every change. Null when the
+  /// driver has no location document.
+  Stream<Result<DriverLocation?>> watchLocation(String driverId);
 }

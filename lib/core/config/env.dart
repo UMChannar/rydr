@@ -27,6 +27,11 @@ abstract final class Env {
     defaultValue: 'https://nominatim.openstreetmap.org',
   );
 
+  /// Optional. Given to every simulated driver; empty disables the Call button.
+  static const String demoDriverPhone = String.fromEnvironment(
+    'DEMO_DRIVER_PHONE',
+  );
+
   static const String httpUserAgent = String.fromEnvironment(
     'HTTP_USER_AGENT',
     defaultValue: 'rydr-portfolio-demo/1.0 (com.umchannar.rydr)',

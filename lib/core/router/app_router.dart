@@ -12,6 +12,7 @@ import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:rydr/features/driver/presentation/pages/driver_home_page.dart';
+import 'package:rydr/features/ride/presentation/pages/driver_trip_page.dart';
 import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
 import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
@@ -117,6 +118,15 @@ GoRouter createAppRouter({
         path: Routes.driverHome,
         name: Routes.driverHomeName,
         builder: (context, state) => const DriverHomePage(),
+        routes: [
+          GoRoute(
+            path: Routes.driverTripSegment,
+            name: Routes.driverTripName,
+            builder: (context, state) => DriverTripPage(
+              rideId: state.pathParameters[Routes.rideIdParam]!,
+            ),
+          ),
+        ],
       ),
       if (kDebugMode)
         GoRoute(

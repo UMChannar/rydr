@@ -10,10 +10,14 @@ import 'package:rydr/core/database/user_data_cleaner.dart';
 import 'package:rydr/core/network/connectivity_service.dart';
 import 'package:rydr/core/network/json_http_client.dart';
 import 'package:rydr/core/services/demo_location_service.dart';
+import 'package:rydr/core/services/external_launcher.dart';
 import 'package:rydr/core/services/geolocator_location_service.dart';
 import 'package:rydr/core/services/image_picker_photo_picker.dart';
 import 'package:rydr/core/services/location_service.dart';
 import 'package:rydr/core/services/photo_picker.dart';
+import 'package:rydr/core/services/share_plus_share_service.dart';
+import 'package:rydr/core/services/share_service.dart';
+import 'package:rydr/core/services/url_launcher_external_launcher.dart';
 import 'package:rydr/core/storage/preferences_service.dart';
 import 'package:rydr/core/storage/secure_storage_service.dart';
 import 'package:rydr/core/utils/app_logger.dart';
@@ -58,6 +62,12 @@ Future<void> configureDependencies({
       ),
     )
     ..registerLazySingleton<PhotoPicker>(() => ImagePickerPhotoPicker())
+    ..registerLazySingleton<ExternalLauncher>(
+      () => UrlLauncherExternalLauncher(logger: sl()),
+    )
+    ..registerLazySingleton<ShareService>(
+      () => SharePlusShareService(logger: sl()),
+    )
     ..registerLazySingleton<LocationService>(
       () => Env.demoMode
           ? const DemoLocationService(

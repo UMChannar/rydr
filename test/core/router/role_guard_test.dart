@@ -11,6 +11,7 @@ void main() {
   const riderDeep = '/rider/trips';
   const driver = Routes.driverHome;
   const driverDeep = '/driver/earnings';
+  final driverTrip = Routes.driverTrip('ride-1');
 
   // Locations the role guard never touches.
   const outside = [
@@ -36,6 +37,7 @@ void main() {
       riderDeep: null,
       driver: null,
       driverDeep: null,
+      driverTrip: null,
     },
     RoleGate.unknown: {
       splash: null,
@@ -45,6 +47,7 @@ void main() {
       riderDeep: splash,
       driver: splash,
       driverDeep: splash,
+      driverTrip: splash,
     },
     RoleGate.needsRole: {
       splash: role,
@@ -54,6 +57,7 @@ void main() {
       riderDeep: role,
       driver: role,
       driverDeep: role,
+      driverTrip: role,
     },
     RoleGate.needsProfile: {
       splash: profile,
@@ -63,6 +67,7 @@ void main() {
       riderDeep: profile,
       driver: profile,
       driverDeep: profile,
+      driverTrip: profile,
     },
     RoleGate.rider: {
       splash: rider,
@@ -72,6 +77,7 @@ void main() {
       riderDeep: null,
       driver: rider,
       driverDeep: rider,
+      driverTrip: rider,
     },
     RoleGate.driver: {
       splash: driver,
@@ -81,6 +87,7 @@ void main() {
       riderDeep: driver,
       driver: null,
       driverDeep: null,
+      driverTrip: null,
     },
   };
 
