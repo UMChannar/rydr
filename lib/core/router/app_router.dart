@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/core/theme/preview/theme_preview_page.dart';
-import 'package:rydr/features/auth/presentation/pages/home_placeholder_page.dart';
 import 'package:rydr/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
 import 'package:rydr/features/booking/domain/entities/place_target.dart';
@@ -12,7 +11,7 @@ import 'package:rydr/features/booking/presentation/widgets/booking_scope.dart';
 import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
-import 'package:rydr/features/profile/domain/entities/user_role.dart';
+import 'package:rydr/features/driver/presentation/pages/driver_home_page.dart';
 import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
 import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
@@ -117,8 +116,7 @@ GoRouter createAppRouter({
       GoRoute(
         path: Routes.driverHome,
         name: Routes.driverHomeName,
-        builder: (context, state) =>
-            const HomePlaceholderPage(role: UserRole.driver),
+        builder: (context, state) => const DriverHomePage(),
       ),
       if (kDebugMode)
         GoRoute(

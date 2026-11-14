@@ -247,27 +247,6 @@
   "@backTooltip": {
     "description": "Tooltip and screen reader label of back buttons."
   },
-  "homePlaceholderTitle": "Home",
-  "@homePlaceholderTitle": {
-    "description": "Title of the temporary home placeholder."
-  },
-  "homePlaceholderSignedInAs": "Signed in as {phoneNumber}",
-  "@homePlaceholderSignedInAs": {
-    "description": "Temporary home placeholder text.",
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "homePlaceholderSignOut": "Sign out",
-  "@homePlaceholderSignOut": {
-    "description": "Temporary home placeholder sign out button."
-  },
-  "homePlaceholderThemePreview": "Theme preview",
-  "@homePlaceholderThemePreview": {
-    "description": "Temporary home placeholder link to the theme preview."
-  },
   "splashTagline": "Your city, on demand.",
   "@splashTagline": {
     "description": "Tagline under the logo on the splash screen."
@@ -459,14 +438,6 @@
         "type": "int"
       }
     }
-  },
-  "homeSignedInAsRider": "Signed in as a rider",
-  "@homeSignedInAsRider": {
-    "description": "Temporary home placeholder text for riders."
-  },
-  "homeSignedInAsDriver": "Signed in as a driver",
-  "@homeSignedInAsDriver": {
-    "description": "Temporary home placeholder text for drivers."
   },
   "profileSetupStepSemantics": "Step {current} of {total}",
   "@profileSetupStepSemantics": {
@@ -1361,5 +1332,77 @@
   "rideStatusPlaceholder": "Your trip is updating.",
   "@rideStatusPlaceholder": {
     "description": "Placeholder for later trip milestones."
+  },
+  "driverMenuTooltip": "Menu",
+  "@driverMenuTooltip": {
+    "description": "Tooltip and screen reader label of the menu button on the driver home map."
+  },
+  "driverTodayLabel": "TODAY",
+  "@driverTodayLabel": {
+    "description": "Small label above the driver's earnings for the day on the driver home map."
+  },
+  "driverStatUnavailable": "—",
+  "@driverStatUnavailable": {
+    "description": "Shown in place of a driver statistic that is not available yet."
+  },
+  "driverStatUnavailableSemantics": "Not available yet",
+  "@driverStatUnavailableSemantics": {
+    "description": "Screen reader text read after a statistic name when its value is not available yet."
+  },
+  "driverStatTrips": "Trips",
+  "@driverStatTrips": {
+    "description": "Label of the driver's trips-today statistic tile."
+  },
+  "driverStatOnline": "Online",
+  "@driverStatOnline": {
+    "description": "Label of the driver's time-online statistic tile."
+  },
+  "driverStatRating": "Rating",
+  "@driverStatRating": {
+    "description": "Label of the driver's rating statistic tile."
+  },
+  "driverStatusOnlineTitle": "You're online",
+  "@driverStatusOnlineTitle": {
+    "description": "Title of the driver status header while online."
+  },
+  "driverStatusOfflineTitle": "You're offline",
+  "@driverStatusOfflineTitle": {
+    "description": "Title of the driver status header while offline."
+  },
+  "driverStatusGoingOnline": "Going online…",
+  "@driverStatusGoingOnline": {
+    "description": "Title of the driver status header while going online."
+  },
+  "driverStatusGoingOffline": "Going offline…",
+  "@driverStatusGoingOffline": {
+    "description": "Title of the driver status header while going offline."
+  },
+  "driverStatusOnlineSubtitle": "Looking for trips nearby",
+  "@driverStatusOnlineSubtitle": {
+    "description": "Subtitle of the driver status header while online."
+  },
+  "driverStatusOfflineSubtitle": "Go online to start receiving trips",
+  "@driverStatusOfflineSubtitle": {
+    "description": "Subtitle of the driver status header while offline."
+  },
+  "driverGoOnline": "Go online",
+  "@driverGoOnline": {
+    "description": "Button that puts the driver online."
+  },
+  "driverGoOffline": "Go offline",
+  "@driverGoOffline": {
+    "description": "Button that puts the driver offline."
+  },
+  "driverLocationDenied": "Allow location to go online and receive trips.",
+  "@driverLocationDenied": {
+    "description": "Message when the driver tries to go online without location permission."
+  },
+  "driverLocationServicesOff": "Turn on your device location to go online.",
+  "@driverLocationServicesOff": {
+    "description": "Message when the driver tries to go online with device location switched off."
+  },
+  "driverLocationSettingsAction": "Settings",
+  "@driverLocationSettingsAction": {
+    "description": "Snackbar action that opens the system settings so the driver can fix location access."
   }
 }

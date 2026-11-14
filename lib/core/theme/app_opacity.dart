@@ -8,6 +8,9 @@ abstract final class AppOpacity {
   static const double scrim = 0.45;
   static const double ring = 0.3;
 
+  /// How much the driver home map is dimmed while the driver is offline.
+  static const double offlineVeil = 0.55;
+
   /// Material's opacity for a disabled control.
   static const double disabled = 0.38;
 }

@@ -98,4 +98,9 @@ abstract final class AppSizes {
   static const double rideOptionIconWidth = 48;
   static const double rideOptionIconHeight = 44;
   static const double rideOptionIcon = 28;
+  static const double driverHalo = 160;
+  static const double driverMarker = 36;
+  static const double driverMarkerIcon = 16;
+  static const double driverStatusDot = 14;
+  static const double driverStatusRing = 6;
 }

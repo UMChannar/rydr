@@ -189,20 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backTooltip => 'Back';
 
   @override
-  String get homePlaceholderTitle => 'Home';
-
-  @override
-  String homePlaceholderSignedInAs(String phoneNumber) {
-    return 'Signed in as $phoneNumber';
-  }
-
-  @override
-  String get homePlaceholderSignOut => 'Sign out';
-
-  @override
-  String get homePlaceholderThemePreview => 'Theme preview';
-
-  @override
   String get splashTagline => 'Your city, on demand.';
 
   @override
@@ -342,12 +328,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String roleSelectStepSemantics(int current, int total) {
     return 'Step $current of $total';
   }
-
-  @override
-  String get homeSignedInAsRider => 'Signed in as a rider';
-
-  @override
-  String get homeSignedInAsDriver => 'Signed in as a driver';
 
   @override
   String profileSetupStepSemantics(int current, int total) {
@@ -1004,4 +984,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideStatusPlaceholder => 'Your trip is updating.';
+
+  @override
+  String get driverMenuTooltip => 'Menu';
+
+  @override
+  String get driverTodayLabel => 'TODAY';
+
+  @override
+  String get driverStatUnavailable => '—';
+
+  @override
+  String get driverStatUnavailableSemantics => 'Not available yet';
+
+  @override
+  String get driverStatTrips => 'Trips';
+
+  @override
+  String get driverStatOnline => 'Online';
+
+  @override
+  String get driverStatRating => 'Rating';
+
+  @override
+  String get driverStatusOnlineTitle => 'You\'re online';
+
+  @override
+  String get driverStatusOfflineTitle => 'You\'re offline';
+
+  @override
+  String get driverStatusGoingOnline => 'Going online…';
+
+  @override
+  String get driverStatusGoingOffline => 'Going offline…';
+
+  @override
+  String get driverStatusOnlineSubtitle => 'Looking for trips nearby';
+
+  @override
+  String get driverStatusOfflineSubtitle =>
+      'Go online to start receiving trips';
+
+  @override
+  String get driverGoOnline => 'Go online';
+
+  @override
+  String get driverGoOffline => 'Go offline';
+
+  @override
+  String get driverLocationDenied =>
+      'Allow location to go online and receive trips.';
+
+  @override
+  String get driverLocationServicesOff =>
+      'Turn on your device location to go online.';
+
+  @override
+  String get driverLocationSettingsAction => 'Settings';
 }

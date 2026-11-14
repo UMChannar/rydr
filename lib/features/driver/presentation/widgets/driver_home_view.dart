@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:rydr/core/theme/app_spacing.dart';
+import 'package:rydr/core/utils/extensions/context_extensions.dart';
+import 'package:rydr/core/widgets/measure_size.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_event.dart';
+import 'package:rydr/features/driver/presentation/bloc/driver_availability_state.dart';
+import 'package:rydr/features/driver/presentation/widgets/driver_map.dart';
+import 'package:rydr/features/driver/presentation/widgets/driver_offline_veil.dart';
+import 'package:rydr/features/driver/presentation/widgets/driver_status_sheet.dart';
+import 'package:rydr/features/driver/presentation/widgets/driver_top_bar.dart';
+import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
+import 'package:rydr/features/rider_home/domain/entities/location_settings_target.dart';
+
+/// The driver's home: the map, a veil while offline, the top bar and the
+/// status sheet with the online toggle.
+class DriverHomeView extends StatefulWidget {
+  const DriverHomeView({super.key, this.tileProvider});
+
+  /// Null uses the default network tiles. Tests pass an offline provider.
+  final TileProvider? tileProvider;
+
+  @override
+  State<DriverHomeView> createState() => _DriverHomeViewState();
+}
+
+class _DriverHomeViewState extends State<DriverHomeView> {
+  /// Pixel height of the sheet, for the map's attribution and camera.
+  final ValueNotifier<double> _sheetInset = ValueNotifier<double>(0);
+
+  @override
+  void dispose() {
+    _sheetInset.dispose();
+    super.dispose();
+  }
+
+  /// Floats above the status sheet so the toggle stays reachable.
+  void _showMessage(String message, {SnackBarAction? action}) =>
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: action,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            _sheetInset.value + AppSpacing.sm,
+          ),
+        ),
+      );
+
+  void _showLocationProblem(DriverLocationProblem problem) {
+    final l10n = context.l10n;
+    final bloc = context.read<DriverAvailabilityBloc>();
+    final (message, target) = switch (problem) {
+      DriverLocationProblem.permissionDenied => (
+        l10n.driverLocationDenied,
+        LocationSettingsTarget.app,
+      ),
+      DriverLocationProblem.permissionBlocked => (
+        l10n.driverLocationDenied,
+        LocationSettingsTarget.app,
+      ),
+      DriverLocationProblem.servicesOff => (
+        l10n.driverLocationServicesOff,
+        LocationSettingsTarget.device,
+      ),
+    };
+    _showMessage(
+      message,
+      action: SnackBarAction(
+        label: l10n.driverLocationSettingsAction,
+        onPressed: () => bloc.add(DriverLocationSettingsRequested(target)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isOffline = context.select<DriverAvailabilityBloc, bool>(
+      (bloc) => !bloc.state.isOnline,
+    );
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<DriverAvailabilityBloc, DriverAvailabilityState>(
+          listenWhen: (previous, current) =>
+              previous.locationProblem != current.locationProblem &&
+              current.locationProblem != null,
+          listener: (context, state) =>
+              _showLocationProblem(state.locationProblem!),
+        ),
+        BlocListener<DriverAvailabilityBloc, DriverAvailabilityState>(
+          listenWhen: (previous, current) =>
+              previous.failure != current.failure && current.failure != null,
+          listener: (context, state) => _showMessage(state.failure!.message),
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              previous.failure != current.failure && current.failure != null,
+          listener: (context, state) => _showMessage(state.failure!.message),
+        ),
+      ],
+      child: Scaffold(
+        drawer: const AccountMenuDrawer(),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            DriverMap(
+              tileProvider: widget.tileProvider,
+              bottomInset: _sheetInset,
+            ),
+            Positioned.fill(child: DriverOfflineVeil(visible: isOffline)),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: DriverTopBar(),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: MeasureSize(
+                onChange: (size) => _sheetInset.value = size.height,
+                child: const DriverStatusSheet(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

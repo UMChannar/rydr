@@ -394,30 +394,6 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get backTooltip;
 
-  /// Title of the temporary home placeholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get homePlaceholderTitle;
-
-  /// Temporary home placeholder text.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as {phoneNumber}'**
-  String homePlaceholderSignedInAs(String phoneNumber);
-
-  /// Temporary home placeholder sign out button.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get homePlaceholderSignOut;
-
-  /// Temporary home placeholder link to the theme preview.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme preview'**
-  String get homePlaceholderThemePreview;
-
   /// Tagline under the logo on the splash screen.
   ///
   /// In en, this message translates to:
@@ -681,18 +657,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {current} of {total}'**
   String roleSelectStepSemantics(int current, int total);
-
-  /// Temporary home placeholder text for riders.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as a rider'**
-  String get homeSignedInAsRider;
-
-  /// Temporary home placeholder text for drivers.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as a driver'**
-  String get homeSignedInAsDriver;
 
   /// Screen reader label of the sign-up progress bar on the profile setup screen.
   ///
@@ -1796,6 +1760,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your trip is updating.'**
   String get rideStatusPlaceholder;
+
+  /// Tooltip and screen reader label of the menu button on the driver home map.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get driverMenuTooltip;
+
+  /// Small label above the driver's earnings for the day on the driver home map.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get driverTodayLabel;
+
+  /// Shown in place of a driver statistic that is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get driverStatUnavailable;
+
+  /// Screen reader text read after a statistic name when its value is not available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get driverStatUnavailableSemantics;
+
+  /// Label of the driver's trips-today statistic tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get driverStatTrips;
+
+  /// Label of the driver's time-online statistic tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get driverStatOnline;
+
+  /// Label of the driver's rating statistic tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get driverStatRating;
+
+  /// Title of the driver status header while online.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re online'**
+  String get driverStatusOnlineTitle;
+
+  /// Title of the driver status header while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get driverStatusOfflineTitle;
+
+  /// Title of the driver status header while going online.
+  ///
+  /// In en, this message translates to:
+  /// **'Going online…'**
+  String get driverStatusGoingOnline;
+
+  /// Title of the driver status header while going offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Going offline…'**
+  String get driverStatusGoingOffline;
+
+  /// Subtitle of the driver status header while online.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for trips nearby'**
+  String get driverStatusOnlineSubtitle;
+
+  /// Subtitle of the driver status header while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to start receiving trips'**
+  String get driverStatusOfflineSubtitle;
+
+  /// Button that puts the driver online.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online'**
+  String get driverGoOnline;
+
+  /// Button that puts the driver offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go offline'**
+  String get driverGoOffline;
+
+  /// Message when the driver tries to go online without location permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to go online and receive trips.'**
+  String get driverLocationDenied;
+
+  /// Message when the driver tries to go online with device location switched off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on your device location to go online.'**
+  String get driverLocationServicesOff;
+
+  /// Snackbar action that opens the system settings so the driver can fix location access.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get driverLocationSettingsAction;
 }
 
 class _AppLocalizationsDelegate
