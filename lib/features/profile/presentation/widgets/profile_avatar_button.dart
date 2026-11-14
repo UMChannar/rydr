@@ -7,9 +7,9 @@ import 'package:rydr/features/profile/domain/entities/user_profile.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
 import 'package:rydr/features/profile/presentation/widgets/profile_avatar.dart';
 
-/// The rider's avatar on the map. Opens the menu drawer.
-class RiderAvatarButton extends StatelessWidget {
-  const RiderAvatarButton({super.key});
+/// The signed-in user's avatar on the map. Opens the menu drawer.
+class ProfileAvatarButton extends StatelessWidget {
+  const ProfileAvatarButton({super.key});
 
   @override
   Widget build(BuildContext context) {

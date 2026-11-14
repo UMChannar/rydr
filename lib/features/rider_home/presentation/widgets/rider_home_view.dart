@@ -15,7 +15,7 @@ import 'package:rydr/features/rider_home/presentation/widgets/location_permissio
 import 'package:rydr/features/rider_home/presentation/widgets/permission_prompt_mode.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_home_loading_view.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_map_view.dart';
-import 'package:rydr/features/rider_home/presentation/widgets/rider_menu_drawer.dart';
+import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
 
 /// Picks the screen for the current location state and re-checks the
 /// permission whenever the app returns from the background.
@@ -96,7 +96,7 @@ class _RiderHomeViewState extends State<RiderHomeView> {
         ),
       ],
       child: Scaffold(
-        drawer: const RiderMenuDrawer(),
+        drawer: const AccountMenuDrawer(),
         body: switch (mode) {
           LocationScreenMode.loading => const RiderHomeLoadingView(),
           LocationScreenMode.failure => ErrorView(
