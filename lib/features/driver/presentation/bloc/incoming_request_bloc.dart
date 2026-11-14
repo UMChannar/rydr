@@ -156,7 +156,8 @@ class IncomingRequestBloc
     );
     if (emit.isDone) return;
     // The driver went offline (or back online) while the accept was in flight.
-    if (state.status != IncomingRequestStatus.watching ||
+    // A feed error alone does not count: the accept still happened.
+    if (state.status == IncomingRequestStatus.idle ||
         state.current?.id != current.id) {
       emit(state.copyWith(action: IncomingRequestAction.idle));
       return;

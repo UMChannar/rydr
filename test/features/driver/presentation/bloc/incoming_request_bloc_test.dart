@@ -470,6 +470,50 @@ void main() {
     },
   );
 
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'an accept that succeeds after the feed errors is kept',
+    build: build,
+    act: (bloc) async {
+      final reply = Completer<Result<Ride>>();
+      when(() => accept(any())).thenAnswer((_) => reply.future);
+      await start(bloc, [a, b]);
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+      await settle();
+      feed.add(const Err(NetworkFailure()));
+      await settle();
+      expect(bloc.state.status, IncomingRequestStatus.failure);
+      reply.complete(Ok(a));
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.acceptedRideId, 'a');
+      expect(bloc.state.current, isNull);
+      expect(bloc.state.action, IncomingRequestAction.idle);
+    },
+  );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'an accept the server rejects after the feed errors is unavailable',
+    build: build,
+    act: (bloc) async {
+      final reply = Completer<Result<Ride>>();
+      when(() => accept(any())).thenAnswer((_) => reply.future);
+      await start(bloc, [a, b]);
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+      await settle();
+      feed.add(const Err(NetworkFailure()));
+      await settle();
+      reply.complete(const Err(ValidationFailure('taken')));
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.acceptedRideId, isNull);
+      expect(bloc.state.notice, IncomingRequestNotice.unavailable);
+      expect(bloc.state.declinedIds, contains('a'));
+      expect(bloc.state.action, IncomingRequestAction.idle);
+    },
+  );
+
   test('an accept that finishes after close does not add events', () async {
     final errors = <Object>[];
     final bloc = _RecordingBloc(watch, accept, ticker, errors.add);
