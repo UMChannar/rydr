@@ -919,7 +919,7 @@ void main() {
       expect(source.riderReviewFor(sampleRideId), isNull);
     });
 
-    test('two simultaneous rider reviews: the first wins', () {
+    test('two simultaneous driver reviews: the first wins', () {
       fakeAsync((async) {
         final slow = SimulatedRideRemoteDataSource(
           latency: const Duration(milliseconds: 100),
@@ -951,7 +951,7 @@ void main() {
       });
     });
 
-    test('two simultaneous driver reviews: the first wins', () {
+    test('two simultaneous rider reviews: the first wins', () {
       fakeAsync((async) {
         final slow = SimulatedRideRemoteDataSource(
           latency: const Duration(milliseconds: 100),

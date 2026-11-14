@@ -26,7 +26,7 @@ abstract final class ReviewPolicy {
       return const ValidationFailure('Only a completed ride can be rated.');
     }
     if (ride.riderId != riderId) {
-      return const ValidationFailure('Only the ride\'s rider can rate it.');
+      return const ValidationFailure("Only the ride's rider can rate it.");
     }
     if (ride.driverReview != null) {
       return const ValidationFailure('This ride has already been rated.');
