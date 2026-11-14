@@ -51,6 +51,10 @@ void main() {
     expect(confirmed, 1);
   });
 
+  testWidgets('the threshold is 85 percent of the track', (tester) async {
+    expect(SlideToConfirm.confirmThreshold, 0.85);
+  });
+
   testWidgets('a drag just short of the threshold springs back', (
     tester,
   ) async {
@@ -58,7 +62,7 @@ void main() {
     await pump(tester, () => confirmed++);
     final start = tester.getCenter(knob());
 
-    await drag(tester, SlideToConfirm.confirmThreshold - 0.05);
+    await drag(tester, 0.8);
 
     expect(confirmed, 0);
     expect((tester.getCenter(knob()) - start).dx.abs(), lessThan(10));
