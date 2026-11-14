@@ -110,4 +110,7 @@ abstract final class AppSizes {
   static const double fitMaxZoom = 16;
   static const double tripActionTile = 64;
   static const double tripActionIcon = 24;
+  static const double slideToConfirmHeight = 64;
+  static const double slideKnob = 56;
+  static const double slideNudge = 8;
 }
