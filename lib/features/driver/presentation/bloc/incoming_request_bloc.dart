@@ -154,6 +154,13 @@ class IncomingRequestBloc
     final result = await _acceptRide(
       AcceptRideParams(rideId: current.id, driverId: driverId),
     );
+    if (emit.isDone) return;
+    // The driver went offline (or back online) while the accept was in flight.
+    if (state.status != IncomingRequestStatus.watching ||
+        state.current?.id != current.id) {
+      emit(state.copyWith(action: IncomingRequestAction.idle));
+      return;
+    }
     switch (result) {
       case Ok():
         emit(

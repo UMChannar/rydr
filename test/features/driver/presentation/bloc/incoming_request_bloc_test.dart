@@ -42,6 +42,18 @@ class _FakeTicker extends Ticker {
   StreamController<int> get latest => started.last;
 }
 
+class _RecordingBloc extends IncomingRequestBloc {
+  _RecordingBloc(super.watch, super.accept, super.ticker, this._record);
+
+  final void Function(Object) _record;
+
+  @override
+  void onError(Object error, StackTrace stackTrace) {
+    _record(error);
+    super.onError(error, stackTrace);
+  }
+}
+
 Ride ride(String id) => Ride(
   id: id,
   riderId: sampleRide.riderId,
@@ -435,6 +447,44 @@ void main() {
       expect(feed.hasListener, isFalse);
     },
   );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'an accept that finishes after stopping does not mark the ride accepted',
+    build: build,
+    act: (bloc) async {
+      final reply = Completer<Result<Ride>>();
+      when(() => accept(any())).thenAnswer((_) => reply.future);
+      await start(bloc, [a, b]);
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+      await settle();
+      bloc.add(const IncomingRequestsStopped());
+      await settle();
+      reply.complete(Ok(a));
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.status, IncomingRequestStatus.idle);
+      expect(bloc.state.acceptedRideId, isNull);
+      expect(bloc.state.current, isNull);
+      expect(bloc.state.action, IncomingRequestAction.idle);
+    },
+  );
+
+  test('an accept that finishes after close does not add events', () async {
+    final errors = <Object>[];
+    final bloc = _RecordingBloc(watch, accept, ticker, errors.add);
+    final reply = Completer<Result<Ride>>();
+    when(() => accept(any())).thenAnswer((_) => reply.future);
+    await start(bloc, [a, b]);
+    bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+    await settle();
+
+    await bloc.close();
+    reply.complete(const Err(ValidationFailure('taken')));
+    await settle();
+
+    expect(errors, isEmpty);
+  });
 
   blocTest<IncomingRequestBloc, IncomingRequestState>(
     'watching again after stopping shows requests again',
