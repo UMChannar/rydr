@@ -2100,6 +2100,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get rideDone;
+
+  /// Label of the button that phones the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get rideCall;
+
+  /// Label of the button that will open the chat with the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get rideMessage;
+
+  /// Label of the button that shares the trip summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Share trip'**
+  String get rideShareTrip;
+
+  /// Label of the button on the trip sheet that shares the trip summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Share live trip'**
+  String get rideShareLiveTrip;
+
+  /// Label of the emergency button during the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS'**
+  String get rideSos;
+
+  /// Tooltip and screen reader label of the SOS button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call emergency services ({number})'**
+  String rideSosTooltip(String number);
+
+  /// Snackbar shown when the Message button is tapped before chat exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat is coming in the next update'**
+  String get rideChatComingSoon;
+
+  /// Tooltip of the Call button when the driver has no phone number.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number unavailable'**
+  String get rideCallUnavailable;
+
+  /// Text shared from the trip screen when the driver is known.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m on a Rydr trip with {driver} in a {vehicle} ({plate}) from {pickup} to {dropoff}.'**
+  String rideShareMessage(
+    String driver,
+    String vehicle,
+    String plate,
+    String pickup,
+    String dropoff,
+  );
+
+  /// Text shared from the trip screen when the driver details are not available.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m on a Rydr trip from {pickup} to {dropoff}.'**
+  String rideShareMessageNoDriver(String pickup, String dropoff);
+
+  /// Snackbar shown when the phone app could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app'**
+  String get rideCallFailed;
+
+  /// Snackbar shown when the share sheet could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open sharing'**
+  String get rideShareFailed;
+
+  /// Snackbar shown when the maps app could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open maps'**
+  String get rideDirectionsFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1667,5 +1667,87 @@
   "rideDone": "Done",
   "@rideDone": {
     "description": "Button on the completed sheet that returns to the home screen."
+  },
+  "rideCall": "Call",
+  "@rideCall": {
+    "description": "Label of the button that phones the driver."
+  },
+  "rideMessage": "Message",
+  "@rideMessage": {
+    "description": "Label of the button that will open the chat with the driver."
+  },
+  "rideShareTrip": "Share trip",
+  "@rideShareTrip": {
+    "description": "Label of the button that shares the trip summary."
+  },
+  "rideShareLiveTrip": "Share live trip",
+  "@rideShareLiveTrip": {
+    "description": "Label of the button on the trip sheet that shares the trip summary."
+  },
+  "rideSos": "SOS",
+  "@rideSos": {
+    "description": "Label of the emergency button during the trip."
+  },
+  "rideSosTooltip": "Call emergency services ({number})",
+  "@rideSosTooltip": {
+    "description": "Tooltip and screen reader label of the SOS button.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "rideChatComingSoon": "Chat is coming in the next update",
+  "@rideChatComingSoon": {
+    "description": "Snackbar shown when the Message button is tapped before chat exists."
+  },
+  "rideCallUnavailable": "Phone number unavailable",
+  "@rideCallUnavailable": {
+    "description": "Tooltip of the Call button when the driver has no phone number."
+  },
+  "rideShareMessage": "I'm on a Rydr trip with {driver} in a {vehicle} ({plate}) from {pickup} to {dropoff}.",
+  "@rideShareMessage": {
+    "description": "Text shared from the trip screen when the driver is known.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      },
+      "plate": {
+        "type": "String"
+      },
+      "pickup": {
+        "type": "String"
+      },
+      "dropoff": {
+        "type": "String"
+      }
+    }
+  },
+  "rideShareMessageNoDriver": "I'm on a Rydr trip from {pickup} to {dropoff}.",
+  "@rideShareMessageNoDriver": {
+    "description": "Text shared from the trip screen when the driver details are not available.",
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "dropoff": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCallFailed": "Couldn't open the phone app",
+  "@rideCallFailed": {
+    "description": "Snackbar shown when the phone app could not be opened."
+  },
+  "rideShareFailed": "Couldn't open sharing",
+  "@rideShareFailed": {
+    "description": "Snackbar shown when the share sheet could not be opened."
+  },
+  "rideDirectionsFailed": "Couldn't open maps",
+  "@rideDirectionsFailed": {
+    "description": "Snackbar shown when the maps app could not be opened."
   }
 }

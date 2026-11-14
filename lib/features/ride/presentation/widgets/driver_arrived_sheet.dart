@@ -13,6 +13,7 @@ import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart'
 import 'package:rydr/features/ride/presentation/widgets/assigned_driver_row.dart';
 import 'package:rydr/features/ride/presentation/widgets/free_waiting_row.dart';
 import 'package:rydr/features/ride/presentation/widgets/plate_card.dart';
+import 'package:rydr/features/ride/presentation/widgets/trip_actions_row.dart';
 
 /// The bottom sheet once the driver is at the pickup: the plate to match, the
 /// car, the free waiting time left and a way to cancel, with its fee. It
@@ -82,6 +83,8 @@ class DriverArrivedSheet extends StatelessWidget {
                   const Divider(height: AppSpacing.xl),
                   FreeWaitingRow(arrivedAt: arrivedAt, clock: clock),
                 ],
+                const SizedBox(height: AppSpacing.md),
+                TripActionsRow(phone: profile?.phone),
                 const SizedBox(height: AppSpacing.md),
                 TextButton(
                   onPressed: onCancel,

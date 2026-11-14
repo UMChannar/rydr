@@ -8,9 +8,10 @@ import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
 import 'package:rydr/features/ride/presentation/widgets/assigned_driver_row.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_trip_ends.dart';
+import 'package:rydr/features/ride/presentation/widgets/trip_actions_row.dart';
 
-/// The bottom sheet while the driver is on the way: who is coming, the trip
-/// ends and a way to cancel. It scrolls inside [maxHeight] when text is large.
+/// The bottom sheet while the driver is on the way: who is coming, how to
+/// reach them, the trip ends and a way to cancel. It scrolls inside [maxHeight] when text is large.
 class DriverAssignedSheet extends StatelessWidget {
   const DriverAssignedSheet({
     super.key,
@@ -18,6 +19,7 @@ class DriverAssignedSheet extends StatelessWidget {
     required this.profile,
     required this.pickup,
     required this.dropoff,
+    required this.shareText,
     required this.maxHeight,
     required this.onCancel,
   });
@@ -26,6 +28,9 @@ class DriverAssignedSheet extends StatelessWidget {
   final DriverPublicProfile? profile;
   final Place pickup;
   final Place dropoff;
+
+  /// What the Share button sends.
+  final String shareText;
   final double maxHeight;
   final VoidCallback? onCancel;
 
@@ -52,6 +57,12 @@ class DriverAssignedSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AssignedDriverRow(status: profileStatus, profile: profile),
+                const SizedBox(height: AppSpacing.md),
+                TripActionsRow(
+                  phone: profile?.phone,
+                  shareLabel: context.l10n.rideShareTrip,
+                  shareText: shareText,
+                ),
                 const Divider(height: AppSpacing.xl),
                 RideTripEnds(pickup: pickup, dropoff: dropoff),
                 const SizedBox(height: AppSpacing.md),

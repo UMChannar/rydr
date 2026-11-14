@@ -11,6 +11,7 @@ import 'package:rydr/features/ride/domain/entities/route_progress.dart';
 import 'package:rydr/features/ride/domain/services/trip_eta.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
 import 'package:rydr/features/ride/presentation/widgets/assigned_driver_row.dart';
+import 'package:rydr/features/ride/presentation/widgets/trip_actions_row.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_progress_bar.dart';
 
 /// The bottom sheet during the trip: where it ends, the minutes left, the
@@ -25,6 +26,7 @@ class TripInProgressSheet extends StatelessWidget {
     required this.progress,
     required this.profileStatus,
     required this.profile,
+    required this.shareText,
     required this.maxHeight,
     this.clock = const SystemClock(),
   });
@@ -33,6 +35,9 @@ class TripInProgressSheet extends StatelessWidget {
   final RouteProgress? progress;
   final DriverProfileStatus profileStatus;
   final DriverPublicProfile? profile;
+
+  /// What the Share live trip button sends.
+  final String shareText;
   final double maxHeight;
   final Clock clock;
 
@@ -123,6 +128,12 @@ class TripInProgressSheet extends StatelessWidget {
                 ],
                 const Divider(height: AppSpacing.xl),
                 AssignedDriverRow(status: profileStatus, profile: profile),
+                const SizedBox(height: AppSpacing.md),
+                TripActionsRow(
+                  phone: profile?.phone,
+                  shareLabel: l10n.rideShareLiveTrip,
+                  shareText: shareText,
+                ),
               ],
             ),
           ),

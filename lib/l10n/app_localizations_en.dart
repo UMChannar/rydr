@@ -1209,4 +1209,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideDone => 'Done';
+
+  @override
+  String get rideCall => 'Call';
+
+  @override
+  String get rideMessage => 'Message';
+
+  @override
+  String get rideShareTrip => 'Share trip';
+
+  @override
+  String get rideShareLiveTrip => 'Share live trip';
+
+  @override
+  String get rideSos => 'SOS';
+
+  @override
+  String rideSosTooltip(String number) {
+    return 'Call emergency services ($number)';
+  }
+
+  @override
+  String get rideChatComingSoon => 'Chat is coming in the next update';
+
+  @override
+  String get rideCallUnavailable => 'Phone number unavailable';
+
+  @override
+  String rideShareMessage(
+    String driver,
+    String vehicle,
+    String plate,
+    String pickup,
+    String dropoff,
+  ) {
+    return 'I\'m on a Rydr trip with $driver in a $vehicle ($plate) from $pickup to $dropoff.';
+  }
+
+  @override
+  String rideShareMessageNoDriver(String pickup, String dropoff) {
+    return 'I\'m on a Rydr trip from $pickup to $dropoff.';
+  }
+
+  @override
+  String get rideCallFailed => 'Couldn\'t open the phone app';
+
+  @override
+  String get rideShareFailed => 'Couldn\'t open sharing';
+
+  @override
+  String get rideDirectionsFailed => 'Couldn\'t open maps';
 }

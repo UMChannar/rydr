@@ -14,9 +14,11 @@ import 'package:rydr/features/ride/domain/entities/route_progress.dart';
 import 'package:rydr/features/ride/domain/entities/trip_phase.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
+import 'package:rydr/features/ride/presentation/bloc/trip_actions_cubit.dart';
 import 'package:rydr/features/ride/presentation/widgets/driver_arrived_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/driver_assigned_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_completed_sheet.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_share_message.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_status_banner.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_in_progress_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_map.dart';
@@ -141,6 +143,8 @@ class _RideTripStackState extends State<RideTripStack> {
                           profile: arrival.$3,
                           eta: arrival.$2 ? null : arrival.$1,
                           locationUnavailable: arrival.$2,
+                          onSos: () =>
+                              context.read<TripActionsCubit>().callEmergency(),
                         ),
                       ),
                 ),
@@ -170,6 +174,11 @@ class _RideTripStackState extends State<RideTripStack> {
                       final maxHeight =
                           constraints.maxHeight *
                           AppSizes.tripSheetCollapsedMax;
+                      final shareText = context.l10n.rideShareText(
+                        pickupName: pickupName,
+                        dropoffName: ride.dropoff.name,
+                        driver: card.$2,
+                      );
                       return switch (ride.status) {
                         RideStatus.driverArrived => DriverArrivedSheet(
                           profileStatus: card.$1,
@@ -183,6 +192,7 @@ class _RideTripStackState extends State<RideTripStack> {
                           progress: card.$3,
                           profileStatus: card.$1,
                           profile: card.$2,
+                          shareText: shareText,
                           maxHeight: maxHeight,
                         ),
                         RideStatus.completed => RideCompletedSheet(
@@ -194,6 +204,7 @@ class _RideTripStackState extends State<RideTripStack> {
                           profile: card.$2,
                           pickup: ride.pickup,
                           dropoff: ride.dropoff,
+                          shareText: shareText,
                           maxHeight: maxHeight,
                           onCancel: widget.onCancel,
                         ),

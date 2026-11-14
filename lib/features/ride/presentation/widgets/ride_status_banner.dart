@@ -7,6 +7,7 @@ import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart
 import 'package:rydr/features/profile/presentation/widgets/vehicle_color_l10n.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/services/trip_eta.dart';
+import 'package:rydr/features/ride/presentation/widgets/sos_button.dart';
 
 /// The pill at the top of the trip map: what is happening, where, and how
 /// many minutes away the driver is; green once the driver has arrived, with a
@@ -20,6 +21,7 @@ class RideStatusBanner extends StatelessWidget {
     this.profile,
     this.eta,
     this.locationUnavailable = false,
+    this.onSos,
   });
 
   final RideStatus status;
@@ -34,6 +36,9 @@ class RideStatusBanner extends StatelessWidget {
 
   /// Replaces the subtitle when the driver's position cannot be read.
   final bool locationUnavailable;
+
+  /// Shows the SOS button, during the trip only.
+  final VoidCallback? onSos;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +130,10 @@ class RideStatusBanner extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onTrip && onSos != null) ...[
+                const SizedBox(width: AppSpacing.md),
+                SosButton(onPressed: onSos!),
+              ],
               if (minutes != null) ...[
                 const SizedBox(width: AppSpacing.md),
                 Semantics(

@@ -17,6 +17,7 @@ import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_ride.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
+import 'package:rydr/features/ride/presentation/bloc/trip_actions_cubit.dart';
 import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_trip_view.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
@@ -28,6 +29,7 @@ import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
 
 import '../../../../helpers/fake_tile_provider.dart';
 import '../../../../helpers/pump_localized.dart';
+import '../trip_actions_test_helpers.dart';
 import '../../../profile/profile_fixtures.dart';
 import '../../ride_fixtures.dart';
 
@@ -73,6 +75,7 @@ void main() {
     sl.registerFactory(
       () => RideBloc(watchRide, cancelRide, expire, requestRide, clock),
     );
+    sl.registerFactory<TripActionsCubit>(stubTripActionsCubit);
     getDriverProfile = _MockGetDriverProfile();
     final watchDriverLocation = _MockWatchDriverLocation();
     when(() => getDriverProfile(any())).thenAnswer(

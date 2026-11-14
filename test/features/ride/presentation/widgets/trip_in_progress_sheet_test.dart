@@ -9,6 +9,7 @@ import 'package:rydr/features/ride/presentation/widgets/trip_progress_bar.dart';
 import '../../../../helpers/fake_clock.dart';
 import '../../../../helpers/pump_localized.dart';
 import '../../../profile/profile_fixtures.dart';
+import '../trip_actions_test_helpers.dart';
 
 void main() {
   final start = DateTime.utc(2026, 11, 14, 10);
@@ -33,18 +34,22 @@ void main() {
     double textScale = 1,
     Size size = const Size(360, 740),
   }) => tester.pumpLocalized(
-    Scaffold(
-      body: Align(
-        alignment: Alignment.bottomCenter,
-        child: TripInProgressSheet(
-          dropoffName: dropoff,
-          progress: at,
-          profileStatus: status,
-          profile: status == DriverProfileStatus.ready
-              ? sampleDriverPublicProfile
-              : null,
-          maxHeight: size.height * 0.6,
-          clock: clock,
+    withTripActions(
+      stubTripActionsCubit(),
+      Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: TripInProgressSheet(
+            dropoffName: dropoff,
+            progress: at,
+            profileStatus: status,
+            profile: status == DriverProfileStatus.ready
+                ? sampleDriverPublicProfile
+                : null,
+            shareText: 'trip text',
+            maxHeight: size.height * 0.6,
+            clock: clock,
+          ),
         ),
       ),
     ),

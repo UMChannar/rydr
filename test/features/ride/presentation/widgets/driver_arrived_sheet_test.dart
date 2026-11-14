@@ -7,6 +7,7 @@ import 'package:rydr/features/ride/presentation/widgets/free_waiting_row.dart';
 import '../../../../helpers/fake_clock.dart';
 import '../../../../helpers/pump_localized.dart';
 import '../../../profile/profile_fixtures.dart';
+import '../trip_actions_test_helpers.dart';
 
 void main() {
   final arrivedAt = DateTime.utc(2026, 11, 14, 10);
@@ -28,16 +29,19 @@ void main() {
     double textScale = 1,
     Size size = const Size(360, 740),
   }) => tester.pumpLocalized(
-    Scaffold(
-      body: Align(
-        alignment: Alignment.bottomCenter,
-        child: DriverArrivedSheet(
-          profileStatus: status,
-          profile: withProfile ? sampleDriverPublicProfile : null,
-          arrivedAt: hasArrivedAt ? (arrived ?? arrivedAt) : null,
-          maxHeight: size.height * 0.6,
-          onCancel: () => cancelled++,
-          clock: clock,
+    withTripActions(
+      stubTripActionsCubit(),
+      Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: DriverArrivedSheet(
+            profileStatus: status,
+            profile: withProfile ? sampleDriverPublicProfile : null,
+            arrivedAt: hasArrivedAt ? (arrived ?? arrivedAt) : null,
+            maxHeight: size.height * 0.6,
+            onCancel: () => cancelled++,
+            clock: clock,
+          ),
         ),
       ),
     ),

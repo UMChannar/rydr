@@ -108,4 +108,6 @@ abstract final class AppSizes {
   static const double plateMaxWidth = 128;
   static const double ratingIcon = 16;
   static const double fitMaxZoom = 16;
+  static const double tripActionTile = 64;
+  static const double tripActionIcon = 24;
 }

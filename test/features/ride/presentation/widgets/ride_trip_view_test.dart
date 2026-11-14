@@ -21,7 +21,14 @@ import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
+import 'package:rydr/features/ride/presentation/bloc/trip_action_problem.dart';
+import 'package:rydr/features/ride/presentation/bloc/trip_actions_state.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+import 'package:rydr/features/profile/domain/entities/vehicle.dart';
+import 'package:rydr/features/profile/domain/entities/vehicle_color.dart';
 import 'package:rydr/features/ride/presentation/widgets/driver_arrived_sheet.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_trip_stack.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_trip_view.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_in_progress_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_map.dart';
@@ -33,6 +40,7 @@ import '../../../../helpers/fake_tile_provider.dart';
 import '../../../../helpers/pump_localized.dart';
 import '../../../profile/profile_fixtures.dart';
 import '../../ride_fixtures.dart';
+import '../trip_actions_test_helpers.dart';
 
 class _MockGetDriverProfile extends Mock implements GetDriverProfile {}
 
@@ -43,6 +51,7 @@ void main() {
   late _MockWatchDriverLocation watchLocation;
   late MockGetRoute getRoute;
   late StreamController<Result<DriverLocation?>> locations;
+  late MockTripActionsCubit actions;
   var cancelled = 0;
 
   final ride = Ride(
@@ -68,6 +77,7 @@ void main() {
   setUp(() async {
     await sl.reset();
     cancelled = 0;
+    actions = stubTripActionsCubit();
     getProfile = _MockGetDriverProfile();
     watchLocation = _MockWatchDriverLocation();
     getRoute = getRouteFindingNone();
@@ -99,11 +109,14 @@ void main() {
     Size size = const Size(360, 740),
   }) async {
     await tester.pumpLocalized(
-      Scaffold(
-        body: RideTripView(
-          ride: atRide ?? ride,
-          onCancel: () => cancelled++,
-          tileProvider: FakeTileProvider(),
+      withTripActions(
+        actions,
+        Scaffold(
+          body: RideTripView(
+            ride: atRide ?? ride,
+            onCancel: () => cancelled++,
+            tileProvider: FakeTileProvider(),
+          ),
         ),
       ),
       dark: dark,
@@ -430,4 +443,150 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('trip actions', () {
+    testWidgets('Call dials the driver and Share sends the trip text', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.tap(find.text('Call'));
+      await tester.tap(find.text('Share trip'));
+      await tester.pump();
+
+      verify(() => actions.call('+920000000000')).called(1);
+      verify(
+        () => actions.share(
+          "I'm on a Rydr trip with Bilal Raza in a Suzuki Cultus "
+          '(ICT / AKD 305) from Centaurus Mall to Faisal Mosque.',
+        ),
+      ).called(1);
+    });
+
+    testWidgets('Call is disabled when the driver has no phone', (
+      tester,
+    ) async {
+      when(() => getProfile(any())).thenAnswer(
+        (_) async => const Ok<DriverPublicProfile?>(
+          DriverPublicProfile(
+            id: 'sim-driver-2',
+            name: 'Bilal Raza',
+            rideType: RideType.economy,
+            vehicle: Vehicle(
+              make: 'Suzuki',
+              model: 'Cultus',
+              color: VehicleColor.white,
+              plate: 'ICT / AKD 305',
+            ),
+          ),
+        ),
+      );
+      await pump(tester);
+
+      expect(find.byTooltip('Phone number unavailable'), findsOneWidget);
+      await tester.tap(find.text('Call'));
+      verifyNever(() => actions.call(any()));
+    });
+
+    testWidgets('Call is disabled while the driver card is unavailable', (
+      tester,
+    ) async {
+      when(
+        () => getProfile(any()),
+      ).thenAnswer((_) async => const Ok<DriverPublicProfile?>(null));
+      await pump(tester);
+
+      expect(find.byTooltip('Phone number unavailable'), findsOneWidget);
+      expect(find.text('Share trip'), findsOneWidget);
+    });
+
+    testWidgets('SOS shows only during the trip and dials emergency', (
+      tester,
+    ) async {
+      for (final status in [
+        RideStatus.accepted,
+        RideStatus.driverArriving,
+        RideStatus.driverArrived,
+        RideStatus.completed,
+      ]) {
+        await pump(tester, atRide: withStatus(status));
+        expect(find.text('SOS'), findsNothing, reason: '$status');
+      }
+
+      await pump(tester, atRide: withStatus(RideStatus.inProgress));
+      expect(find.text('SOS'), findsOneWidget);
+      await tester.tap(find.text('SOS'));
+      verify(() => actions.callEmergency()).called(1);
+    });
+
+    testWidgets('the trip sheet offers Share live trip', (tester) async {
+      await pump(tester, atRide: withStatus(RideStatus.inProgress));
+
+      await tester.tap(find.text('Share live trip'));
+
+      verify(() => actions.share(any())).called(1);
+    });
+
+    testWidgets('the arrived sheet has Call and Message but no Share', (
+      tester,
+    ) async {
+      await pump(tester, atRide: withStatus(RideStatus.driverArrived));
+
+      expect(find.text('Call'), findsOneWidget);
+      expect(find.text('Message'), findsOneWidget);
+      expect(find.text('Share trip'), findsNothing);
+    });
+
+    for (final (problem, message) in [
+      (TripActionProblem.call, "Couldn't open the phone app"),
+      (TripActionProblem.share, "Couldn't open sharing"),
+      (TripActionProblem.directions, "Couldn't open maps"),
+    ]) {
+      testWidgets('a $problem problem shows its snackbar, again on repeat', (
+        tester,
+      ) async {
+        final states = StreamController<TripActionsState>();
+        addTearDown(states.close);
+        whenListen(
+          actions,
+          states.stream,
+          initialState: const TripActionsState(),
+        );
+        await pump(tester);
+        expect(find.text(message), findsNothing);
+
+        states.add(TripActionsState(problem: problem, noticeId: 1));
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(message), findsOneWidget);
+
+        ScaffoldMessenger.of(
+          tester.element(find.byType(RideTripStack)),
+        ).clearSnackBars();
+        await tester.pump();
+        expect(find.text(message), findsNothing);
+
+        states.add(TripActionsState(problem: problem, noticeId: 2));
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(message), findsOneWidget);
+      });
+    }
+
+    testWidgets('a state without a new problem shows nothing', (tester) async {
+      final states = StreamController<TripActionsState>();
+      addTearDown(states.close);
+      whenListen(
+        actions,
+        states.stream,
+        initialState: const TripActionsState(),
+      );
+      await pump(tester);
+
+      states.add(const TripActionsState());
+      await tester.pump();
+
+      expect(find.byType(SnackBar), findsNothing);
+    });
+  });
 }

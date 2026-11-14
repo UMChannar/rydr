@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_status_banner.dart';
+import 'package:rydr/features/ride/presentation/widgets/sos_button.dart';
 
 import '../../../../helpers/pump_localized.dart';
 import '../../../profile/profile_fixtures.dart';
@@ -21,6 +23,7 @@ void main() {
     DriverPublicProfile? profile = sampleDriverPublicProfile,
     Duration? eta,
     bool locationUnavailable = false,
+    VoidCallback? onSos,
     bool dark = false,
     double textScale = 1,
   }) => tester.pumpLocalized(
@@ -34,6 +37,7 @@ void main() {
           profile: profile,
           eta: eta,
           locationUnavailable: locationUnavailable,
+          onSos: onSos,
         ),
       ),
     ),
@@ -195,4 +199,90 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('SOS', () {
+    for (final status in RideStatus.values) {
+      testWidgets(
+        '$status ${status == RideStatus.inProgress ? 'shows' : 'hides'} SOS',
+        (
+          tester,
+        ) async {
+          await pump(tester, status: status, onSos: () {});
+
+          expect(
+            find.text('SOS'),
+            status == RideStatus.inProgress ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
+    testWidgets('is hidden during the trip when no handler is given', (
+      tester,
+    ) async {
+      await pump(tester, status: RideStatus.inProgress);
+
+      expect(find.text('SOS'), findsNothing);
+    });
+
+    testWidgets('tapping it calls the handler', (tester) async {
+      var taps = 0;
+      await pump(tester, status: RideStatus.inProgress, onSos: () => taps++);
+
+      await tester.tap(find.text('SOS'));
+
+      expect(taps, 1);
+    });
+
+    testWidgets('has a tooltip with the number and a 48dp target', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, status: RideStatus.inProgress, onSos: () {});
+
+      expect(find.byTooltip('Call emergency services (15)'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Call emergency services (15)'),
+        findsOneWidget,
+      );
+      final size = tester.getSize(find.byType(SosButton));
+      expect(size.height, greaterThanOrEqualTo(AppSizes.tapTarget));
+      expect(size.width, greaterThanOrEqualTo(AppSizes.tapTarget));
+      handle.dispose();
+    });
+
+    testWidgets('the live announcement stays the title and drop-off', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, status: RideStatus.inProgress, onSos: () {});
+
+      final live = tester.getSemantics(
+        find.bySemanticsLabel('Trip in progress. Faisal Mosque'),
+      );
+      expect(live.label, 'Trip in progress. Faisal Mosque');
+      expect(live.flagsCollection.isLiveRegion, isTrue);
+      handle.dispose();
+    });
+
+    for (final dark in [false, true]) {
+      testWidgets('stays within two title lines at 1.3 text, dark=$dark', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          status: RideStatus.inProgress,
+          onSos: () {},
+          dark: dark,
+          textScale: 1.3,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getSize(find.byType(RideStatusBanner)).height,
+          lessThan(150),
+        );
+      });
+    }
+  });
 }
