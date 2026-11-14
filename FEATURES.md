@@ -40,8 +40,8 @@
 - [ ] Call (url_launcher `tel:`) and in-app chat buttons
 - [ ] Share trip (share sheet with ride summary text)
 - [x] Cancel ride (with reason list; cancellation fee after driver arrives, shown only)
-- [ ] Status banner updates: Driver arriving → Driver arrived → Trip started → Trip completed
-- [ ] During trip: route to destination, live position, remaining ETA
+- [x] Status banner updates: Driver arriving → Driver arrived → Trip started → Trip completed
+- [x] During trip: route to destination, live position, remaining ETA
 - [ ] SOS button (calls emergency number)
 
 ## 4. Rider: Post-Trip
@@ -111,6 +111,7 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 4. Rating + receipt → driver earnings screen
 
 ## Notes
+- 2026-11-14: The simulated driver now waits 8 s at the pickup, then drives the trip route in 25 s with a position every second, so the full rider demo takes about 60 s from Confirm (a time-lapse; the ETA counts down along the route). It completes the ride and goes offline. There is no cancel during the trip because `RideStateMachine` has no move from `in_progress` to a cancelled status; back is blocked until the ride is completed. The completed sheet (fare, cash or card line, Done) is temporary: rating, tip and receipt in Milestone 6 replace it. If the live position is lost during the trip, the minutes, arrival time and progress bar are hidden (no stale estimate) and the car stays at its last position.
 - 2026-11-14: Simulator timing in demo mode: accept 5 s after the request, set off 2 s after accepting, then the approach takes 15 s with a position published every 1 s (pickup wait and the trip itself come in the next slice). The ETA is a time-lapse: it is the approach route's real duration scaled by the share of the road left, so it counts down from a few minutes to 1 min in 15 s. The simulator stops on terminal statuses and checks after every await that it still owns the ride, so a rider cancel during the go-online wait or the approach writes nothing more and takes the driver offline.
 - 2026-11-14: Free waiting time is 3 minutes, display only: the arrived sheet counts down from `arrivedAt` and then says it is over; no fee is charged for waiting. For Firebase, `arrivedAt` is written with `serverTimestamp()` when the driver sets `driver_arrived`, so riders and drivers share one clock.
 - 2026-11-14: The rider computes its own approach route (driver's first position to the pickup) through `GetRoute`, one extra OSRM call per ride when DEMO_MODE is false. If it fails the map shows no approach and the ETA stays the straight-line estimate. The car marker jumps between updates; the tween between positions is deferred to Milestone 8.
