@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/utils/polyline_decoder.dart';
@@ -20,6 +21,7 @@ class RideModel extends Equatable {
     required this.id,
     required this.riderId,
     required this.status,
+    this.cancelReason,
     required this.pickup,
     required this.dropoff,
     required this.rideType,
@@ -54,6 +56,9 @@ class RideModel extends Equatable {
         id: id,
         riderId: map['riderId']! as String,
         status: _statusFromStored(map['status']! as String),
+        cancelReason: map['cancelReason'] == null
+            ? null
+            : _reasonFromStored(map['cancelReason']! as String),
         pickup: _placeFromMap(map['pickup']! as Map<String, Object?>),
         dropoff: _placeFromMap(map['dropoff']! as Map<String, Object?>),
         rideType: RideType.values.byName(map['rideType']! as String),
@@ -76,6 +81,7 @@ class RideModel extends Equatable {
     id: ride.id,
     riderId: ride.riderId,
     status: ride.status,
+    cancelReason: ride.cancelReason,
     pickup: ride.pickup,
     dropoff: ride.dropoff,
     rideType: ride.rideType,
@@ -88,6 +94,7 @@ class RideModel extends Equatable {
   final String id;
   final String riderId;
   final RideStatus status;
+  final CancelReason? cancelReason;
   final Place pickup;
   final Place dropoff;
   final RideType rideType;
@@ -99,6 +106,7 @@ class RideModel extends Equatable {
   Map<String, Object?> toMap() => {
     'riderId': riderId,
     'status': _statusToStored(status),
+    if (cancelReason != null) 'cancelReason': _storedReasons[cancelReason]!,
     'pickup': _placeToMap(pickup),
     'dropoff': _placeToMap(dropoff),
     'rideType': rideType.name,
@@ -133,6 +141,7 @@ class RideModel extends Equatable {
     id: id,
     riderId: riderId,
     status: status,
+    cancelReason: cancelReason,
     pickup: pickup,
     dropoff: dropoff,
     rideType: rideType,
@@ -150,6 +159,7 @@ class RideModel extends Equatable {
     id,
     riderId,
     status,
+    cancelReason,
     pickup,
     dropoff,
     rideType,
@@ -198,6 +208,37 @@ class RideModel extends Equatable {
     RideStatus.cancelledByDriver: 'cancelled_by_driver',
     RideStatus.noDriverFound: 'no_driver_found',
   };
+
+  static const _storedReasons = {
+    CancelReason.driverTooSlow: 'driver_too_slow',
+    CancelReason.plansChanged: 'plans_changed',
+    CancelReason.bookedByMistake: 'booked_by_mistake',
+    CancelReason.wrongPickup: 'wrong_pickup',
+    CancelReason.other: 'other',
+  };
+
+  static CancelReason _reasonFromStored(String stored) {
+    for (final MapEntry(:key, :value) in _storedReasons.entries) {
+      if (value == stored) return key;
+    }
+    throw const ServerException('Unknown cancellation reason');
+  }
+
+  /// Returns the document with its status and cancellation reason replaced.
+  RideModel withStatus(RideStatus status, {CancelReason? cancelReason}) =>
+      RideModel(
+        id: id,
+        riderId: riderId,
+        status: status,
+        cancelReason: cancelReason,
+        pickup: pickup,
+        dropoff: dropoff,
+        rideType: rideType,
+        route: route,
+        fare: fare,
+        paymentMethod: paymentMethod,
+        requestedAtMs: requestedAtMs,
+      );
 
   static String _statusToStored(RideStatus status) => _storedStatuses[status]!;
 

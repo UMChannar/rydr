@@ -1,4 +1,6 @@
 import 'package:get_it/get_it.dart';
+import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
+import 'package:rydr/features/ride/domain/usecases/expire_ride_request.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/repositories/ride_repository_impl.dart';
@@ -23,5 +25,7 @@ void registerRideFeature(GetIt sl) {
     )
     ..registerLazySingleton(() => RequestRide(sl()))
     ..registerLazySingleton(() => WatchRide(sl()))
-    ..registerFactory(() => RideBloc(sl()));
+    ..registerLazySingleton(() => CancelRide(sl()))
+    ..registerLazySingleton(() => ExpireRideRequest(sl()))
+    ..registerFactory(() => RideBloc(sl(), sl(), sl(), sl(), sl()));
 }

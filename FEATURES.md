@@ -33,13 +33,13 @@
 - [x] "Confirm Ride" → creates ride request
 
 ## 3. Rider: Matching & Trip
-- [ ] Searching screen: pulsing radar animation, cancel button
-- [ ] Timeout after 60s → "No drivers found, try again"
+- [x] Searching screen: pulsing radar animation, cancel button
+- [x] Timeout after 60s → "No drivers found, try again"
 - [ ] Driver assigned card: photo, name, rating, vehicle, plate, ETA
 - [ ] Live driver marker moving to pickup + updated ETA
 - [ ] Call (url_launcher `tel:`) and in-app chat buttons
 - [ ] Share trip (share sheet with ride summary text)
-- [ ] Cancel ride (with reason list; cancellation fee after driver arrives, shown only)
+- [x] Cancel ride (with reason list; cancellation fee after driver arrives, shown only)
 - [ ] Status banner updates: Driver arriving → Driver arrived → Trip started → Trip completed
 - [ ] During trip: route to destination, live position, remaining ETA
 - [ ] SOS button (calls emergency number)
@@ -111,6 +111,9 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 4. Rating + receipt → driver earnings screen
 
 ## Notes
+- 2026-11-14: Searching now has a reduced-motion-aware radar, cancellation reasons and a 60-second deadline measured from requestedAt. Back opens cancellation. Status changes dismiss an open sheet and discard stale selections; successful cancellation returns home with feedback. Retry creates the same trip with a new ride ID.
+- 2026-11-14: RideStateMachine validates repository transitions, and the simulated datasource uses compare-and-set writes. Failed updates reread status to distinguish races from transport failures. CancellationPolicy displays Rs 100 at driver_arrived only; nothing is charged. Cancellation is currently reachable during searching; the later driver/trip screens must expose it after assignment. The late-fee sheet is covered by widget tests.
+- 2026-11-14: The No drivers screen's alternative ride-type card is deferred until refreshed fare quotes are available in the ride flow. Driver assignment and movement remain Milestones 4–5; simulated requests currently search until cancellation or timeout. Verification: 1,568 tests pass, analysis has zero issues, formatting is clean, and the iOS simulator builds and launches. Simulator launch was checked at onboarding; race and sheet behavior were verified by automated tests.
 - 2026-11-01: Map stack is `flutter_map` + `latlong2` with keyless CARTO basemaps, OSRM routing and Photon/Nominatim geocoding (no Google Maps).
 - 2026-11-01: Usage policies: CARTO free for non-commercial use with attribution; OSRM demo server is demo-only (~1 req/s); Nominatim max 1 req/s, identifying User-Agent, no autocomplete, cache results; Photon fair-use, debounce 300ms.
 - 2026-11-01: Backend is mock-first behind the remote datasource interfaces; Firebase is deferred to a swap branch.

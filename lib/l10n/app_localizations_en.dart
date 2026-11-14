@@ -870,16 +870,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideScreenTitle => 'Your ride';
 
   @override
-  String get rideSearchingProgressLabel => 'Searching for a driver';
-
-  @override
-  String get rideRequestedTitle => 'Looking for a driver';
-
-  @override
-  String get rideRequestedMessage =>
-      'We\'ll let you know as soon as a driver accepts your ride.';
-
-  @override
   String get rideLoadingSemantics => 'Loading your ride';
 
   @override
@@ -947,4 +937,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'Rs $amountString';
   }
+
+  @override
+  String get rideSearchingTitle => 'Finding your driver';
+
+  @override
+  String rideSearchingMessage(String rideType) {
+    return 'Matching you with the nearest $rideType …';
+  }
+
+  @override
+  String get rideCancelRequest => 'Cancel request';
+
+  @override
+  String get rideCancelTitle => 'Cancel this ride?';
+
+  @override
+  String get rideCancelSubtitle => 'Tell us why. It helps us match you better.';
+
+  @override
+  String get rideCancelNoFee => 'No fee. Your driver hasn\'t arrived yet.';
+
+  @override
+  String rideCancelFee(String fee) {
+    return 'A cancellation fee of $fee applies because your driver has arrived.';
+  }
+
+  @override
+  String get rideCancelReasonSlow => 'Driver is taking too long';
+
+  @override
+  String get rideCancelReasonPlans => 'My plans changed';
+
+  @override
+  String get rideCancelReasonMistake => 'Booked by mistake';
+
+  @override
+  String get rideCancelReasonPickup => 'Wrong pickup location';
+
+  @override
+  String get rideCancelReasonOther => 'Other';
+
+  @override
+  String get rideKeepRide => 'Keep my ride';
+
+  @override
+  String get rideCancelConfirm => 'Cancel ride';
+
+  @override
+  String get rideCancelled => 'Ride cancelled';
+
+  @override
+  String get rideNoDriverTitle => 'No drivers available';
+
+  @override
+  String rideNoDriverMessage(String rideType) {
+    return 'All nearby $rideType drivers are busy right now. You weren\'t charged.';
+  }
+
+  @override
+  String get rideStatusPlaceholder => 'Your trip is updating.';
 }

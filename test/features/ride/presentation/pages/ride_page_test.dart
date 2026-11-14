@@ -5,6 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
+import 'package:rydr/core/utils/clock.dart';
+import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
+import 'package:rydr/features/ride/domain/usecases/expire_ride_request.dart';
+import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
@@ -19,16 +24,41 @@ import '../../ride_fixtures.dart';
 
 class _MockWatchRide extends Mock implements WatchRide {}
 
+class _MockCancelRide extends Mock implements CancelRide {}
+
+class _MockExpireRideRequest extends Mock implements ExpireRideRequest {}
+
+class _MockRequestRide extends Mock implements RequestRide {}
+
+class _MockClock extends Mock implements Clock {}
+
 void main() {
   late _MockWatchRide watchRide;
   late StreamController<Result<Ride?>> rides;
+  late _MockCancelRide cancelRide;
+  late _MockExpireRideRequest expire;
+  late _MockRequestRide requestRide;
+  late _MockClock clock;
+  setUpAll(() {
+    registerFallbackValue(
+      const CancelRideParams(rideId: sampleRideId, reason: CancelReason.other),
+    );
+    registerFallbackValue(sampleRequest);
+  });
 
   setUp(() async {
     await sl.reset();
     watchRide = _MockWatchRide();
     rides = StreamController<Result<Ride?>>.broadcast();
     when(() => watchRide(sampleRideId)).thenAnswer((_) => rides.stream);
-    sl.registerFactory(() => RideBloc(watchRide));
+    cancelRide = _MockCancelRide();
+    expire = _MockExpireRideRequest();
+    requestRide = _MockRequestRide();
+    clock = _MockClock();
+    when(() => clock.now()).thenReturn(sampleRide.requestedAt);
+    sl.registerFactory(
+      () => RideBloc(watchRide, cancelRide, expire, requestRide, clock),
+    );
   });
 
   tearDown(() async {
@@ -69,13 +99,45 @@ void main() {
     await deliver(tester, Ok(sampleRide));
 
     expect(find.text('Your ride'), findsOneWidget);
-    expect(find.bySemanticsLabel('Searching for a driver'), findsOneWidget);
-    expect(find.text('Looking for a driver'), findsOneWidget);
+    expect(find.text('Finding your driver'), findsOneWidget);
     expect(find.text('Centaurus Mall'), findsOneWidget);
     expect(find.text('Faisal Mosque'), findsOneWidget);
     expect(find.text('Economy'), findsOneWidget);
     expect(find.text('Rs 520'), findsOneWidget);
     expect(find.text('Cash'), findsOneWidget);
+  });
+
+  testWidgets('cancel button opens sheet and needs a selected reason', (
+    tester,
+  ) async {
+    await pump(tester);
+    await deliver(tester, Ok(sampleRide));
+    await tester.ensureVisible(find.text('Cancel request'));
+    await tester.tap(find.text('Cancel request'));
+    await tester.pump(const Duration(milliseconds: 400));
+    final confirm = find.widgetWithText(OutlinedButton, 'Cancel ride');
+    expect(tester.widget<OutlinedButton>(confirm).onPressed, isNull);
+    expect(
+      find.text("No fee. Your driver hasn't arrived yet."),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.text('My plans changed'));
+    await tester.tap(find.text('My plans changed'));
+    await tester.pump();
+    expect(tester.widget<OutlinedButton>(confirm).onPressed, isNotNull);
+    when(() => cancelRide(any())).thenAnswer((_) async => Ok(sampleRide));
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    await tester.pump(const Duration(milliseconds: 400));
+    verify(
+      () => cancelRide(
+        const CancelRideParams(
+          rideId: sampleRideId,
+          reason: CancelReason.plansChanged,
+        ),
+      ),
+    ).called(1);
   });
 
   testWidgets('a card ride shows the card', (tester) async {
@@ -124,7 +186,7 @@ void main() {
     await tester.pump();
     await deliver(tester, Ok(sampleRide));
 
-    expect(find.text('Looking for a driver'), findsOneWidget);
+    expect(find.text('Finding your driver'), findsOneWidget);
     verify(() => watchRide(sampleRideId)).called(2);
   });
 
@@ -156,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('system back is ignored while the ride is requested', (
+    testWidgets('system back opens cancellation while requested', (
       tester,
     ) async {
       await pumpOverHome(tester);
@@ -166,9 +228,154 @@ void main() {
       // The progress bar animates forever, so pumpAndSettle would not return.
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Looking for a driver'), findsOneWidget);
+      expect(find.text('Finding your driver'), findsOneWidget);
       expect(find.text('rider home'), findsNothing);
-      expect(find.byType(BackButton), findsNothing);
+      expect(find.text('Cancel this ride?'), findsOneWidget);
+    });
+
+    for (final status in [RideStatus.noDriverFound, RideStatus.accepted]) {
+      testWidgets('status $status dismisses an open cancellation sheet', (
+        tester,
+      ) async {
+        await pumpOverHome(tester);
+        await deliver(tester, Ok(sampleRide));
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.ensureVisible(find.text('My plans changed'));
+        await tester.tap(find.text('My plans changed'));
+        await tester.pump();
+
+        await deliver(
+          tester,
+          Ok(
+            Ride(
+              id: sampleRide.id,
+              riderId: sampleRide.riderId,
+              status: status,
+              pickup: sampleRide.pickup,
+              dropoff: sampleRide.dropoff,
+              rideType: sampleRide.rideType,
+              route: sampleRide.route,
+              fare: sampleRide.fare,
+              paymentMethod: sampleRide.paymentMethod,
+              requestedAt: sampleRide.requestedAt,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.text('Cancel this ride?'), findsNothing);
+        expect(find.text('Your ride'), findsOneWidget);
+        expect(find.text('rider home'), findsNothing);
+        expect(router.canPop(), isTrue);
+        if (status == RideStatus.noDriverFound) {
+          expect(find.text('No drivers available'), findsOneWidget);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(find.text('rider home'), findsOneWidget);
+        }
+        verifyNever(() => cancelRide(any()));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets(
+      'keeping a ride dismisses only the sheet and allows reopening',
+      (
+        tester,
+      ) async {
+        await pumpOverHome(tester);
+        await deliver(tester, Ok(sampleRide));
+        for (var attempt = 0; attempt < 2; attempt++) {
+          await tester.binding.handlePopRoute();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(find.text('Cancel this ride?'), findsOneWidget);
+          await tester.ensureVisible(find.text('Keep my ride'));
+          await tester.tap(find.text('Keep my ride'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(find.text('Cancel this ride?'), findsNothing);
+          expect(find.text('Finding your driver'), findsOneWidget);
+          expect(find.text('rider home'), findsNothing);
+        }
+        verifyNever(() => cancelRide(any()));
+      },
+    );
+
+    testWidgets('retry follows the new ride id', (tester) async {
+      await pumpOverHome(tester);
+      final noDriver = Ride(
+        id: sampleRide.id,
+        riderId: sampleRide.riderId,
+        status: RideStatus.noDriverFound,
+        pickup: sampleRide.pickup,
+        dropoff: sampleRide.dropoff,
+        rideType: sampleRide.rideType,
+        route: sampleRide.route,
+        fare: sampleRide.fare,
+        paymentMethod: sampleRide.paymentMethod,
+        requestedAt: sampleRide.requestedAt,
+      );
+      final retried = Ride(
+        id: 'new-id',
+        riderId: sampleRide.riderId,
+        status: RideStatus.requested,
+        pickup: sampleRide.pickup,
+        dropoff: sampleRide.dropoff,
+        rideType: sampleRide.rideType,
+        route: sampleRide.route,
+        fare: sampleRide.fare,
+        paymentMethod: sampleRide.paymentMethod,
+        requestedAt: sampleRide.requestedAt,
+      );
+      await deliver(tester, Ok(noDriver));
+      final pending = Completer<Result<Ride>>();
+      when(() => requestRide(any())).thenAnswer((_) => pending.future);
+      when(() => watchRide('new-id'))
+          .thenAnswer((_) => Stream.value(Ok(retried)));
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      pending.complete(Ok(retried));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      verify(() => watchRide('new-id')).called(1);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/rider/ride/new-id',
+      );
+      expect(find.text('Finding your driver'), findsOneWidget);
+    });
+
+    testWidgets('cancelled ride navigates home with feedback', (tester) async {
+      await pumpOverHome(tester);
+      await deliver(tester, Ok(sampleRide));
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Cancel this ride?'), findsOneWidget);
+      await deliver(
+        tester,
+        Ok(
+          Ride(
+            id: sampleRide.id,
+            riderId: sampleRide.riderId,
+            status: RideStatus.cancelledByRider,
+            pickup: sampleRide.pickup,
+            dropoff: sampleRide.dropoff,
+            rideType: sampleRide.rideType,
+            route: sampleRide.route,
+            fare: sampleRide.fare,
+            paymentMethod: sampleRide.paymentMethod,
+            requestedAt: sampleRide.requestedAt,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('rider home'), findsOneWidget);
+      expect(find.text('Ride cancelled'), findsOneWidget);
     });
 
     testWidgets('back works once the ride is over', (tester) async {
@@ -191,6 +398,8 @@ void main() {
         ),
       );
 
+      expect(find.text('No drivers available'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
@@ -216,7 +425,7 @@ void main() {
       await pump(tester, dark: dark, textScale: 1.3);
       await deliver(tester, Ok(sampleRide));
 
-      expect(find.text('Looking for a driver'), findsOneWidget);
+      expect(find.text('Finding your driver'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

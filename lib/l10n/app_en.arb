@@ -1169,18 +1169,6 @@
   "@rideScreenTitle": {
     "description": "Title of the ride screen app bar."
   },
-  "rideSearchingProgressLabel": "Searching for a driver",
-  "@rideSearchingProgressLabel": {
-    "description": "Screen reader label of the progress bar while the ride waits for a driver."
-  },
-  "rideRequestedTitle": "Looking for a driver",
-  "@rideRequestedTitle": {
-    "description": "Heading of the ride screen while the request waits for a driver."
-  },
-  "rideRequestedMessage": "We'll let you know as soon as a driver accepts your ride.",
-  "@rideRequestedMessage": {
-    "description": "Body of the ride screen while the request waits for a driver."
-  },
   "rideLoadingSemantics": "Loading your ride",
   "@rideLoadingSemantics": {
     "description": "Screen reader label while the ride screen loads."
@@ -1275,5 +1263,95 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "rideSearchingTitle": "Finding your driver",
+  "@rideSearchingTitle": {
+    "description": "Heading while matching a requested ride."
+  },
+  "rideSearchingMessage": "Matching you with the nearest {rideType} …",
+  "@rideSearchingMessage": {
+    "description": "Matching description using the localized ride type.",
+    "placeholders": {
+      "rideType": {
+        "type": "String",
+        "example": "Economy"
+      }
+    }
+  },
+  "rideCancelRequest": "Cancel request",
+  "@rideCancelRequest": {
+    "description": "Opens the cancellation sheet."
+  },
+  "rideCancelTitle": "Cancel this ride?",
+  "@rideCancelTitle": {
+    "description": "Cancellation sheet heading."
+  },
+  "rideCancelSubtitle": "Tell us why. It helps us match you better.",
+  "@rideCancelSubtitle": {
+    "description": "Explanation above cancellation reasons."
+  },
+  "rideCancelNoFee": "No fee. Your driver hasn't arrived yet.",
+  "@rideCancelNoFee": {
+    "description": "Fee explanation before driver arrival."
+  },
+  "rideCancelFee": "A cancellation fee of {fee} applies because your driver has arrived.",
+  "@rideCancelFee": {
+    "description": "Late cancellation fee, formatted as money.",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "Rs 100"
+      }
+    }
+  },
+  "rideCancelReasonSlow": "Driver is taking too long",
+  "@rideCancelReasonSlow": {
+    "description": "Cancellation reason."
+  },
+  "rideCancelReasonPlans": "My plans changed",
+  "@rideCancelReasonPlans": {
+    "description": "Cancellation reason."
+  },
+  "rideCancelReasonMistake": "Booked by mistake",
+  "@rideCancelReasonMistake": {
+    "description": "Cancellation reason."
+  },
+  "rideCancelReasonPickup": "Wrong pickup location",
+  "@rideCancelReasonPickup": {
+    "description": "Cancellation reason."
+  },
+  "rideCancelReasonOther": "Other",
+  "@rideCancelReasonOther": {
+    "description": "Cancellation reason."
+  },
+  "rideKeepRide": "Keep my ride",
+  "@rideKeepRide": {
+    "description": "Dismisses cancellation sheet."
+  },
+  "rideCancelConfirm": "Cancel ride",
+  "@rideCancelConfirm": {
+    "description": "Confirms selected cancellation reason."
+  },
+  "rideCancelled": "Ride cancelled",
+  "@rideCancelled": {
+    "description": "Cancellation success snackbar."
+  },
+  "rideNoDriverTitle": "No drivers available",
+  "@rideNoDriverTitle": {
+    "description": "Search timeout heading."
+  },
+  "rideNoDriverMessage": "All nearby {rideType} drivers are busy right now. You weren't charged.",
+  "@rideNoDriverMessage": {
+    "description": "Search timeout explanation.",
+    "placeholders": {
+      "rideType": {
+        "type": "String",
+        "example": "Economy"
+      }
+    }
+  },
+  "rideStatusPlaceholder": "Your trip is updating.",
+  "@rideStatusPlaceholder": {
+    "description": "Placeholder for later trip milestones."
   }
 }

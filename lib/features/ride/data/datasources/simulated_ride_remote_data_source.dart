@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:rydr/core/error/exceptions.dart';
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
 
@@ -24,6 +28,33 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
     await Future<void>.delayed(latency);
     _docs[ride.id] = ride.toMap();
     _changes.add(ride.id);
+  }
+
+  @override
+  Future<RideModel?> getRide(String id) async {
+    await Future<void>.delayed(latency);
+    final doc = _docs[id];
+    return doc == null ? null : RideModel.fromMap(id, doc);
+  }
+
+  @override
+  Future<RideModel> updateStatus(
+    String id, {
+    required RideStatus from,
+    required RideStatus to,
+    CancelReason? cancelReason,
+  }) async {
+    await Future<void>.delayed(latency);
+    final doc = _docs[id];
+    if (doc == null) throw const ServerException('Ride not found');
+    final current = RideModel.fromMap(id, doc);
+    if (current.status != from) {
+      throw const ServerException('Ride status changed');
+    }
+    final updated = current.withStatus(to, cancelReason: cancelReason);
+    _docs[id] = updated.toMap();
+    _changes.add(id);
+    return updated;
   }
 
   @override

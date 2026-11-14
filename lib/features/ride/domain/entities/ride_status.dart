@@ -1,5 +1,4 @@
-/// Where a ride is in its life. Which moves between them are allowed comes
-/// with the RideStateMachine.
+/// Where a ride is in its life. RideStateMachine defines the allowed moves.
 enum RideStatus {
   requested,
   accepted,

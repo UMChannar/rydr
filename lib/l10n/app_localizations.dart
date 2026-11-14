@@ -1563,24 +1563,6 @@ abstract class AppLocalizations {
   /// **'Your ride'**
   String get rideScreenTitle;
 
-  /// Screen reader label of the progress bar while the ride waits for a driver.
-  ///
-  /// In en, this message translates to:
-  /// **'Searching for a driver'**
-  String get rideSearchingProgressLabel;
-
-  /// Heading of the ride screen while the request waits for a driver.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking for a driver'**
-  String get rideRequestedTitle;
-
-  /// Body of the ride screen while the request waits for a driver.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll let you know as soon as a driver accepts your ride.'**
-  String get rideRequestedMessage;
-
   /// Screen reader label while the ride screen loads.
   ///
   /// In en, this message translates to:
@@ -1694,6 +1676,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rs {amount}'**
   String fareAmount(int amount);
+
+  /// Heading while matching a requested ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your driver'**
+  String get rideSearchingTitle;
+
+  /// Matching description using the localized ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching you with the nearest {rideType} …'**
+  String rideSearchingMessage(String rideType);
+
+  /// Opens the cancellation sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get rideCancelRequest;
+
+  /// Cancellation sheet heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this ride?'**
+  String get rideCancelTitle;
+
+  /// Explanation above cancellation reasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us why. It helps us match you better.'**
+  String get rideCancelSubtitle;
+
+  /// Fee explanation before driver arrival.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee. Your driver hasn\'t arrived yet.'**
+  String get rideCancelNoFee;
+
+  /// Late cancellation fee, formatted as money.
+  ///
+  /// In en, this message translates to:
+  /// **'A cancellation fee of {fee} applies because your driver has arrived.'**
+  String rideCancelFee(String fee);
+
+  /// Cancellation reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver is taking too long'**
+  String get rideCancelReasonSlow;
+
+  /// Cancellation reason.
+  ///
+  /// In en, this message translates to:
+  /// **'My plans changed'**
+  String get rideCancelReasonPlans;
+
+  /// Cancellation reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked by mistake'**
+  String get rideCancelReasonMistake;
+
+  /// Cancellation reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong pickup location'**
+  String get rideCancelReasonPickup;
+
+  /// Cancellation reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get rideCancelReasonOther;
+
+  /// Dismisses cancellation sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my ride'**
+  String get rideKeepRide;
+
+  /// Confirms selected cancellation reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get rideCancelConfirm;
+
+  /// Cancellation success snackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride cancelled'**
+  String get rideCancelled;
+
+  /// Search timeout heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivers available'**
+  String get rideNoDriverTitle;
+
+  /// Search timeout explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'All nearby {rideType} drivers are busy right now. You weren\'t charged.'**
+  String rideNoDriverMessage(String rideType);
+
+  /// Placeholder for later trip milestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip is updating.'**
+  String get rideStatusPlaceholder;
 }
 
 class _AppLocalizationsDelegate

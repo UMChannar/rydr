@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 
 sealed class RideEvent extends Equatable {
   const RideEvent();
@@ -12,4 +13,23 @@ final class RideSubscriptionRequested extends RideEvent {
 
   @override
   List<Object?> get props => [rideId];
+}
+
+final class RideCancelRequested extends RideEvent {
+  const RideCancelRequested(this.reason);
+  final CancelReason reason;
+  @override
+  List<Object?> get props => [reason];
+}
+
+final class RideSearchTimedOut extends RideEvent {
+  const RideSearchTimedOut();
+  @override
+  List<Object?> get props => [];
+}
+
+final class RideRetryRequested extends RideEvent {
+  const RideRetryRequested();
+  @override
+  List<Object?> get props => [];
 }

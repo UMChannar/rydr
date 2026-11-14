@@ -1,3 +1,5 @@
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/exceptions.dart';
@@ -21,14 +23,18 @@ class _FixedUuid extends Mock implements Uuid {}
 
 void main() {
   late _MockRemote remote;
+  late _MockLogger logger;
   late RideRepositoryImpl repository;
   final model = RideModel.fromEntity(sampleRide);
 
-  setUpAll(() => registerFallbackValue(model));
+  setUpAll(() {
+    registerFallbackValue(model);
+    registerFallbackValue(RideStatus.requested);
+  });
 
   setUp(() {
     remote = _MockRemote();
-    final logger = _MockLogger();
+    logger = _MockLogger();
     when(
       () => logger.error(
         any(),
@@ -44,6 +50,180 @@ void main() {
       clock: FakeClock(DateTime.utc(2026, 11, 8, 14)),
       logger: logger,
     );
+  });
+
+  group('changeStatus', () {
+    void verifyNoUpdate() => verifyNever(
+      () => remote.updateStatus(
+        any(),
+        from: any(named: 'from'),
+        to: any(named: 'to'),
+        cancelReason: any(named: 'cancelReason'),
+      ),
+    );
+
+    test('valid cancellation forwards current status and reason', () async {
+      final updated = model.withStatus(
+        RideStatus.cancelledByRider,
+        cancelReason: CancelReason.other,
+      );
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => model);
+      when(
+        () => remote.updateStatus(
+          sampleRideId,
+          from: RideStatus.requested,
+          to: RideStatus.cancelledByRider,
+          cancelReason: CancelReason.other,
+        ),
+      ).thenAnswer((_) async => updated);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.cancelledByRider,
+        reason: CancelReason.other,
+      );
+      expect((result as Ok<Ride>).value, updated.toEntity());
+      verify(
+        () => remote.updateStatus(
+          sampleRideId,
+          from: RideStatus.requested,
+          to: RideStatus.cancelledByRider,
+          cancelReason: CancelReason.other,
+        ),
+      ).called(1);
+    });
+    test('invalid move fails without writing', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => model);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.completed,
+      );
+      expect(
+        (result as Err<Ride>).failure,
+        const ValidationFailure('This ride can no longer be changed.'),
+      );
+      verifyNoUpdate();
+    });
+    test('reason for a non cancellation fails without writing', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => model);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.accepted,
+        reason: CancelReason.other,
+      );
+      expect((result as Err<Ride>).failure, isA<ValidationFailure>());
+      verifyNoUpdate();
+    });
+    test('missing ride becomes ServerFailure', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => null);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.accepted,
+      );
+      expect((result as Err<Ride>).failure, const ServerFailure());
+      verifyNoUpdate();
+    });
+    for (final MapEntry(key: error, value: failure) in <Object, Failure>{
+      const NetworkException(): const NetworkFailure(),
+      const ServerException(): const ServerFailure(),
+      StateError('boom'): const UnexpectedFailure(),
+    }.entries) {
+      test('read ${error.runtimeType} becomes $failure', () async {
+        when(() => remote.getRide(sampleRideId)).thenThrow(error);
+        final result = await repository.changeStatus(
+          sampleRideId,
+          RideStatus.accepted,
+        );
+        expect((result as Err<Ride>).failure, failure);
+        verifyNoUpdate();
+      });
+      test(
+        'update ${error.runtimeType} with unchanged status becomes $failure',
+        () async {
+          when(() => remote.getRide(sampleRideId))
+              .thenAnswer((_) async => model);
+          when(
+            () => remote.updateStatus(
+              sampleRideId,
+              from: RideStatus.requested,
+              to: RideStatus.accepted,
+            ),
+          ).thenThrow(error);
+          final result = await repository.changeStatus(
+            sampleRideId,
+            RideStatus.accepted,
+          );
+          expect((result as Err<Ride>).failure, failure);
+          verify(() => remote.getRide(sampleRideId)).called(2);
+          verify(
+            () => logger.error(
+              'Data call failed: ${error.runtimeType}',
+              error: error is AppException ? error : null,
+              stackTrace: any(named: 'stackTrace'),
+            ),
+          ).called(1);
+        },
+      );
+      test(
+        'update ${error.runtimeType} with moved status becomes validation failure',
+        () async {
+          var reads = 0;
+          when(() => remote.getRide(sampleRideId)).thenAnswer((_) async {
+            reads++;
+            return reads == 1 ? model : model.withStatus(RideStatus.accepted);
+          });
+          when(
+            () => remote.updateStatus(
+              sampleRideId,
+              from: RideStatus.requested,
+              to: RideStatus.cancelledByRider,
+            ),
+          ).thenThrow(error);
+
+          final result = await repository.changeStatus(
+            sampleRideId,
+            RideStatus.cancelledByRider,
+          );
+
+          expect(
+            (result as Err<Ride>).failure,
+            const ValidationFailure('This ride can no longer be changed.'),
+          );
+          verify(() => remote.getRide(sampleRideId)).called(2);
+        },
+      );
+      test(
+        'update ${error.runtimeType} with failed reread preserves $failure',
+        () async {
+          var reads = 0;
+          when(() => remote.getRide(sampleRideId)).thenAnswer((_) async {
+            if (++reads == 1) return model;
+            throw const CacheException();
+          });
+          when(
+            () => remote.updateStatus(
+              sampleRideId,
+              from: RideStatus.requested,
+              to: RideStatus.accepted,
+            ),
+          ).thenThrow(error);
+
+          final result = await repository.changeStatus(
+            sampleRideId,
+            RideStatus.accepted,
+          );
+
+          expect((result as Err<Ride>).failure, failure);
+          verify(() => remote.getRide(sampleRideId)).called(2);
+          verify(
+            () => logger.error(
+              'Data call failed: ${error.runtimeType}',
+              error: error is AppException ? error : null,
+              stackTrace: any(named: 'stackTrace'),
+            ),
+          ).called(1);
+        },
+      );
+    }
   });
 
   test('a request is saved as a requested ride with a new id', () async {
