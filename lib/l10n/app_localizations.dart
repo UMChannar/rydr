@@ -2317,6 +2317,12 @@ abstract class AppLocalizations {
   /// **'Rydr commission (demo {percent}%)'**
   String collectCashCommission(int percent);
 
+  /// The commission amount on the payout breakdown, shown as a deduction with a minus sign.
+  ///
+  /// In en, this message translates to:
+  /// **'−{amount}'**
+  String collectCashCommissionAmount(String amount);
+
   /// Line of the payout breakdown showing what the driver keeps.
   ///
   /// In en, this message translates to:

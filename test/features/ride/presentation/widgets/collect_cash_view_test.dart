@@ -61,7 +61,7 @@ void main() {
     expect(find.text('6.4 km · 25 min · Economy'), findsOneWidget);
     expect(find.text('Trip fare'), findsOneWidget);
     expect(find.text('Rydr commission (demo 15%)'), findsOneWidget);
-    expect(find.text('-Rs 78'), findsOneWidget);
+    expect(find.text('−Rs 78'), findsOneWidget);
     expect(find.text('You earn'), findsOneWidget);
     expect(find.text('Rs 442'), findsOneWidget);
     expect(find.text('Cash received'), findsOneWidget);

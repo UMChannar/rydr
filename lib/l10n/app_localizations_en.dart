@@ -1337,6 +1337,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String collectCashCommissionAmount(String amount) {
+    return '−$amount';
+  }
+
+  @override
   String get collectCashYouEarn => 'You earn';
 
   @override

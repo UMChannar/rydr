@@ -1875,6 +1875,15 @@
       }
     }
   },
+  "collectCashCommissionAmount": "−{amount}",
+  "@collectCashCommissionAmount": {
+    "description": "The commission amount on the payout breakdown, shown as a deduction with a minus sign.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "collectCashYouEarn": "You earn",
   "@collectCashYouEarn": {
     "description": "Line of the payout breakdown showing what the driver keeps."

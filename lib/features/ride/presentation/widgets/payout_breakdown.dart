@@ -5,6 +5,7 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/money_l10n.dart';
 import 'package:rydr/features/ride/domain/entities/driver_payout.dart';
 import 'package:rydr/features/ride/domain/services/driver_payout_calculator.dart';
+import 'package:rydr/features/ride/presentation/widgets/payout_breakdown_line.dart';
 
 /// How the fare splits: the whole fare, Rydr's demo commission and what the
 /// driver keeps.
@@ -18,16 +19,6 @@ class PayoutBreakdown extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.appColors;
     final text = context.textTheme;
-    Widget line(String label, String amount, {TextStyle? style}) =>
-        MergeSemantics(
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: style ?? text.bodyMedium)),
-              const SizedBox(width: AppSpacing.md),
-              Text(amount, style: style ?? text.bodyMedium),
-            ],
-          ),
-        );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.raised,
@@ -37,19 +28,24 @@ class PayoutBreakdown extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
-            line(l10n.collectCashTripFare, l10n.money(payout.fare)),
+            PayoutBreakdownLine(
+              label: l10n.collectCashTripFare,
+              amount: l10n.money(payout.fare),
+            ),
             const SizedBox(height: AppSpacing.sm),
-            line(
-              l10n.collectCashCommission(
+            PayoutBreakdownLine(
+              label: l10n.collectCashCommission(
                 DriverPayoutCalculator.commissionPercent,
               ),
-              '-${l10n.money(payout.commission)}',
+              amount: l10n.collectCashCommissionAmount(
+                l10n.money(payout.commission),
+              ),
               style: text.bodyMedium?.copyWith(color: colors.muted),
             ),
             const Divider(height: AppSpacing.xl),
-            line(
-              l10n.collectCashYouEarn,
-              l10n.money(payout.earnings),
+            PayoutBreakdownLine(
+              label: l10n.collectCashYouEarn,
+              amount: l10n.money(payout.earnings),
               style: text.titleMedium,
             ),
           ],

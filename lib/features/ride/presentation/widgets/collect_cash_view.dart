@@ -11,6 +11,7 @@ import 'package:rydr/features/booking/presentation/widgets/trip_duration_l10n.da
 import 'package:rydr/features/profile/presentation/widgets/ride_type_l10n.dart';
 import 'package:rydr/features/ride/domain/entities/driver_payout.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
+import 'package:rydr/features/ride/domain/services/trip_clock.dart';
 import 'package:rydr/features/ride/presentation/widgets/payout_breakdown.dart';
 
 /// The screen after the trip is completed: the fare to collect (or that the
@@ -29,7 +30,10 @@ class CollectCashView extends StatelessWidget {
     final text = context.textTheme;
     final byCard = ride.paymentMethod is CardPayment;
     final taken = ride.startedAt != null && ride.completedAt != null
-        ? ride.completedAt!.difference(ride.startedAt!).inSeconds
+        ? TripClock.elapsed(
+            since: ride.startedAt!,
+            now: ride.completedAt!,
+          ).inSeconds
         : ride.route.durationSeconds;
     return SafeArea(
       child: CustomScrollView(
