@@ -33,6 +33,8 @@ void registerRideFeature(GetIt sl) {
       () => SimulatedTripDriver(
         goOnline: sl(),
         goOffline: sl(),
+        publishLocation: sl(),
+        getRoute: sl(),
         logger: sl(),
       ),
       dispose: (tripDriver) => tripDriver.dispose(),

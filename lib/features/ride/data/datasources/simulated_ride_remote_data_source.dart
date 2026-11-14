@@ -101,6 +101,7 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
         ride: updated,
         driver: matched,
         advance: (from, to) => _compareAndSet(ride.id, from: from, to: to),
+        readStatus: () => _statusOf(ride.id),
       );
     } on ServerException {
       // The rider cancelled or the request expired first.
@@ -152,10 +153,17 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
       to,
       cancelReason: cancelReason,
       driverId: driverId,
+      atMs: clock.now().millisecondsSinceEpoch,
     );
     _docs[id] = updated.toMap();
     _changes.add(id);
+    if (to.isTerminal) tripDriver?.stop(id);
     return updated;
+  }
+
+  RideStatus? _statusOf(String id) {
+    final doc = _docs[id];
+    return doc == null ? null : RideModel.fromMap(id, doc).status;
   }
 
   @override

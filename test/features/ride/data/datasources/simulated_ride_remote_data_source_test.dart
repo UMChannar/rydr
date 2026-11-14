@@ -231,6 +231,7 @@ void main() {
             ride: captureAny(named: 'ride'),
             driver: captureAny(named: 'driver'),
             advance: captureAny(named: 'advance'),
+            readStatus: captureAny(named: 'readStatus'),
           ),
         ).captured;
         expect((captured[0] as RideModel).status, RideStatus.accepted);
@@ -245,7 +246,90 @@ void main() {
           () => advance(RideStatus.accepted, RideStatus.driverArriving),
           throwsA(isA<ServerException>()),
         );
+        final readStatus = captured[3] as RideStatus? Function();
+        expect(readStatus(), RideStatus.driverArriving);
       });
+    });
+
+    test('arriving stamps arrivedAt from the clock', () {
+      when(() => dispatch.pickDriver(any())).thenAnswer((_) async => _matched);
+      final tripDriver = _MockTripDriver();
+      final clock = FakeClock(DateTime.utc(2026, 11, 14, 10, 30));
+      final driving = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        dispatch: dispatch,
+        tripDriver: tripDriver,
+        acceptDelay: delay,
+        clock: clock,
+      );
+      fakeAsync((async) {
+        unawaited(driving.createRide(model));
+        async.elapse(delay);
+        final advance =
+            verify(
+                  () => tripDriver.drive(
+                    ride: any(named: 'ride'),
+                    driver: any(named: 'driver'),
+                    advance: captureAny(named: 'advance'),
+                    readStatus: any(named: 'readStatus'),
+                  ),
+                ).captured.single
+                as RideModel Function(RideStatus, RideStatus);
+        advance(RideStatus.accepted, RideStatus.driverArriving);
+        final arrived = advance(
+          RideStatus.driverArriving,
+          RideStatus.driverArrived,
+        );
+        expect(
+          arrived.arrivedAtMs,
+          DateTime.utc(2026, 11, 14, 10, 30).millisecondsSinceEpoch,
+        );
+        expect(arrived.startedAtMs, isNull);
+      });
+    });
+
+    for (final terminal in [
+      (RideStatus.cancelledByRider, CancelReason.other),
+      (RideStatus.cancelledByDriver, null),
+    ]) {
+      test('${terminal.$1.name} stops the trip driver', () async {
+        final tripDriver = _MockTripDriver();
+        final stopping = SimulatedRideRemoteDataSource(
+          latency: Duration.zero,
+          tripDriver: tripDriver,
+        );
+        await stopping.createRide(
+          model.withStatus(RideStatus.driverArriving, driverId: 'driver-1'),
+        );
+        verifyNever(() => tripDriver.stop(any()));
+
+        await stopping.updateStatus(
+          sampleRideId,
+          from: RideStatus.driverArriving,
+          to: terminal.$1,
+          cancelReason: terminal.$2,
+        );
+
+        verify(() => tripDriver.stop(sampleRideId)).called(1);
+      });
+    }
+
+    test('a rejected write does not stop the trip driver', () async {
+      final tripDriver = _MockTripDriver();
+      final stopping = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        tripDriver: tripDriver,
+      );
+      await stopping.createRide(model);
+      await expectLater(
+        stopping.updateStatus(
+          sampleRideId,
+          from: RideStatus.accepted,
+          to: RideStatus.cancelledByRider,
+        ),
+        throwsA(isA<ServerException>()),
+      );
+      verifyNever(() => tripDriver.stop(any()));
     });
 
     test('a cancelled ride does not start the trip driver', () {
@@ -274,6 +358,7 @@ void main() {
             ride: any(named: 'ride'),
             driver: any(named: 'driver'),
             advance: any(named: 'advance'),
+            readStatus: any(named: 'readStatus'),
           ),
         );
       });
