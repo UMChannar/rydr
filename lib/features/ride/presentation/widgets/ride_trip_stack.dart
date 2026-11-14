@@ -10,6 +10,7 @@ import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/features/ride/domain/entities/trip_phase.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
 import 'package:rydr/features/ride/presentation/widgets/driver_arrived_sheet.dart';
@@ -87,7 +88,7 @@ class _RideTripStackState extends State<RideTripStack> {
                 carPosition: location?.position,
                 carBearing: location?.bearing ?? 0,
                 fitKey: (
-                  ride.status,
+                  TripPhase.of(ride.status),
                   location != null,
                   drawn != null,
                   _sheetMeasured,

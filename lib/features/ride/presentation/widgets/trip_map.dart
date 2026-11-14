@@ -15,11 +15,11 @@ import 'package:rydr/core/widgets/map_round_button.dart';
 import 'package:rydr/core/widgets/map_tile_layer.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_camera.dart';
 
-/// The map of an active trip: the route, the approach, the pins and the assigned car. It
-/// takes plain values, so it works under any bloc. The camera refits only
-/// when [fitKey] changes (and once the map is ready) or on the recenter
-/// button, so it never fights the rider's own panning. Rotation is off, so a
-/// bearing is also the car's angle on screen.
+/// The map of an active trip: the route, the approach, the pins and the
+/// assigned car. It takes plain values, so it works under any bloc. The camera
+/// refits only when [fitKey] changes (and once the map is ready) or on the
+/// recenter button, so it never fights the rider's own panning. Rotation is
+/// off, so a bearing is also the car's angle on screen.
 class TripMap extends StatefulWidget {
   const TripMap({
     super.key,
