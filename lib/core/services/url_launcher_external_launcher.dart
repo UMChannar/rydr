@@ -14,12 +14,17 @@ class UrlLauncherExternalLauncher implements ExternalLauncher {
   final AppLogger _logger;
   final LaunchUri _launch;
 
+  static final _phonePattern = RegExp(r'^\+?\d{1,15}$');
+
   static Future<bool> _defaultLaunch(Uri uri, LaunchMode mode) =>
       launchUrl(uri, mode: mode);
 
   @override
-  Future<bool> dial(String number) =>
-      _open(Uri(scheme: 'tel', path: number.replaceAll(RegExp(r'\s+'), '')));
+  Future<bool> dial(String number) {
+    final cleaned = number.replaceAll(RegExp(r'[\s\-.()]'), '');
+    if (!_phonePattern.hasMatch(cleaned)) return Future.value(false);
+    return _open(Uri(scheme: 'tel', path: cleaned));
+  }
 
   @override
   Future<bool> openDirections(Coordinates destination) {

@@ -45,6 +45,32 @@ void main() {
       expect(await launcherReturning(false).dial('15'), isFalse);
     });
 
+    for (final bad in [
+      '',
+      '   ',
+      'abc',
+      '15;phone-context=x',
+      '*%2306%23',
+      '*#06#',
+      '1234567890123456',
+    ]) {
+      test('rejects "$bad" without launching', () async {
+        expect(await launcherReturning(true).dial(bad), isFalse);
+        expect(launched, isEmpty);
+      });
+    }
+
+    for (final (input, uri) in [
+      ('15', 'tel:15'),
+      ('+92 300 1234567', 'tel:+923001234567'),
+      ('(051) 123-4567', 'tel:0511234567'),
+    ]) {
+      test('accepts "$input" as $uri', () async {
+        expect(await launcherReturning(true).dial(input), isTrue);
+        expect(launched.single.$1.toString(), uri);
+      });
+    }
+
     test('returns false and logs only the type on a platform error', () async {
       final launcher = UrlLauncherExternalLauncher(
         logger: logger,
