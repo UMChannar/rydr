@@ -240,4 +240,15 @@ void main() {
       isNot(contains('Bilal')),
     );
   });
+
+  test('the start event hides the driver and the pickup', () {
+    expect(
+      const DriverTrackingStarted(
+        driverId: driverId,
+        pickup: pickup,
+        rideType: RideType.economy,
+      ).toString(),
+      'DriverTrackingStarted(redacted)',
+    );
+  });
 }

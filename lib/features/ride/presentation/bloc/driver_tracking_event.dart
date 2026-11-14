@@ -24,4 +24,7 @@ final class DriverTrackingStarted extends DriverTrackingEvent {
 
   @override
   List<Object?> get props => [driverId, pickup, rideType, loadProfile];
+
+  @override
+  String toString() => 'DriverTrackingStarted(redacted)';
 }
