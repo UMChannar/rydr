@@ -1172,4 +1172,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverLocationSettingsAction => 'Settings';
+
+  @override
+  String get rideBannerTripTitle => 'Trip in progress';
+
+  @override
+  String get rideBannerCompletedTitle => 'Trip completed';
+
+  @override
+  String rideArrivingAt(String place) {
+    return 'Arriving at $place';
+  }
+
+  @override
+  String rideArrivalTime(String time) {
+    return 'ETA $time';
+  }
+
+  @override
+  String rideTripProgressSemantics(int percent) {
+    return '$percent% of the trip done';
+  }
+
+  @override
+  String get rideCompletedTitle => 'You\'ve arrived';
+
+  @override
+  String rideCompletedPayCash(String fare) {
+    return 'Pay $fare in cash to your driver';
+  }
+
+  @override
+  String rideCompletedPaidCard(String fare) {
+    return '$fare charged to your card';
+  }
+
+  @override
+  String get rideDone => 'Done';
 }

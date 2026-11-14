@@ -19,6 +19,7 @@ import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_trip_view.dart';
+import 'package:rydr/features/ride/presentation/widgets/trip_progress_bar.dart';
 
 import 'package:rydr/features/ride/presentation/widgets/ride_status_banner.dart';
 
@@ -238,6 +239,83 @@ void main() {
     durationSeconds: 240,
     points: [driverLocation.position, ride.pickup.coordinates],
   );
+
+  group('during the trip', () {
+    final onRoute = DriverLocation(
+      driverId: sampleDriverPublicProfile.id,
+      rideType: ride.rideType,
+      position: ride.route.points[1],
+      bearing: 0,
+    );
+
+    testWidgets('shows the drop-off, minutes and progress from the position', (
+      tester,
+    ) async {
+      await pump(tester, atRide: withStatus(RideStatus.inProgress));
+      expect(find.text('Arriving at Faisal Mosque'), findsOneWidget);
+      expect(find.byType(TripProgressBar), findsNothing);
+
+      locations.add(Ok(onRoute));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Trip in progress'), findsOneWidget);
+      expect(find.byType(TripProgressBar), findsOneWidget);
+      expect(find.text('min'), findsOneWidget);
+      expect(find.textContaining('ETA '), findsOneWidget);
+      expect(find.byType(CarMarker), findsOneWidget);
+      expect(find.byType(PolylineLayer), findsOneWidget);
+    });
+
+    testWidgets('a lost position hides the estimate and keeps the car', (
+      tester,
+    ) async {
+      await pump(tester, atRide: withStatus(RideStatus.inProgress));
+      locations.add(Ok(onRoute));
+      await tester.pump();
+      locations.add(const Err(ServerFailure()));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Live location unavailable'), findsOneWidget);
+      expect(find.byType(CarMarker), findsOneWidget);
+      expect(find.byType(TripProgressBar), findsNothing);
+      expect(find.text('min'), findsNothing);
+      expect(find.textContaining('ETA '), findsNothing);
+      expect(find.text('Arriving at Faisal Mosque'), findsOneWidget);
+    });
+
+    testWidgets('completed shows the fare sheet and the banner', (
+      tester,
+    ) async {
+      await pump(tester, atRide: withStatus(RideStatus.completed));
+
+      expect(find.text('Trip completed'), findsOneWidget);
+      expect(find.text("You've arrived"), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.byType(TripProgressBar), findsNothing);
+    });
+
+    for (final status in [RideStatus.inProgress, RideStatus.completed]) {
+      for (final dark in [false, true]) {
+        testWidgets('$status has no overflow at 360dp, 1.3 text, dark=$dark', (
+          tester,
+        ) async {
+          await pump(
+            tester,
+            atRide: withStatus(status),
+            dark: dark,
+            textScale: 1.3,
+          );
+          locations.add(Ok(onRoute));
+          await tester.pump();
+          await tester.pump();
+
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
 
   testWidgets('draws the approach road while the driver is on the way', (
     tester,

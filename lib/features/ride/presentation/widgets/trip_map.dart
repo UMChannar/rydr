@@ -30,6 +30,7 @@ class TripMap extends StatefulWidget {
     this.carPosition,
     this.carBearing = 0,
     required this.fitKey,
+    this.fitRoute = false,
     required this.bottomInset,
     this.topInset = 0,
     this.tileProvider,
@@ -48,6 +49,10 @@ class TripMap extends StatefulWidget {
 
   /// Changes when the camera should refit to the new situation.
   final Object fitKey;
+
+  /// Frames the whole [route] and the drop-off with the car, instead of the
+  /// pickup and the approach.
+  final bool fitRoute;
 
   /// How much of the bottom edge the sheet covers.
   final ValueListenable<double> bottomInset;
@@ -96,7 +101,14 @@ class _TripMapState extends State<TripMap> {
 
   void _fit() => RideCamera.fit(
     _controller,
-    [?widget.carPosition, widget.pickup, ...?widget.approach],
+    widget.fitRoute
+        ? [
+            ?widget.carPosition,
+            widget.pickup,
+            ?widget.dropoff,
+            ...?widget.route,
+          ]
+        : [?widget.carPosition, widget.pickup, ...?widget.approach],
     RideCamera.padding(
       mapHeight: _mapHeight,
       top: widget.topInset,

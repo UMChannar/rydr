@@ -8,6 +8,13 @@ import '../../../../helpers/pump_localized.dart';
 import '../../../profile/profile_fixtures.dart';
 
 void main() {
+  final greenDot = find.byWidgetPredicate(
+    (widget) =>
+        widget is DecoratedBox &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration as BoxDecoration).shape == BoxShape.circle,
+  );
+
   Future<void> pump(
     WidgetTester tester, {
     RideStatus status = RideStatus.driverArrived,
@@ -23,6 +30,7 @@ void main() {
         child: RideStatusBanner(
           status: status,
           pickupName: 'Centaurus Mall',
+          dropoffName: 'Faisal Mosque',
           profile: profile,
           eta: eta,
           locationUnavailable: locationUnavailable,
@@ -105,6 +113,78 @@ void main() {
       await pump(tester, status: RideStatus.driverArriving, eta: eta);
       expect(find.text(shown), findsOneWidget);
     });
+  }
+
+  testWidgets('trip in progress shows a green dot and the drop-off', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      status: RideStatus.inProgress,
+      eta: const Duration(minutes: 3),
+    );
+
+    expect(find.text('Trip in progress'), findsOneWidget);
+    expect(find.text('Faisal Mosque'), findsOneWidget);
+    expect(find.text('min'), findsNothing);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    expect(greenDot, findsOneWidget);
+  });
+
+  testWidgets('trip in progress says when the position is lost', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      status: RideStatus.inProgress,
+      locationUnavailable: true,
+    );
+
+    expect(find.text('Trip in progress'), findsOneWidget);
+    expect(find.text('Live location unavailable'), findsOneWidget);
+    expect(find.text('Faisal Mosque'), findsNothing);
+  });
+
+  testWidgets('completed says so with a tick and ignores a lost position', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      status: RideStatus.completed,
+      eta: const Duration(minutes: 3),
+      locationUnavailable: true,
+    );
+
+    expect(find.text('Trip completed'), findsOneWidget);
+    expect(find.text('Faisal Mosque'), findsOneWidget);
+    expect(find.text('Live location unavailable'), findsNothing);
+    expect(find.text('min'), findsNothing);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(greenDot, findsNothing);
+  });
+
+  testWidgets('the trip announcement is the title and drop-off', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, status: RideStatus.inProgress);
+
+    final live = tester.getSemantics(
+      find.bySemanticsLabel('Trip in progress. Faisal Mosque'),
+    );
+    expect(live.flagsCollection.isLiveRegion, isTrue);
+    handle.dispose();
+  });
+
+  for (final status in [RideStatus.inProgress, RideStatus.completed]) {
+    for (final dark in [false, true]) {
+      testWidgets('$status has no overflow at 1.3 text, dark=$dark', (
+        tester,
+      ) async {
+        await pump(tester, status: status, dark: dark, textScale: 1.3);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   for (final dark in [false, true]) {

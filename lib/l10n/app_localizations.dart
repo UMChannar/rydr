@@ -2046,6 +2046,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get driverLocationSettingsAction;
+
+  /// Title of the status banner while the rider is on the way to the drop-off.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip in progress'**
+  String get rideBannerTripTitle;
+
+  /// Title of the status banner once the trip has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip completed'**
+  String get rideBannerCompletedTitle;
+
+  /// Heading of the trip sheet naming the drop-off while the trip is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving at {place}'**
+  String rideArrivingAt(String place);
+
+  /// Estimated clock time of arrival at the drop-off, for example ETA 3:45 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA {time}'**
+  String rideArrivalTime(String time);
+
+  /// Screen reader value of the trip progress bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the trip done'**
+  String rideTripProgressSemantics(int percent);
+
+  /// Heading of the sheet shown when the trip is completed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve arrived'**
+  String get rideCompletedTitle;
+
+  /// Payment line on the completed sheet when the rider pays cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {fare} in cash to your driver'**
+  String rideCompletedPayCash(String fare);
+
+  /// Payment line on the completed sheet when the rider pays by card.
+  ///
+  /// In en, this message translates to:
+  /// **'{fare} charged to your card'**
+  String rideCompletedPaidCard(String fare);
+
+  /// Button on the completed sheet that returns to the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get rideDone;
 }
 
 class _AppLocalizationsDelegate

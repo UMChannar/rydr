@@ -1606,5 +1606,66 @@
   "driverLocationSettingsAction": "Settings",
   "@driverLocationSettingsAction": {
     "description": "Snackbar action that opens the system settings so the driver can fix location access."
+  },
+  "rideBannerTripTitle": "Trip in progress",
+  "@rideBannerTripTitle": {
+    "description": "Title of the status banner while the rider is on the way to the drop-off."
+  },
+  "rideBannerCompletedTitle": "Trip completed",
+  "@rideBannerCompletedTitle": {
+    "description": "Title of the status banner once the trip has ended."
+  },
+  "rideArrivingAt": "Arriving at {place}",
+  "@rideArrivingAt": {
+    "description": "Heading of the trip sheet naming the drop-off while the trip is in progress.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "rideArrivalTime": "ETA {time}",
+  "@rideArrivalTime": {
+    "description": "Estimated clock time of arrival at the drop-off, for example ETA 3:45 PM.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rideTripProgressSemantics": "{percent}% of the trip done",
+  "@rideTripProgressSemantics": {
+    "description": "Screen reader value of the trip progress bar.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rideCompletedTitle": "You've arrived",
+  "@rideCompletedTitle": {
+    "description": "Heading of the sheet shown when the trip is completed."
+  },
+  "rideCompletedPayCash": "Pay {fare} in cash to your driver",
+  "@rideCompletedPayCash": {
+    "description": "Payment line on the completed sheet when the rider pays cash.",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCompletedPaidCard": "{fare} charged to your card",
+  "@rideCompletedPaidCard": {
+    "description": "Payment line on the completed sheet when the rider pays by card.",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "rideDone": "Done",
+  "@rideDone": {
+    "description": "Button on the completed sheet that returns to the home screen."
   }
 }

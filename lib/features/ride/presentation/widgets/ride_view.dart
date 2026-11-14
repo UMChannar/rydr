@@ -169,7 +169,9 @@ class _RideViewState extends State<RideView> {
                     ),
                     RideStatus.accepted ||
                     RideStatus.driverArriving ||
-                    RideStatus.driverArrived => RideTripView(
+                    RideStatus.driverArrived ||
+                    RideStatus.inProgress ||
+                    RideStatus.completed => RideTripView(
                       key: ValueKey(ride.id),
                       ride: ride,
                       tileProvider: widget.tileProvider,

@@ -9,13 +9,14 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/services/trip_eta.dart';
 
 /// The pill at the top of the trip map: what is happening, where, and how
-/// many minutes away the driver is; green once the driver has arrived.
-/// Announced to screen readers when it changes.
+/// many minutes away the driver is; green once the driver has arrived, with a
+/// dot during the trip and a tick when it is over. Announced to screen readers when it changes.
 class RideStatusBanner extends StatelessWidget {
   const RideStatusBanner({
     super.key,
     required this.status,
     required this.pickupName,
+    required this.dropoffName,
     this.profile,
     this.eta,
     this.locationUnavailable = false,
@@ -23,6 +24,7 @@ class RideStatusBanner extends StatelessWidget {
 
   final RideStatus status;
   final String pickupName;
+  final String dropoffName;
 
   /// The assigned driver; null when their details are not available.
   final DriverPublicProfile? profile;
@@ -39,6 +41,8 @@ class RideStatusBanner extends StatelessWidget {
     final colors = context.appColors;
     final text = context.textTheme;
     final arrived = status == RideStatus.driverArrived;
+    final onTrip = status == RideStatus.inProgress;
+    final completed = status == RideStatus.completed;
     final driver = profile;
     final (title, subtitle) = switch (status) {
       RideStatus.driverArrived when driver != null => (
@@ -52,12 +56,14 @@ class RideStatusBanner extends StatelessWidget {
         l10n.rideBannerArrivedFallback,
         l10n.rideBannerMeetAt(pickupName),
       ),
+      RideStatus.inProgress => (l10n.rideBannerTripTitle, dropoffName),
+      RideStatus.completed => (l10n.rideBannerCompletedTitle, dropoffName),
       _ => (l10n.rideBannerOnTheWayTitle, l10n.rideBannerMeetAt(pickupName)),
     };
-    final detail = locationUnavailable && !arrived
+    final detail = locationUnavailable && !arrived && !completed
         ? l10n.rideLocationUnavailable
         : subtitle;
-    final remaining = arrived ? null : eta;
+    final remaining = arrived || onTrip || completed ? null : eta;
     final minutes = remaining == null
         ? null
         : TripEta.displayMinutes(remaining);
@@ -67,7 +73,7 @@ class RideStatusBanner extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: arrived ? colors.successContainer : null,
+          color: arrived || completed ? colors.successContainer : null,
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Padding(
@@ -77,8 +83,17 @@ class RideStatusBanner extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (arrived) ...[
+              if (arrived || completed) ...[
                 Icon(Icons.check_circle, color: colors.success),
+                const SizedBox(width: AppSpacing.md),
+              ] else if (onTrip) ...[
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.success,
+                  ),
+                  child: const SizedBox.square(dimension: AppSizes.statusDot),
+                ),
                 const SizedBox(width: AppSpacing.md),
               ],
               Expanded(

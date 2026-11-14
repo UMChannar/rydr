@@ -349,8 +349,10 @@ void main() {
             routes: [
               GoRoute(
                 path: 'ride/:rideId',
-                builder: (_, state) =>
-                    RidePage(rideId: state.pathParameters['rideId']!),
+                builder: (_, state) => RidePage(
+                  rideId: state.pathParameters['rideId']!,
+                  tileProvider: FakeTileProvider(),
+                ),
               ),
             ],
           ),
@@ -548,6 +550,66 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('rider home'), findsOneWidget);
+    });
+
+    Ride at(RideStatus status, {PaymentMethod? payment}) => Ride(
+      id: sampleRideId,
+      riderId: sampleRiderId,
+      status: status,
+      driverId: 'driver-1',
+      pickup: sampleRide.pickup,
+      dropoff: sampleRide.dropoff,
+      rideType: sampleRide.rideType,
+      route: sampleRide.route,
+      fare: sampleRide.fare,
+      paymentMethod: payment ?? sampleRide.paymentMethod,
+      requestedAt: sampleRide.requestedAt,
+    );
+
+    testWidgets('back is blocked and offers no cancel during the trip', (
+      tester,
+    ) async {
+      await pumpOverHome(tester);
+      await deliver(tester, Ok(at(RideStatus.inProgress)));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text('Trip in progress'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+      expect(find.text('Cancel ride'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Cancel this ride?'), findsNothing);
+      expect(find.text('Trip in progress'), findsOneWidget);
+      expect(find.text('rider home'), findsNothing);
+      verifyNever(() => cancelRide(any()));
+    });
+
+    testWidgets('back works once the trip is completed', (tester) async {
+      await pumpOverHome(tester);
+      await deliver(tester, Ok(at(RideStatus.inProgress)));
+      await deliver(tester, Ok(at(RideStatus.completed)));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text('Trip completed'), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('rider home'), findsOneWidget);
+    });
+
+    testWidgets('Done on the completed sheet goes home', (tester) async {
+      await pumpOverHome(tester);
+      await deliver(tester, Ok(at(RideStatus.completed)));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text("You've arrived"), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('rider home'), findsOneWidget);
+      expect(find.text("You've arrived"), findsNothing);
     });
 
     testWidgets('Back to home on an unknown ride goes home', (tester) async {
