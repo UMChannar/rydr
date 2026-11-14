@@ -16,9 +16,10 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 
 /// Plays the assigned driver in demo mode: puts the matched driver on the road
-/// in the driver store, drives them to the pickup and moves the ride on. Each
-/// ride has its own run, so a ride that ends can be stopped, and a step that
-/// was waiting when it stopped does nothing when it wakes up.
+/// in the driver store, drives them to the pickup, waits, drives the trip to
+/// the drop-off and moves the ride on at each stage. Each ride has its own
+/// run, so a ride that ends can be stopped, and a step that was waiting when
+/// it stopped does nothing when it wakes up.
 class SimulatedTripDriver {
   SimulatedTripDriver({
     required this._goOnline,
@@ -28,6 +29,8 @@ class SimulatedTripDriver {
     required this._logger,
     this.assignDelay = const Duration(seconds: 2),
     this.approachDuration = const Duration(seconds: 15),
+    this.pickupWait = const Duration(seconds: 8),
+    this.tripDuration = const Duration(seconds: 25),
     this.tick = const Duration(seconds: 1),
   });
 
@@ -42,6 +45,12 @@ class SimulatedTripDriver {
 
   /// How long the drive to the pickup takes, however far it is.
   final Duration approachDuration;
+
+  /// How long the driver waits at the pickup before the trip starts.
+  final Duration pickupWait;
+
+  /// How long the trip to the drop-off takes, however far it is.
+  final Duration tripDuration;
 
   /// The gap between published positions.
   final Duration tick;
@@ -116,10 +125,88 @@ class SimulatedTripDriver {
     final pickup = ride.pickup.coordinates;
     final path = await _approachPath(driver.position, pickup);
     if (!_isCurrent(ride.id, run)) return;
+    _walk(
+      ride,
+      driver,
+      run,
+      path: path,
+      duration: approachDuration,
+      expected: RideStatus.driverArriving,
+      end: pickup,
+      readStatus: readStatus,
+      onEnd: () {
+        try {
+          advance(RideStatus.driverArriving, RideStatus.driverArrived);
+        } on ServerException {
+          stop(ride.id);
+          return;
+        }
+        _timers[ride.id] = Timer(
+          pickupWait,
+          () => unawaited(_startTrip(ride, driver, run, advance, readStatus)),
+        );
+      },
+    );
+  }
 
-    final steps = (approachDuration.inMilliseconds / tick.inMilliseconds)
-        .ceil()
-        .clamp(1, 1 << 20);
+  Future<void> _startTrip(
+    RideModel ride,
+    NearbyDriver driver,
+    Object run,
+    RideModel Function(RideStatus from, RideStatus to) advance,
+    RideStatus? Function() readStatus,
+  ) async {
+    _timers.remove(ride.id);
+    if (readStatus() != RideStatus.driverArrived) {
+      stop(ride.id);
+      return;
+    }
+    try {
+      advance(RideStatus.driverArrived, RideStatus.inProgress);
+    } on ServerException {
+      stop(ride.id);
+      return;
+    }
+    final dropoff = ride.dropoff.coordinates;
+    final points = ride.route.points;
+    _walk(
+      ride,
+      driver,
+      run,
+      path: points.length >= 2 ? points : [ride.pickup.coordinates, dropoff],
+      duration: tripDuration,
+      expected: RideStatus.inProgress,
+      end: dropoff,
+      readStatus: readStatus,
+      onEnd: () {
+        try {
+          advance(RideStatus.inProgress, RideStatus.completed);
+        } on ServerException {
+          // Another writer moved the ride; either way the drive is over.
+        }
+        stop(ride.id);
+      },
+    );
+  }
+
+  /// Publishes a position every [tick] along [path], reaching [end] exactly
+  /// after [duration], then calls [onEnd]. Stops when the run is replaced or
+  /// the ride is no longer in [expected].
+  void _walk(
+    RideModel ride,
+    NearbyDriver driver,
+    Object run, {
+    required List<Coordinates> path,
+    required Duration duration,
+    required RideStatus expected,
+    required Coordinates end,
+    required RideStatus? Function() readStatus,
+    required void Function() onEnd,
+  }) {
+    final steps = (duration.inMilliseconds / tick.inMilliseconds).ceil().clamp(
+      1,
+      1 << 20,
+    );
     final length = PolylineMath.lengthMeters(path);
     var step = 0;
     _timers[ride.id] = Timer.periodic(tick, (timer) {
@@ -127,13 +214,13 @@ class SimulatedTripDriver {
         timer.cancel();
         return;
       }
-      if (readStatus() != RideStatus.driverArriving) {
+      if (readStatus() != expected) {
         stop(ride.id);
         return;
       }
       step++;
-      final arrived = step >= steps;
-      if (arrived) {
+      final last = step >= steps;
+      if (last) {
         timer.cancel();
         _timers.remove(ride.id);
       }
@@ -142,27 +229,25 @@ class SimulatedTripDriver {
         length * step / steps,
       );
       unawaited(
-        _publishThenFinish(
+        _publishThen(
           ride,
           driver,
           run,
-          position: arrived ? pickup : point,
+          position: last ? end : point,
           bearing: bearing,
-          arrived: arrived,
-          advance: advance,
+          onEnd: last ? onEnd : null,
         ),
       );
     });
   }
 
-  Future<void> _publishThenFinish(
+  Future<void> _publishThen(
     RideModel ride,
     NearbyDriver driver,
     Object run, {
     required Coordinates position,
     required double bearing,
-    required bool arrived,
-    required RideModel Function(RideStatus from, RideStatus to) advance,
+    required void Function()? onEnd,
   }) async {
     final result = await _publishLocation(
       DriverLocation(
@@ -176,12 +261,7 @@ class SimulatedTripDriver {
     if (result is Err) {
       _logger.warning('Simulated driver could not publish its location');
     }
-    if (!arrived) return;
-    try {
-      advance(RideStatus.driverArriving, RideStatus.driverArrived);
-    } on ServerException {
-      stop(ride.id);
-    }
+    onEnd?.call();
   }
 
   /// The road from [start] to [pickup], or a straight line when no route can

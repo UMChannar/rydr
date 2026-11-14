@@ -288,6 +288,59 @@ void main() {
       });
     });
 
+    test(
+      'the trip stamps startedAt and completedAt, and completing stops it',
+      () {
+        when(() => dispatch.pickDriver(any()))
+            .thenAnswer((_) async => _matched);
+        final tripDriver = _MockTripDriver();
+        final clock = FakeClock(DateTime.utc(2026, 11, 14, 10, 30));
+        final driving = SimulatedRideRemoteDataSource(
+          latency: Duration.zero,
+          dispatch: dispatch,
+          tripDriver: tripDriver,
+          acceptDelay: delay,
+          clock: clock,
+        );
+        fakeAsync((async) {
+          unawaited(driving.createRide(model));
+          async.elapse(delay);
+          final advance =
+              verify(
+                    () => tripDriver.drive(
+                      ride: any(named: 'ride'),
+                      driver: any(named: 'driver'),
+                      advance: captureAny(named: 'advance'),
+                      readStatus: any(named: 'readStatus'),
+                    ),
+                  ).captured.single
+                  as RideModel Function(RideStatus, RideStatus);
+          advance(RideStatus.accepted, RideStatus.driverArriving);
+          advance(RideStatus.driverArriving, RideStatus.driverArrived);
+          clock.advance(const Duration(minutes: 1));
+          final started = advance(
+            RideStatus.driverArrived,
+            RideStatus.inProgress,
+          );
+          expect(
+            started.startedAtMs,
+            DateTime.utc(2026, 11, 14, 10, 31).millisecondsSinceEpoch,
+          );
+          expect(started.completedAtMs, isNull);
+          verifyNever(() => tripDriver.stop(any()));
+
+          clock.advance(const Duration(minutes: 1));
+          final done = advance(RideStatus.inProgress, RideStatus.completed);
+          expect(
+            done.completedAtMs,
+            DateTime.utc(2026, 11, 14, 10, 32).millisecondsSinceEpoch,
+          );
+          expect(done.startedAtMs, started.startedAtMs);
+          verify(() => tripDriver.stop(sampleRideId)).called(1);
+        });
+      },
+    );
+
     for (final terminal in [
       (RideStatus.cancelledByRider, CancelReason.other),
       (RideStatus.cancelledByDriver, null),

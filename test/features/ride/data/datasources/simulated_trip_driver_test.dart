@@ -20,6 +20,7 @@ import 'package:rydr/features/driver/domain/usecases/publish_driver_location.dar
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 
@@ -195,7 +196,9 @@ void main() {
       expect(locations, hasLength(15));
       expect(locations.last.position, pickup);
       verifyNever(() => goOffline(any()));
-      expect(async.pendingTimers, isEmpty);
+      // Only the pickup wait is left.
+      expect(async.pendingTimers, hasLength(1));
+      tripDriver.dispose();
     });
   });
 
@@ -234,7 +237,8 @@ void main() {
           RideStatus.driverArriving,
           RideStatus.driverArrived,
         ));
-        expect(async.pendingTimers, isEmpty);
+        expect(async.pendingTimers, hasLength(1));
+        tripDriver.dispose();
       });
     });
   }
@@ -422,6 +426,202 @@ void main() {
         RideStatus.driverArriving,
         RideStatus.driverArrived,
       ));
+    });
+  });
+
+  group('the trip', () {
+    final tripPoints = ride.route.points;
+    final tripLength = PolylineMath.lengthMeters(tripPoints);
+    final dropoff = ride.dropoff.coordinates;
+
+    test('starts 8 s after arriving and completes 25 s later, offline', () {
+      fakeAsync((async) {
+        drive();
+        async.elapse(const Duration(seconds: 17));
+        expect(writes.last, (
+          RideStatus.driverArriving,
+          RideStatus.driverArrived,
+        ));
+        clearInteractions(publish);
+
+        async.elapse(const Duration(milliseconds: 7999));
+        expect(writes, hasLength(2));
+        async.elapse(const Duration(milliseconds: 1));
+        expect(writes.last, (RideStatus.driverArrived, RideStatus.inProgress));
+
+        async.elapse(const Duration(milliseconds: 24999));
+        expect(writes, hasLength(3));
+        verifyNever(() => goOffline(any()));
+        async.elapse(const Duration(milliseconds: 1));
+
+        expect(writes, [
+          (RideStatus.accepted, RideStatus.driverArriving),
+          (RideStatus.driverArriving, RideStatus.driverArrived),
+          (RideStatus.driverArrived, RideStatus.inProgress),
+          (RideStatus.inProgress, RideStatus.completed),
+        ]);
+        final locations = published();
+        expect(locations, hasLength(25));
+        expect(locations.last.position, dropoff);
+        var previous = -1.0;
+        for (final (i, location) in locations.indexed.take(24)) {
+          final along = PolylineMath.distanceAlong(
+            tripPoints,
+            location.position,
+          );
+          expect(along, closeTo(tripLength * (i + 1) / 25, 3));
+          expect(along, greaterThan(previous));
+          previous = along;
+        }
+        verify(() => goOffline(driver.id)).called(1);
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('a cancel during the pickup wait writes nothing more', () {
+      fakeAsync((async) {
+        drive();
+        async.elapse(const Duration(seconds: 17));
+        clearInteractions(publish);
+
+        status = RideStatus.cancelledByRider;
+        async.elapse(const Duration(seconds: 8));
+        async.elapse(const Duration(seconds: 40));
+
+        expect(writes, hasLength(2));
+        expect(
+          writes.any((write) => write.$2 == RideStatus.inProgress),
+          isFalse,
+        );
+        verifyNever(() => publish(any()));
+        verify(() => goOffline(driver.id)).called(1);
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('stopping during the pickup wait writes nothing and goes offline', () {
+      fakeAsync((async) {
+        drive();
+        async.elapse(const Duration(seconds: 17));
+        tripDriver.stop(ride.id);
+        async.elapse(const Duration(seconds: 40));
+
+        expect(writes, hasLength(2));
+        verify(() => goOffline(driver.id)).called(1);
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('a rejected start write takes the driver offline', () {
+      fakeAsync((async) {
+        drive(
+          onAdvance: (from, to) {
+            if (to == RideStatus.inProgress) {
+              throw const ServerException('Ride status changed');
+            }
+            return advance(from, to);
+          },
+        );
+        async.elapse(const Duration(seconds: 25));
+        verify(() => goOffline(driver.id)).called(1);
+        async.elapse(const Duration(seconds: 40));
+        expect(
+          writes.any((write) => write.$2 == RideStatus.completed),
+          isFalse,
+        );
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('a cancel mid-trip stops the ticks and goes offline', () {
+      fakeAsync((async) {
+        drive();
+        async.elapse(const Duration(seconds: 25));
+        async.elapse(const Duration(seconds: 5));
+        clearInteractions(publish);
+
+        status = RideStatus.cancelledByRider;
+        async.elapse(const Duration(seconds: 30));
+
+        verifyNever(() => publish(any()));
+        expect(writes.last, (RideStatus.driverArrived, RideStatus.inProgress));
+        verify(() => goOffline(driver.id)).called(1);
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('a route with one point drives a straight line to the drop-off', () {
+      final degenerate = RideModel.fromEntity(
+        Ride(
+          id: sampleRide.id,
+          riderId: sampleRide.riderId,
+          status: sampleRide.status,
+          pickup: sampleRide.pickup,
+          dropoff: sampleRide.dropoff,
+          rideType: sampleRide.rideType,
+          route: TripRoute(
+            distanceMeters: 0,
+            durationSeconds: 0,
+            points: [pickup],
+          ),
+          fare: sampleRide.fare,
+          paymentMethod: sampleRide.paymentMethod,
+          requestedAt: sampleRide.requestedAt,
+        ),
+      );
+      fakeAsync((async) {
+        tripDriver.drive(
+          ride: degenerate,
+          driver: driver,
+          advance: advance,
+          readStatus: () => status,
+        );
+        async.elapse(const Duration(seconds: 50));
+
+        expect(writes.last, (RideStatus.inProgress, RideStatus.completed));
+        expect(published().last.position, dropoff);
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('a failed completion write still ends the run offline', () {
+      fakeAsync((async) {
+        drive(
+          onAdvance: (from, to) {
+            if (to == RideStatus.completed) {
+              throw const ServerException('Ride status changed');
+            }
+            return advance(from, to);
+          },
+        );
+        async.elapse(const Duration(seconds: 50));
+        verify(() => goOffline(driver.id)).called(1);
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test('shorter waits and trips are honoured', () {
+      final quick = SimulatedTripDriver(
+        goOnline: goOnline,
+        goOffline: goOffline,
+        publishLocation: publish,
+        getRoute: getRoute,
+        logger: logger,
+        assignDelay: const Duration(seconds: 1),
+        approachDuration: const Duration(seconds: 1),
+        pickupWait: const Duration(seconds: 1),
+        tripDuration: const Duration(seconds: 2),
+      );
+      fakeAsync((async) {
+        quick.drive(
+          ride: ride,
+          driver: driver,
+          advance: advance,
+          readStatus: () => status,
+        );
+        async.elapse(const Duration(seconds: 5));
+        expect(writes.last, (RideStatus.inProgress, RideStatus.completed));
+      });
     });
   });
 }
