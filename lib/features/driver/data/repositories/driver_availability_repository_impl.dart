@@ -36,4 +36,10 @@ class DriverAvailabilityRepositoryImpl implements DriverAvailabilityRepository {
   @override
   Future<Result<void>> goOffline(String driverId) =>
       guard(() => _remote.setOffline(driverId), logger: _logger);
+
+  @override
+  Stream<Result<DriverLocation?>> watchLocation(String driverId) => guardStream(
+    () => _remote.watchDriver(driverId).map((model) => model?.toEntity()),
+    logger: _logger,
+  );
 }

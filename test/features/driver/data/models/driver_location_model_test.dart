@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/features/driver/data/models/driver_location_model.dart';
 
+import 'package:rydr/core/error/exceptions.dart';
+
 import '../../driver_fixtures.dart';
 
 void main() {
@@ -23,6 +25,26 @@ void main() {
 
   test('toEntity round-trips the location', () {
     expect(model.toEntity(), sampleDriverLocation);
+  });
+
+  test('fromMap round-trips toMap', () {
+    final parsed = DriverLocationModel.fromMap(sampleDriverId, model.toMap());
+    expect(parsed.toMap(), model.toMap());
+    expect(parsed.toEntity(), sampleDriverLocation);
+  });
+
+  test('fromMap rejects a malformed document', () {
+    expect(
+      () => DriverLocationModel.fromMap(sampleDriverId, {
+        ...model.toMap(),
+        'rideType': 'rocket',
+      }),
+      throwsA(isA<ServerException>()),
+    );
+    expect(
+      () => DriverLocationModel.fromMap(sampleDriverId, {'isOnline': true}),
+      throwsA(isA<ServerException>()),
+    );
   });
 
   test('toString hides the id and position', () {

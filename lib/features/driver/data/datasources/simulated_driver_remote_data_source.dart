@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/features/driver/data/datasources/driver_remote_data_source.dart';
@@ -14,10 +16,14 @@ class SimulatedDriverRemoteDataSource implements DriverRemoteDataSource {
 
   final Map<String, Map<String, Object?>> _docs = {};
 
+  /// The id of each driver document as it changes.
+  final StreamController<String> _changes = StreamController.broadcast();
+
   @override
   Future<void> setOnline(DriverLocationModel model) async {
     await Future<void>.delayed(latency);
     _docs[model.driverId] = model.toMap();
+    _changes.add(model.driverId);
   }
 
   @override
@@ -27,13 +33,45 @@ class SimulatedDriverRemoteDataSource implements DriverRemoteDataSource {
       throw const ServerException('Driver is offline');
     }
     _docs[model.driverId] = model.toMap();
+    _changes.add(model.driverId);
   }
 
   @override
   Future<void> setOffline(String driverId) async {
     await Future<void>.delayed(latency);
     final doc = _docs[driverId];
-    if (doc != null) _docs[driverId] = {...doc, 'isOnline': false};
+    if (doc == null) return;
+    _docs[driverId] = {...doc, 'isOnline': false};
+    _changes.add(driverId);
+  }
+
+  @override
+  Stream<DriverLocationModel?> watchDriver(String driverId) {
+    late final StreamController<DriverLocationModel?> controller;
+    StreamSubscription<String>? changes;
+
+    void emitCurrent() {
+      final doc = _docs[driverId];
+      try {
+        controller.add(
+          doc == null ? null : DriverLocationModel.fromMap(driverId, doc),
+        );
+      } on Object catch (e, st) {
+        controller.addError(e, st);
+      }
+    }
+
+    controller = StreamController<DriverLocationModel?>(
+      onListen: () {
+        // Listen for changes before reading, so none slips in between.
+        changes = _changes.stream
+            .where((changed) => changed == driverId)
+            .listen((_) => emitCurrent());
+        emitCurrent();
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return controller.stream;
   }
 
   @visibleForTesting

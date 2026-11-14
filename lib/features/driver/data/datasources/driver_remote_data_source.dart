@@ -8,4 +8,8 @@ abstract interface class DriverRemoteDataSource {
   Future<void> updateLocation(DriverLocationModel model);
 
   Future<void> setOffline(String driverId);
+
+  /// The driver's document on listen (null when none exists), then every
+  /// change to it.
+  Stream<DriverLocationModel?> watchDriver(String driverId);
 }
