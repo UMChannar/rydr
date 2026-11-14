@@ -288,6 +288,17 @@ class RideModel extends Equatable {
         : completedAtMs,
   );
 
+  /// Reads only the status of a stored document; null when it is absent or
+  /// not a known status.
+  static RideStatus? statusOfMap(Map<String, Object?> map) {
+    final stored = map['status'];
+    if (stored is! String) return null;
+    for (final MapEntry(:key, :value) in _storedStatuses.entries) {
+      if (value == stored) return key;
+    }
+    return null;
+  }
+
   static String _statusToStored(RideStatus status) => _storedStatuses[status]!;
 
   static RideStatus _statusFromStored(String stored) {

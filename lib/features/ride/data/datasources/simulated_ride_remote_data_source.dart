@@ -163,7 +163,7 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
 
   RideStatus? _statusOf(String id) {
     final doc = _docs[id];
-    return doc == null ? null : RideModel.fromMap(id, doc).status;
+    return doc == null ? null : RideModel.statusOfMap(doc);
   }
 
   @override

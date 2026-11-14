@@ -178,6 +178,16 @@ void main() {
     }
   });
 
+  test('statusOfMap reads just the status, null when absent or unknown', () {
+    expect(
+      RideModel.statusOfMap({'status': 'driver_arriving'}),
+      RideStatus.driverArriving,
+    );
+    expect(RideModel.statusOfMap({'status': 'teleporting'}), isNull);
+    expect(RideModel.statusOfMap({'status': 3}), isNull);
+    expect(RideModel.statusOfMap({}), isNull);
+  });
+
   test('toString leaks nothing but the status', () {
     expect(RideModel.fromEntity(sampleRide).toString(), 'RideModel(requested)');
     expect(sampleRide.toString(), 'Ride(requested)');
