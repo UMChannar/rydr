@@ -9,6 +9,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/features/booking/domain/entities/place.dart';
 
 import '../../ride_fixtures.dart';
 
@@ -206,6 +209,90 @@ void main() {
         driverId: 'driver-1',
       );
       expect(updated.driverId, 'driver-1');
+    });
+  });
+
+  group('watchOpenRequests', () {
+    final pickup = sampleRide.pickup.coordinates;
+
+    RideModel ride(
+      String id, {
+      RideType type = RideType.economy,
+      int atMs = 0,
+      Coordinates? at,
+    }) {
+      final base = RideModel.fromEntity(sampleRide);
+      return RideModel(
+        id: id,
+        riderId: base.riderId,
+        status: RideStatus.requested,
+        pickup: at == null
+            ? base.pickup
+            : Place(
+                id: 'far',
+                name: 'Far',
+                address: '',
+                coordinates: at,
+              ),
+        dropoff: base.dropoff,
+        rideType: type,
+        route: base.route,
+        fare: base.fare,
+        paymentMethod: base.paymentMethod,
+        requestedAtMs: atMs,
+      );
+    }
+
+    Future<List<List<RideModel>>> collect(
+      Future<void> Function() act, {
+      RideType type = RideType.economy,
+    }) async {
+      final emissions = <List<RideModel>>[];
+      final subscription = source
+          .watchOpenRequests(
+            center: pickup,
+            rideType: type,
+            radiusMeters: 1000,
+          )
+          .listen(emissions.add);
+      await pumpEventQueue();
+      await act();
+      await pumpEventQueue();
+      await subscription.cancel();
+      return emissions;
+    }
+
+    test(
+      'emits the requested rides of the type within the radius, oldest first',
+      () async {
+        final feed = await collect(() async {
+          await source.createRide(ride('late', atMs: 20));
+          await source.createRide(ride('early', atMs: 10));
+          await source.createRide(ride('bike', type: RideType.bike));
+          await source.createRide(
+            ride('far', at: const Coordinates(34.5, 74)),
+          );
+        });
+
+        expect(feed.first, isEmpty);
+        expect([for (final r in feed.last) r.id], ['early', 'late']);
+      },
+    );
+
+    test('a ride leaves the feed once it is accepted', () async {
+      await source.createRide(ride('a'));
+
+      final feed = await collect(() async {
+        await source.updateStatus(
+          'a',
+          from: RideStatus.requested,
+          to: RideStatus.accepted,
+          driverId: 'driver-1',
+        );
+      });
+
+      expect([for (final r in feed.first) r.id], ['a']);
+      expect(feed.last, isEmpty);
     });
   });
 }

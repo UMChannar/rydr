@@ -9,7 +9,12 @@ import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
 import 'package:rydr/features/ride/data/repositories/ride_repository_impl.dart';
+import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
+import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+
+import '../../../booking/booking_fixtures.dart';
+
 import 'package:uuid/uuid.dart';
 
 import '../../../../helpers/fake_clock.dart';
@@ -412,6 +417,44 @@ void main() {
 
     expect((results[0] as Ok<Ride?>).value, isNull);
     expect((results[1] as Ok<Ride?>).value, sampleRide);
+  });
+
+  group('watchOpenRequests', () {
+    const query = OpenRideRequestsQuery(
+      center: blueArea,
+      rideType: RideType.economy,
+      radiusMeters: 3000,
+    );
+
+    void stubFeed(Stream<List<RideModel>> feed) => when(
+      () => remote.watchOpenRequests(
+        center: blueArea,
+        rideType: RideType.economy,
+        radiusMeters: 3000,
+      ),
+    ).thenAnswer((_) => feed);
+
+    test('maps the documents to entities', () async {
+      stubFeed(
+        Stream.fromIterable([
+          <RideModel>[],
+          [model],
+        ]),
+      );
+
+      final results = await repository.watchOpenRequests(query).toList();
+
+      expect((results[0] as Ok<List<Ride>>).value, isEmpty);
+      expect((results[1] as Ok<List<Ride>>).value, [sampleRide]);
+    });
+
+    test('a stream error becomes a failure', () async {
+      stubFeed(Stream.error(const NetworkException()));
+
+      final result = await repository.watchOpenRequests(query).first;
+
+      expect((result as Err<List<Ride>>).failure, const NetworkFailure());
+    });
   });
 
   final cases = <Object, Failure>{

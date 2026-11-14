@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:rydr/core/error/exceptions.dart';
+import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/core/utils/geo_math.dart';
+import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
@@ -126,6 +129,44 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
         changes = _changes.stream
             .where((changed) => changed == id)
             .listen((_) => emitCurrent());
+        emitCurrent();
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return controller.stream;
+  }
+
+  @override
+  Stream<List<RideModel>> watchOpenRequests({
+    required Coordinates center,
+    required RideType rideType,
+    required double radiusMeters,
+  }) {
+    late final StreamController<List<RideModel>> controller;
+    StreamSubscription<String>? changes;
+
+    void emitCurrent() {
+      try {
+        final open = <RideModel>[];
+        for (final MapEntry(:key, :value) in _docs.entries) {
+          final ride = RideModel.fromMap(key, value);
+          if (ride.status == RideStatus.requested &&
+              ride.rideType == rideType &&
+              GeoMath.distanceMeters(center, ride.pickup.coordinates) <=
+                  radiusMeters) {
+            open.add(ride);
+          }
+        }
+        open.sort((a, b) => a.requestedAtMs.compareTo(b.requestedAtMs));
+        controller.add(open);
+      } on Object catch (e, st) {
+        controller.addError(e, st);
+      }
+    }
+
+    controller = StreamController<List<RideModel>>(
+      onListen: () {
+        changes = _changes.stream.listen((_) => emitCurrent());
         emitCurrent();
       },
       onCancel: () => changes?.cancel(),

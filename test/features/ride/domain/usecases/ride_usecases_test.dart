@@ -11,7 +11,12 @@ import 'package:rydr/core/error/result.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/repositories/ride_repository.dart';
 import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
+import 'package:rydr/features/ride/domain/usecases/watch_open_ride_requests.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_ride.dart';
+import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
+import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+
+import '../../../booking/booking_fixtures.dart';
 
 import '../../ride_fixtures.dart';
 
@@ -142,5 +147,32 @@ void main() {
     final result = await WatchRide(repository)(sampleRideId).first;
 
     expect((result as Ok<Ride?>).value, sampleRide);
+  });
+
+  group('WatchOpenRideRequests', () {
+    const query = OpenRideRequestsQuery(
+      center: blueArea,
+      rideType: RideType.economy,
+    );
+
+    test('follows the open requests of the query', () async {
+      when(
+        () => repository.watchOpenRequests(query),
+      ).thenAnswer((_) => Stream.value(Ok([sampleRide])));
+
+      final result = await WatchOpenRideRequests(repository)(query).first;
+
+      expect((result as Ok<List<Ride>>).value, [sampleRide]);
+    });
+
+    test('passes a failure through', () async {
+      when(
+        () => repository.watchOpenRequests(query),
+      ).thenAnswer((_) => Stream.value(const Err(NetworkFailure())));
+
+      final result = await WatchOpenRideRequests(repository)(query).first;
+
+      expect((result as Err<List<Ride>>).failure, const NetworkFailure());
+    });
   });
 }

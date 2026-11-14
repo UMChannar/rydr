@@ -10,6 +10,7 @@ import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_request.dart';
 import 'package:rydr/features/ride/domain/repositories/ride_repository.dart';
@@ -139,4 +140,17 @@ class RideRepositoryImpl implements RideRepository {
     () => _remote.watchRide(id).map((model) => model?.toEntity()),
     logger: _logger,
   );
+
+  @override
+  Stream<Result<List<Ride>>> watchOpenRequests(OpenRideRequestsQuery query) =>
+      guardStream(
+        () => _remote
+            .watchOpenRequests(
+              center: query.center,
+              rideType: query.rideType,
+              radiusMeters: query.radiusMeters,
+            )
+            .map((models) => [for (final m in models) m.toEntity()]),
+        logger: _logger,
+      );
 }
