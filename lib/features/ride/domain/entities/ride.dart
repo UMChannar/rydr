@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/booking/domain/entities/fare_breakdown.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
@@ -12,6 +13,7 @@ final class Ride extends Equatable {
     required this.id,
     required this.riderId,
     required this.status,
+    this.cancelReason,
     required this.pickup,
     required this.dropoff,
     required this.rideType,
@@ -26,6 +28,7 @@ final class Ride extends Equatable {
   /// The signed-in user who requested the ride.
   final String riderId;
   final RideStatus status;
+  final CancelReason? cancelReason;
   final Place pickup;
   final Place dropoff;
   final RideType rideType;
@@ -41,6 +44,7 @@ final class Ride extends Equatable {
     id,
     riderId,
     status,
+    cancelReason,
     pickup,
     dropoff,
     rideType,

@@ -1,3 +1,4 @@
+import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
@@ -8,6 +9,38 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import '../../ride_fixtures.dart';
 
 void main() {
+  const reasons = {
+    CancelReason.driverTooSlow: 'driver_too_slow',
+    CancelReason.plansChanged: 'plans_changed',
+    CancelReason.bookedByMistake: 'booked_by_mistake',
+    CancelReason.wrongPickup: 'wrong_pickup',
+    CancelReason.other: 'other',
+  };
+  for (final MapEntry(:key, :value) in reasons.entries) {
+    test('cancellation reason $value round trips', () {
+      final model = RideModel.fromEntity(sampleRide)
+          .withStatus(RideStatus.cancelledByRider, cancelReason: key);
+      expect(model.toMap()['cancelReason'], value);
+      final restored = RideModel.fromMap(model.id, model.toMap());
+      expect(restored, model);
+      expect(restored.toEntity().cancelReason, key);
+      expect(RideModel.fromEntity(restored.toEntity()), model);
+      expect(restored.toEntity(), isNot(sampleRide));
+    });
+  }
+  test('absent reason stays absent', () {
+    final model = RideModel.fromEntity(sampleRide);
+    expect(model.toMap().containsKey('cancelReason'), isFalse);
+    expect(RideModel.fromMap(model.id, model.toMap()).cancelReason, isNull);
+  });
+  test('unknown reason is rejected', () {
+    final map = RideModel.fromEntity(sampleRide).toMap()
+      ..['cancelReason'] = 'unknown';
+    expect(
+      () => RideModel.fromMap(sampleRideId, map),
+      throwsA(isA<ServerException>()),
+    );
+  });
   RideModel roundTrip(Ride ride) {
     final model = RideModel.fromEntity(ride);
     return RideModel.fromMap(model.id, model.toMap());
