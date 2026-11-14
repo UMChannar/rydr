@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:get_it/get_it.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
 import 'package:rydr/features/ride/domain/services/driver_matcher.dart';
@@ -5,6 +7,7 @@ import 'package:rydr/features/ride/domain/usecases/accept_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/expire_ride_request.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_request_factory.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/repositories/ride_repository_impl.dart';
 import 'package:rydr/features/ride/domain/repositories/ride_repository.dart';
@@ -25,7 +28,14 @@ void registerRideFeature(GetIt sl) {
       ),
     )
     ..registerLazySingleton<RideRemoteDataSource>(
-      () => SimulatedRideRemoteDataSource(dispatch: sl()),
+      () => SimulatedRideRemoteDataSource(
+        dispatch: sl(),
+        clock: sl(),
+        requestFactory: SimulatedRequestFactory(
+          random: Random(),
+          fareCalculator: sl(),
+        ),
+      ),
     )
     ..registerLazySingleton<RideRepository>(
       () => RideRepositoryImpl(

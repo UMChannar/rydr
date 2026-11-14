@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_request_factory.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/features/ride/domain/services/ride_timeouts.dart';
 
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
@@ -20,6 +23,11 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
     this.latency = const Duration(milliseconds: 600),
     this.dispatch,
     this.acceptDelay = const Duration(seconds: 5),
+    this.clock = const SystemClock(),
+    this.requestFactory,
+    this.firstRequestDelay = const Duration(seconds: 4),
+    this.requestInterval = const Duration(seconds: 20),
+    this.maxOpenGenerated = 3,
   });
 
   final Duration latency;
@@ -31,7 +39,27 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   /// How long after creation the simulated driver accepts.
   final Duration acceptDelay;
 
+  /// Stamps the generated requests.
+  final Clock clock;
+
+  /// Makes up rider requests while a driver watches the open requests; none
+  /// means the feed only shows rides created through [createRide].
+  final SimulatedRequestFactory? requestFactory;
+
+  /// How long after a driver starts watching the first request appears.
+  final Duration firstRequestDelay;
+
+  /// The gap between generated requests after the first.
+  final Duration requestInterval;
+
+  /// Generated requests still `requested` at once; a tick above it is skipped.
+  final int maxOpenGenerated;
+
   final Map<String, Map<String, Object?>> _docs = {};
+  final Set<String> _generatedIds = {};
+  var _generatedCount = 0;
+  Timer? _generator;
+  var _feedListeners = 0;
 
   /// The id of each ride as it changes.
   final StreamController<String> _changes = StreamController.broadcast();
@@ -168,9 +196,62 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
       onListen: () {
         changes = _changes.stream.listen((_) => emitCurrent());
         emitCurrent();
+        _feedListeners++;
+        _startGenerator(center, rideType);
       },
-      onCancel: () => changes?.cancel(),
+      onCancel: () {
+        if (--_feedListeners == 0) _stopGenerator();
+        return changes?.cancel();
+      },
     );
     return controller.stream;
+  }
+
+  void _startGenerator(Coordinates center, RideType rideType) {
+    if (requestFactory == null || _generator != null) return;
+    _generator = Timer(firstRequestDelay, () {
+      _generate(center, rideType);
+      _generator = Timer.periodic(
+        requestInterval,
+        (_) => _generate(center, rideType),
+      );
+    });
+  }
+
+  void _stopGenerator() {
+    _generator?.cancel();
+    _generator = null;
+  }
+
+  void _generate(Coordinates center, RideType rideType) {
+    final factory = requestFactory;
+    if (factory == null) return;
+    final open = _generatedIds.where(
+      (id) => RideModel.fromMap(id, _docs[id]!).status == RideStatus.requested,
+    );
+    if (open.length >= maxOpenGenerated) return;
+    final ride = factory.build(
+      id: 'sim-ride-${++_generatedCount}',
+      near: center,
+      rideType: rideType,
+      requestedAt: clock.now(),
+    );
+    _docs[ride.id] = ride.toMap();
+    _generatedIds.add(ride.id);
+    _changes.add(ride.id);
+    // Not tied to the feed: an unanswered request still expires.
+    Timer(RideTimeouts.driverSearch, () => _expire(ride.id));
+  }
+
+  void _expire(String id) {
+    try {
+      _compareAndSet(
+        id,
+        from: RideStatus.requested,
+        to: RideStatus.noDriverFound,
+      );
+    } on ServerException {
+      // A driver accepted it first.
+    }
   }
 }

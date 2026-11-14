@@ -13,6 +13,14 @@ import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 
+import 'package:rydr/core/utils/clock.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_request_factory.dart';
+import 'package:rydr/features/booking/domain/services/fare_calculator.dart';
+
+import 'dart:math';
+
+import '../../../../helpers/fake_clock.dart';
+import '../../../booking/booking_fixtures.dart' show blueArea;
 import '../../ride_fixtures.dart';
 
 class _MockDispatch extends Mock implements SimulatedDriverDispatch {}
@@ -293,6 +301,180 @@ void main() {
 
       expect([for (final r in feed.first) r.id], ['a']);
       expect(feed.last, isEmpty);
+    });
+  });
+
+  group('simulated requests', () {
+    final clock = FakeClock(DateTime.utc(2026, 11, 14, 9));
+    late SimulatedRideRemoteDataSource generating;
+    late List<List<RideModel>> feed;
+
+    SimulatedRideRemoteDataSource build({Clock? withClock}) =>
+        SimulatedRideRemoteDataSource(
+          latency: Duration.zero,
+          clock: withClock ?? clock,
+          requestFactory: SimulatedRequestFactory(
+            random: Random(1),
+            fareCalculator: const FareCalculator(),
+          ),
+        );
+
+    StreamSubscription<List<RideModel>> watch({
+      RideType type = RideType.economy,
+      double radius = 5000,
+    }) => generating
+        .watchOpenRequests(
+          center: blueArea,
+          rideType: type,
+          radiusMeters: radius,
+        )
+        .listen(feed.add);
+
+    setUp(() {
+      generating = build();
+      feed = [];
+    });
+
+    List<String> ids() => [for (final r in feed.last) r.id];
+
+    test('the first request appears after 4 s and the next after 24 s', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 3, milliseconds: 900));
+        expect(feed.last, isEmpty);
+        async.elapse(const Duration(milliseconds: 100));
+        expect(ids(), ['sim-ride-1']);
+        async.elapse(const Duration(seconds: 19, milliseconds: 900));
+        expect(ids(), ['sim-ride-1']);
+        async.elapse(const Duration(milliseconds: 100));
+        expect(ids(), ['sim-ride-1', 'sim-ride-2']);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('never holds more than three open generated requests', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 59));
+        expect(ids(), ['sim-ride-1', 'sim-ride-2', 'sim-ride-3']);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('a request expires to no driver found after 60 s', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 64));
+        expect(ids(), isNot(contains('sim-ride-1')));
+        RideModel? stored;
+        unawaited(generating.getRide('sim-ride-1').then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.noDriverFound);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('expiry still runs after the feed is cancelled', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 5));
+        unawaited(sub.cancel());
+        async.elapse(const Duration(seconds: 60));
+        RideModel? stored;
+        unawaited(generating.getRide('sim-ride-1').then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.noDriverFound);
+      });
+    });
+
+    test('cancelling the feed stops new requests', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 5));
+        unawaited(sub.cancel());
+        async.elapse(const Duration(minutes: 2));
+        RideModel? second;
+        unawaited(generating.getRide('sim-ride-2').then((r) => second = r));
+        async.elapse(Duration.zero);
+        expect(second, isNull);
+      });
+    });
+
+    test('only the requested type is generated', () {
+      fakeAsync((async) {
+        final sub = watch(type: RideType.bike);
+        async.elapse(const Duration(seconds: 5));
+        expect(feed.last.single.rideType, RideType.bike);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('a request outside the radius stays out of the feed', () {
+      fakeAsync((async) {
+        final sub = watch(radius: 100);
+        async.elapse(const Duration(seconds: 5));
+        expect(feed.last, isEmpty);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('requests are stamped with the clock', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 5));
+        expect(
+          feed.last.single.requestedAtMs,
+          clock.now().millisecondsSinceEpoch,
+        );
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('an accepted request leaves the feed and is not expired', () {
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 5));
+        unawaited(
+          generating.updateStatus(
+            'sim-ride-1',
+            from: RideStatus.requested,
+            to: RideStatus.accepted,
+            driverId: 'driver-1',
+          ),
+        );
+        async.elapse(const Duration(seconds: 61));
+        RideModel? stored;
+        unawaited(generating.getRide('sim-ride-1').then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.accepted);
+        expect(ids(), isNot(contains('sim-ride-1')));
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('the dispatch never accepts a generated request', () {
+      final dispatch = _MockDispatch();
+      fakeAsync((async) {
+        final source = SimulatedRideRemoteDataSource(
+          latency: Duration.zero,
+          dispatch: dispatch,
+          clock: clock,
+          requestFactory: SimulatedRequestFactory(
+            random: Random(1),
+            fareCalculator: const FareCalculator(),
+          ),
+        );
+        final sub = source
+            .watchOpenRequests(
+              center: blueArea,
+              rideType: RideType.economy,
+              radiusMeters: 5000,
+            )
+            .listen(feed.add);
+        async.elapse(const Duration(seconds: 30));
+        verifyNever(() => dispatch.pickDriver(any()));
+        unawaited(sub.cancel());
+      });
     });
   });
 }
