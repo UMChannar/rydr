@@ -101,7 +101,7 @@ class _RideTripStackState extends State<RideTripStack> {
                         builder: (context, arrival) => RideStatusBanner(
                           status: ride.status,
                           pickupName: pickupName,
-                          eta: arrival.$1,
+                          eta: arrival.$2 ? null : arrival.$1,
                           locationUnavailable: arrival.$2,
                         ),
                       ),

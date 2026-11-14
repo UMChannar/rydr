@@ -176,6 +176,8 @@ void main() {
 
     expect(find.text('Live location unavailable'), findsOneWidget);
     expect(find.byType(CarMarker), findsOneWidget);
+    expect(find.text('min'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Arriving in')), findsNothing);
   });
 
   testWidgets('the recenter button has a tooltip', (tester) async {
