@@ -42,6 +42,18 @@ abstract interface class RideRemoteDataSource {
     required RiderReviewModel review,
   });
 
+  /// The history rides [riderId] requested (completed or cancelled, see
+  /// [RideStatus.showsInHistory]), newest `requestedAt` first, at most [limit].
+  /// Firebase swap: `rides where riderId == X && status in [...] order by
+  /// requestedAt desc limit N`.
+  Future<List<RideModel>> fetchRiderHistory(String riderId, {int limit = 100});
+
+  /// The same for the rides [driverId] served; filters on `driverId`.
+  Future<List<RideModel>> fetchDriverHistory(
+    String driverId, {
+    int limit = 100,
+  });
+
   /// Emits the ride on listen and after every change to it, or null while the
   /// document does not exist.
   Stream<RideModel?> watchRide(String id);

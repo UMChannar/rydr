@@ -92,6 +92,6 @@ Future<void> configureDependencies({
   registerOnboardingFeature(sl);
   registerBookingFeature(sl, demoMode: Env.demoMode);
   registerRiderHomeFeature(sl);
-  registerRideFeature(sl);
+  registerRideFeature(sl, demoMode: Env.demoMode);
   registerDriverFeature(sl);
 }

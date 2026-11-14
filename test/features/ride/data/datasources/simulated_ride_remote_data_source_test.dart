@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/features/ride/data/datasources/already_rated_exception.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_history_seeder.dart';
+import 'package:uuid/uuid.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
@@ -27,6 +29,7 @@ import 'dart:math';
 import '../../../../helpers/fake_clock.dart';
 import '../../../booking/booking_fixtures.dart' show blueArea;
 import '../../ride_fixtures.dart';
+import '../../ride_history_fixtures.dart';
 
 class _MockDispatch extends Mock implements SimulatedDriverDispatch {}
 
@@ -982,6 +985,111 @@ void main() {
         expect(secondError, isA<AlreadyRatedException>());
         expect(slow.riderReviewFor(sampleRideId), riderReview.toMap());
       });
+    });
+  });
+
+  group('history', () {
+    SimulatedHistorySeeder seeder() => SimulatedHistorySeeder(
+      factory: SimulatedRequestFactory(
+        random: Random(1),
+        fareCalculator: const FareCalculator(),
+      ),
+      clock: FakeClock(DateTime.utc(2026, 11, 14, 12)),
+      random: Random(1),
+      newId: () => const Uuid().v4(),
+    );
+
+    RideModel ride(
+      String id, {
+      String riderId = sampleRiderId,
+      String? driverId = 'driver-1',
+      int requestedAtMs = 1000,
+      RideStatus status = RideStatus.completed,
+    }) => historyModel(
+      id: id,
+      riderId: riderId,
+      driverId: driverId,
+      requestedAtMs: requestedAtMs,
+      status: status,
+    );
+
+    test('a rider gets only their own finished and cancelled rides, newest '
+        'first', () async {
+      for (final r in [
+        ride('old', requestedAtMs: 100),
+        ride('new', requestedAtMs: 300),
+        ride(
+          'cancelled',
+          requestedAtMs: 200,
+          status: RideStatus.cancelledByRider,
+        ),
+        ride('active', status: RideStatus.inProgress),
+        ride('nobody', status: RideStatus.noDriverFound),
+        ride('requested', status: RideStatus.requested, driverId: null),
+        ride('other', riderId: 'someone-else'),
+      ]) {
+        await source.createRide(r);
+      }
+
+      final rides = await source.fetchRiderHistory(sampleRiderId);
+
+      expect(rides.map((r) => r.id), ['new', 'cancelled', 'old']);
+    });
+
+    test('a driver gets only the rides they served', () async {
+      await source.createRide(ride('mine', requestedAtMs: 1));
+      await source.createRide(ride('theirs', driverId: 'driver-2'));
+      await source.createRide(
+        ride('open', driverId: null, status: RideStatus.requested),
+      );
+
+      final rides = await source.fetchDriverHistory('driver-1');
+
+      expect(rides.map((r) => r.id), ['mine']);
+    });
+
+    test('the limit keeps the newest rides', () async {
+      for (var i = 0; i < 5; i++) {
+        await source.createRide(ride('r$i', requestedAtMs: i));
+      }
+
+      final rides = await source.fetchRiderHistory(sampleRiderId, limit: 2);
+
+      expect(rides.map((r) => r.id), ['r4', 'r3']);
+    });
+
+    test('without a seeder there is no history', () async {
+      expect(await source.fetchRiderHistory('anyone'), isEmpty);
+      expect(await source.fetchDriverHistory('anyone'), isEmpty);
+    });
+
+    test('a seeder fills a rider once, however often they fetch', () async {
+      final seeded = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        historySeeder: seeder(),
+      );
+
+      final first = await seeded.fetchRiderHistory('rider-1');
+      final second = await seeded.fetchRiderHistory('rider-1');
+
+      expect(first, hasLength(8));
+      expect(second, first);
+      expect(await seeded.fetchRiderHistory('rider-2'), hasLength(8));
+    });
+
+    test('a seeder fills a driver once and keeps riders apart', () async {
+      final seeded = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        historySeeder: seeder(),
+      );
+
+      final first = await seeded.fetchDriverHistory('driver-x');
+      final second = await seeded.fetchDriverHistory('driver-x');
+
+      expect(first, isNotEmpty);
+      expect(second, first);
+      expect(first.every((r) => r.driverId == 'driver-x'), isTrue);
+      expect(await seeded.fetchRiderHistory('driver-x'), hasLength(8));
     });
   });
 }

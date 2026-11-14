@@ -30,9 +30,17 @@ import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_trip_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/trip_actions_cubit.dart';
+import 'package:rydr/features/ride/data/datasources/rides_cache_local_data_source.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_history_seeder.dart';
+import 'package:rydr/features/ride/data/datasources/sqlite_rides_cache_local_data_source.dart';
+import 'package:rydr/features/ride/data/repositories/ride_history_repository_impl.dart';
+import 'package:rydr/features/ride/domain/repositories/ride_history_repository.dart';
+import 'package:rydr/features/ride/domain/usecases/watch_driver_trips.dart';
+import 'package:rydr/features/ride/domain/usecases/watch_rider_trips.dart';
+import 'package:rydr/features/ride/domain/usecases/watch_trip.dart';
 import 'package:uuid/uuid.dart';
 
-void registerRideFeature(GetIt sl) {
+void registerRideFeature(GetIt sl, {required bool demoMode}) {
   sl
     ..registerLazySingleton(() => const DriverMatcher())
     ..registerLazySingleton(() => const DriverPayoutCalculator())
@@ -53,17 +61,40 @@ void registerRideFeature(GetIt sl) {
       ),
       dispose: (tripDriver) => tripDriver.dispose(),
     )
-    ..registerLazySingleton<RideRemoteDataSource>(
-      () => SimulatedRideRemoteDataSource(
+    ..registerLazySingleton<RideRemoteDataSource>(() {
+      final requestFactory = SimulatedRequestFactory(
+        random: Random(),
+        fareCalculator: sl(),
+      );
+      return SimulatedRideRemoteDataSource(
         dispatch: sl(),
         tripDriver: sl(),
         clock: sl(),
-        requestFactory: SimulatedRequestFactory(
-          random: Random(),
-          fareCalculator: sl(),
-        ),
+        requestFactory: requestFactory,
+        // Demo mode only: otherwise the history screens show real empty states.
+        historySeeder: demoMode
+            ? SimulatedHistorySeeder(
+                factory: requestFactory,
+                clock: sl(),
+                random: Random(),
+                newId: () => const Uuid().v4(),
+              )
+            : null,
+      );
+    })
+    ..registerLazySingleton<RidesCacheLocalDataSource>(
+      () => SqliteRidesCacheLocalDataSource(sl(), sl(), sl()),
+    )
+    ..registerLazySingleton<RideHistoryRepository>(
+      () => RideHistoryRepositoryImpl(
+        remote: sl(),
+        local: sl(),
+        logger: sl(),
       ),
     )
+    ..registerLazySingleton(() => WatchRiderTrips(sl()))
+    ..registerLazySingleton(() => WatchDriverTrips(sl()))
+    ..registerLazySingleton(() => WatchTrip(sl()))
     ..registerLazySingleton<RideRepository>(
       () => RideRepositoryImpl(
         remote: sl(),

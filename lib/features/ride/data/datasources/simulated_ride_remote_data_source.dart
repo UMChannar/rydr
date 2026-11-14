@@ -8,6 +8,7 @@ import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_history_seeder.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_request_factory.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
@@ -37,6 +38,7 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
     this.requestInterval = const Duration(seconds: 20),
     this.maxOpenGenerated = 3,
     this.newId = _uuidV4,
+    this.historySeeder,
   });
 
   static String _uuidV4() => const Uuid().v4();
@@ -73,7 +75,13 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   /// Makes the id of each generated ride; a UUID v4 like every other ride.
   final String Function() newId;
 
+  /// Adds a made-up past for a user the first time their history is read; none
+  /// means the history only holds rides made through this store.
+  final SimulatedHistorySeeder? historySeeder;
+
   final Map<String, Map<String, Object?>> _docs = {};
+  final Set<String> _seededRiders = {};
+  final Set<String> _seededDrivers = {};
   final Set<String> _generatedIds = {};
 
   /// Stands in for `riderRatings/{rideId}`, which riders can never read.
@@ -211,6 +219,46 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   /// The stored rider review of ride [id], for tests; the app never reads it.
   @visibleForTesting
   Map<String, Object?>? riderReviewFor(String id) => _riderReviews[id];
+
+  @override
+  Future<List<RideModel>> fetchRiderHistory(
+    String riderId, {
+    int limit = 100,
+  }) async {
+    await Future<void>.delayed(latency);
+    if (_seededRiders.add(riderId)) {
+      _seed(historySeeder?.riderHistory(riderId));
+    }
+    return _history((ride) => ride.riderId == riderId, limit);
+  }
+
+  @override
+  Future<List<RideModel>> fetchDriverHistory(
+    String driverId, {
+    int limit = 100,
+  }) async {
+    await Future<void>.delayed(latency);
+    if (_seededDrivers.add(driverId)) {
+      _seed(historySeeder?.driverHistory(driverId));
+    }
+    return _history((ride) => ride.driverId == driverId, limit);
+  }
+
+  void _seed(List<RideModel>? rides) {
+    for (final ride in rides ?? const <RideModel>[]) {
+      _docs[ride.id] = ride.toMap();
+    }
+  }
+
+  List<RideModel> _history(bool Function(RideModel) owns, int limit) {
+    final rides =
+        [
+            for (final MapEntry(:key, :value) in _docs.entries)
+              RideModel.fromMap(key, value),
+          ].where((ride) => ride.status.showsInHistory && owns(ride)).toList()
+          ..sort((a, b) => b.requestedAtMs.compareTo(a.requestedAtMs));
+    return rides.take(limit).toList();
+  }
 
   RideStatus? _statusOf(String id) {
     final doc = _docs[id];
