@@ -15,6 +15,7 @@ import 'package:rydr/features/ride/domain/repositories/ride_repository.dart';
 import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_open_ride_requests.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_ride.dart';
+import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -61,5 +62,6 @@ void registerRideFeature(GetIt sl) {
     ..registerLazySingleton(() => CancelRide(sl()))
     ..registerLazySingleton(() => AcceptRide(sl()))
     ..registerLazySingleton(() => ExpireRideRequest(sl()))
-    ..registerFactory(() => RideBloc(sl(), sl(), sl(), sl(), sl()));
+    ..registerFactory(() => RideBloc(sl(), sl(), sl(), sl(), sl()))
+    ..registerFactory(() => DriverTrackingBloc(sl(), sl(), sl()));
 }
