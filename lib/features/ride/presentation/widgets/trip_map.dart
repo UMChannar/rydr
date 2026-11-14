@@ -85,6 +85,10 @@ class _TripMapState extends State<TripMap> {
       ..scheduleFrame();
   }
 
+  void _recenter() {
+    if (_ready) _fit();
+  }
+
   void _fit() => RideCamera.fit(
     _controller,
     [?widget.carPosition, widget.pickup],
@@ -178,16 +182,38 @@ class _TripMapState extends State<TripMap> {
             ),
             ValueListenableBuilder<double>(
               valueListenable: widget.bottomInset,
-              builder: (context, inset, _) => Positioned(
-                right: AppSpacing.lg,
-                bottom: inset + AppSizes.mapControl + AppSpacing.lg,
-                child: MapRoundButton(
-                  icon: Icons.my_location,
-                  iconColor: colors.location,
-                  tooltip: context.l10n.rideRecenterTooltip,
-                  onPressed: _fit,
-                ),
-              ),
+              builder: (context, inset, _) {
+                final visible =
+                    MediaQuery.paddingOf(context).top +
+                        widget.topInset +
+                        inset +
+                        2 * AppSizes.mapControl +
+                        AppSpacing.lg +
+                        AppSpacing.sm <=
+                    constraints.maxHeight;
+                return Positioned(
+                  right: AppSpacing.lg,
+                  bottom: inset + AppSizes.mapControl + AppSpacing.lg,
+                  child: AnimatedOpacity(
+                    opacity: visible ? 1 : 0,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    child: IgnorePointer(
+                      ignoring: !visible,
+                      child: ExcludeSemantics(
+                        excluding: !visible,
+                        child: MapRoundButton(
+                          icon: Icons.my_location,
+                          iconColor: colors.location,
+                          tooltip: context.l10n.rideRecenterTooltip,
+                          onPressed: _recenter,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         );

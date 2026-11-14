@@ -1011,7 +1011,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideDriverLoadingSemantics => 'Loading driver details';
 
   @override
-  String get rideRecenterTooltip => 'Show the route';
+  String get rideRecenterTooltip => 'Recenter map';
 
   @override
   String get rideLocationUnavailable => 'Live location unavailable';

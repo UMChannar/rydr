@@ -1785,10 +1785,10 @@ abstract class AppLocalizations {
   /// **'Loading driver details'**
   String get rideDriverLoadingSemantics;
 
-  /// Tooltip and screen reader label of the button that refits the trip map.
+  /// Tooltip and screen reader label of the button that recenters the trip map on the car and pickup.
   ///
   /// In en, this message translates to:
-  /// **'Show the route'**
+  /// **'Recenter map'**
   String get rideRecenterTooltip;
 
   /// Shown when the driver's live position cannot be read.

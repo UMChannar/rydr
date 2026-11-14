@@ -1374,9 +1374,9 @@
   "@rideDriverLoadingSemantics": {
     "description": "Screen reader label of the driver card skeleton."
   },
-  "rideRecenterTooltip": "Show the route",
+  "rideRecenterTooltip": "Recenter map",
   "@rideRecenterTooltip": {
-    "description": "Tooltip and screen reader label of the button that refits the trip map."
+    "description": "Tooltip and screen reader label of the button that recenters the trip map on the car and pickup."
   },
   "rideLocationUnavailable": "Live location unavailable",
   "@rideLocationUnavailable": {

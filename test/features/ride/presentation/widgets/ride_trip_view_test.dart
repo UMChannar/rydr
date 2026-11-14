@@ -83,6 +83,7 @@ void main() {
     WidgetTester tester, {
     bool dark = false,
     double textScale = 1,
+    Size size = const Size(360, 740),
   }) async {
     await tester.pumpLocalized(
       Scaffold(
@@ -94,6 +95,7 @@ void main() {
       ),
       dark: dark,
       textScale: textScale,
+      size: size,
     );
     await tester.pump();
     await tester.pump();
@@ -187,10 +189,27 @@ void main() {
       tester.getRect(find.byType(RideStatusBanner)).height,
       lessThan(150),
     );
-    expect(find.byTooltip('Show the route'), findsOneWidget);
-    await tester.tap(find.byTooltip('Show the route'));
+    expect(find.byTooltip('Recenter map'), findsOneWidget);
+    await tester.tap(find.byTooltip('Recenter map'));
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the recenter button hides when the sheet leaves no room', (
+    tester,
+  ) async {
+    await pump(tester, textScale: 1.3, size: const Size(360, 400));
+
+    final fade = find.ancestor(
+      of: find.byIcon(Icons.my_location),
+      matching: find.byType(AnimatedOpacity),
+    );
+    expect(tester.widget<AnimatedOpacity>(fade).opacity, 0);
+    final ignore = find.ancestor(
+      of: find.byIcon(Icons.my_location),
+      matching: find.byType(IgnorePointer),
+    );
+    expect(tester.widget<IgnorePointer>(ignore.first).ignoring, isTrue);
   });
 
   for (final dark in [false, true]) {
