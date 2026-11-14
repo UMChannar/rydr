@@ -36,7 +36,7 @@
 - [x] Searching screen: pulsing radar animation, cancel button
 - [x] Timeout after 60s → "No drivers found, try again"
 - [x] Driver assigned card: photo, name, rating, vehicle, plate, ETA
-- [ ] Live driver marker moving to pickup + updated ETA
+- [x] Live driver marker moving to pickup + updated ETA
 - [ ] Call (url_launcher `tel:`) and in-app chat buttons
 - [ ] Share trip (share sheet with ride summary text)
 - [x] Cancel ride (with reason list; cancellation fee after driver arrives, shown only)
@@ -111,6 +111,9 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 4. Rating + receipt → driver earnings screen
 
 ## Notes
+- 2026-11-14: Simulator timing in demo mode: accept 5 s after the request, set off 2 s after accepting, then the approach takes 15 s with a position published every 1 s (pickup wait and the trip itself come in the next slice). The ETA is a time-lapse: it is the approach route's real duration scaled by the share of the road left, so it counts down from a few minutes to 1 min in 15 s. The simulator stops on terminal statuses and checks after every await that it still owns the ride, so a rider cancel during the go-online wait or the approach writes nothing more and takes the driver offline.
+- 2026-11-14: Free waiting time is 3 minutes, display only: the arrived sheet counts down from `arrivedAt` and then says it is over; no fee is charged for waiting. For Firebase, `arrivedAt` is written with `serverTimestamp()` when the driver sets `driver_arrived`, so riders and drivers share one clock.
+- 2026-11-14: The rider computes its own approach route (driver's first position to the pickup) through `GetRoute`, one extra OSRM call per ride when DEMO_MODE is false. If it fails the map shows no approach and the ETA stays the straight-line estimate. The car marker jumps between updates; the tween between positions is deferred to Milestone 8.
 - 2026-11-14: The assigned driver's position has one source of truth: the driver store `drivers/{id}`, read through `WatchDriverLocation(driverId)`. Nothing is added to the ride doc. For Firebase, a rule lets the ride's rider read the assigned driver's location document.
 - 2026-11-14: The public driver card comes from a seeded directory (`DriverPublicProfile` via `GetDriverProfile`, six profiles for `sim-driver-1..6`); an unknown id or a failed lookup shows a "Your driver" fallback with no plate and Cancel still works. For Firebase: `users/{uid}` name/photoUrl/rating plus `drivers/{uid}` vehicle/rideType; the CNIC and licence number are never exposed to riders.
 - 2026-11-14: The simulated trip driver writes status through the data source's compare-and-set, which now also rejects any step `RideStateMachine` forbids. It puts the dispatch-matched driver online at the position the matcher saw, and goes offline again if the ride is cancelled before it sets off. The rider-home fleet is a separate simulation and is not merged with the assigned car; the ride page only shows the assigned car.
