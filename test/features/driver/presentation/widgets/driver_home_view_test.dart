@@ -11,7 +11,12 @@ import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_event.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_state.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_home_view.dart';
+import 'package:rydr/features/driver/presentation/widgets/incoming_request_sheet.dart';
+import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/domain/entities/user_profile.dart';
 import 'package:rydr/features/profile/presentation/bloc/user_profile_bloc.dart';
@@ -22,10 +27,15 @@ import 'package:rydr/features/rider_home/domain/entities/location_settings_targe
 import '../../../../helpers/fake_tile_provider.dart';
 import '../../../../helpers/pump_localized.dart';
 import '../../../profile/profile_fixtures.dart';
+import '../../../ride/ride_fixtures.dart';
 
 class _MockDriverBloc
     extends MockBloc<DriverAvailabilityEvent, DriverAvailabilityState>
     implements DriverAvailabilityBloc {}
+
+class _MockIncomingBloc
+    extends MockBloc<IncomingRequestEvent, IncomingRequestState>
+    implements IncomingRequestBloc {}
 
 class _MockProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
     implements UserProfileBloc {}
@@ -36,11 +46,13 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 void main() {
   const position = Coordinates(33.7, 73.05);
   late _MockDriverBloc driver;
+  late _MockIncomingBloc incoming;
   late _MockProfileBloc profile;
   late _MockAuthBloc auth;
 
   setUpAll(() {
     registerFallbackValue(const DriverOfflineRequested());
+    registerFallbackValue(const IncomingRequestsStopped());
   });
 
   void stubProfile(UserProfile value) => when(() => profile.state).thenReturn(
@@ -53,9 +65,11 @@ void main() {
 
   setUp(() {
     driver = _MockDriverBloc();
+    incoming = _MockIncomingBloc();
     profile = _MockProfileBloc();
     auth = _MockAuthBloc();
     when(() => driver.state).thenReturn(const DriverAvailabilityState());
+    when(() => incoming.state).thenReturn(const IncomingRequestState());
     when(() => auth.state).thenReturn(const AuthState());
     stubProfile(completeDriverProfile);
   });
@@ -70,6 +84,7 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<DriverAvailabilityBloc>.value(value: driver),
+          BlocProvider<IncomingRequestBloc>.value(value: incoming),
           BlocProvider<UserProfileBloc>.value(value: profile),
           BlocProvider<AuthBloc>.value(value: auth),
         ],
@@ -231,6 +246,157 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  group('incoming requests', () {
+    final withRequest = IncomingRequestState(
+      status: IncomingRequestStatus.watching,
+      driverId: 'uid-1',
+      query: const OpenRideRequestsQuery(
+        center: position,
+        rideType: RideType.economy,
+      ),
+      open: [sampleRide],
+      current: sampleRide,
+      secondsLeft: 15,
+    );
+
+    testWidgets('the sheet replaces the status sheet while a request is on '
+        'screen', (tester) async {
+      when(() => driver.state).thenReturn(online);
+      when(() => incoming.state).thenReturn(withRequest);
+      await pump(tester);
+
+      expect(find.byType(IncomingRequestSheet), findsOneWidget);
+      expect(find.text('Accept ride'), findsOneWidget);
+      expect(find.text('Go offline'), findsNothing);
+    });
+
+    testWidgets('the status sheet shows when no request is on screen', (
+      tester,
+    ) async {
+      when(() => driver.state).thenReturn(online);
+      await pump(tester);
+
+      expect(find.text('Accept ride'), findsNothing);
+      expect(find.text('Go offline'), findsOneWidget);
+    });
+
+    testWidgets('going online starts watching requests around the driver', (
+      tester,
+    ) async {
+      whenListen(
+        driver,
+        Stream.value(online),
+        initialState: const DriverAvailabilityState(
+          status: DriverAvailabilityStatus.goingOnline,
+          driverId: 'uid-1',
+          rideType: RideType.economy,
+        ),
+      );
+      await pump(tester);
+
+      verify(
+        () => incoming.add(
+          const IncomingRequestsWatched(
+            OpenRideRequestsQuery(
+              center: position,
+              rideType: RideType.economy,
+            ),
+            'uid-1',
+          ),
+        ),
+      ).called(1);
+    });
+
+    testWidgets('going offline stops watching', (tester) async {
+      whenListen(
+        driver,
+        Stream.value(const DriverAvailabilityState()),
+        initialState: online,
+      );
+      await pump(tester);
+
+      verify(() => incoming.add(const IncomingRequestsStopped())).called(1);
+    });
+
+    testWidgets('a trip accepted shows in the status header and a snackbar', (
+      tester,
+    ) async {
+      when(() => driver.state).thenReturn(online);
+      whenListen(
+        incoming,
+        Stream.value(const IncomingRequestState(acceptedRideId: 'a')),
+        initialState: const IncomingRequestState(),
+      );
+      await pump(tester);
+
+      expect(find.text('Trip accepted. Head to the pickup.'), findsOneWidget);
+      expect(find.text('Trip accepted'), findsOneWidget);
+    });
+
+    for (final notice in IncomingRequestNotice.values) {
+      testWidgets('the ${notice.name} notice shows a snackbar', (tester) async {
+        whenListen(
+          incoming,
+          Stream.value(
+            IncomingRequestState(notice: notice, noticeId: 1),
+          ),
+          initialState: const IncomingRequestState(),
+        );
+        await pump(tester);
+
+        expect(
+          find.text(
+            notice == IncomingRequestNotice.unavailable
+                ? 'That request is no longer available.'
+                : 'Request declined because time ran out.',
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    for (final dark in [false, true]) {
+      testWidgets('a request has no overflow at 360x640, 1.3 text, '
+          'dark=$dark', (tester) async {
+        when(() => driver.state).thenReturn(online);
+        when(() => incoming.state).thenReturn(withRequest);
+        await pump(
+          tester,
+          dark: dark,
+          textScale: 1.3,
+          size: const Size(360, 640),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Accept ride'), findsOneWidget);
+      });
+    }
+
+    for (final (name, state, failure) in const [
+      (
+        'an accept failure',
+        IncomingRequestState(actionFailure: NetworkFailure()),
+        NetworkFailure(),
+      ),
+      (
+        'a feed failure',
+        IncomingRequestState(failure: ServerFailure()),
+        ServerFailure(),
+      ),
+    ]) {
+      testWidgets('$name shows its message', (tester) async {
+        whenListen(
+          incoming,
+          Stream.value(state),
+          initialState: const IncomingRequestState(),
+        );
+        await pump(tester);
+
+        expect(find.text(failure.message), findsOneWidget);
+      });
+    }
   });
 
   for (final dark in [false, true]) {

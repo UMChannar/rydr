@@ -53,8 +53,8 @@
 
 ## 5. Driver App
 - [x] Online / Offline toggle (publishes location every ~5s while online)
-- [ ] Incoming request bottom sheet: pickup, drop-off, distance, fare, 15s countdown
-- [ ] Accept / Decline (auto-decline on timeout)
+- [x] Incoming request bottom sheet: pickup, drop-off, distance, fare, 15s countdown
+- [x] Accept / Decline (auto-decline on timeout)
 - [ ] Navigate to pickup (in-app route + "Open in Google Maps" button)
 - [ ] "Arrived" → "Start Trip" → "Complete Trip" actions
 - [ ] Collect cash confirmation screen
@@ -111,6 +111,9 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 4. Rating + receipt → driver earnings screen
 
 ## Notes
+- 2026-11-14: Incoming requests are broadcast and the first accept wins. Declining is driver-local: declined ids are remembered for the bloc's lifetime only, so a declined request can reappear after reopening the driver home. The simulated feed makes up requests while a driver watches: the first after 4 s, then every 20 s, at most 3 generated open at once, and each expires to `no_driver_found` 60 s after its `requestedAt`. Generated rides bypass `createRide`, so the Slice 1 dispatch never auto-accepts them.
+- 2026-11-14: Incoming request sheet deviates from `design/IncomingRequest`: no rider name/rating card (rides store no rider name), no fill-progress overlay on Accept, and the pickup line shows distance only (no ETA). After accept the driver stays online with "Trip accepted" and new requests pause until going offline (navigation to the pickup is Milestone 5). The open-requests query centre is the first fix when going online; it is not re-queried as the driver moves.
+- 2026-11-14: For the Firebase swap: open requests become `rides where status == 'requested' && rideType == X && pickup.geohash in ranges` with composite index `(status, rideType, pickup.geohash)`, distance filtered on the device, and accept via `runTransaction`. Rules let a driver change only `requested -> accepted` with `driverId == request.auth.uid`. `RideRemoteDataSource` also gets a DEMO_MODE switch, so the simulated request generator only runs in demo mode.
 - 2026-11-14: A failed status write is retried once. If the reread shows another writer moved the ride (for example the simulated accept winning against a rider cancel), `changeStatus` retries from the new status only when the transition is still allowed and `CancellationPolicy.feeFor` is equal for the old and new status, so a silent retry can never apply a fee the rider was not shown. A failed retry is mapped as before and never retried again.
 - 2026-11-14: Searching now has a reduced-motion-aware radar, cancellation reasons and a 60-second deadline measured from requestedAt. Back opens cancellation. Status changes dismiss an open sheet and discard stale selections; successful cancellation returns home with feedback. Retry creates the same trip with a new ride ID.
 - 2026-11-14: RideStateMachine validates repository transitions, and the simulated datasource uses compare-and-set writes. Failed updates reread status to distinguish races from transport failures. CancellationPolicy displays Rs 100 at driver_arrived only; nothing is charged. Cancellation is currently reachable during searching; the later driver/trip screens must expose it after assignment. The late-fee sheet is covered by widget tests.

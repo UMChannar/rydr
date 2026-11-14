@@ -1839,6 +1839,76 @@ abstract class AppLocalizations {
   /// **'Go online to start receiving trips'**
   String get driverStatusOfflineSubtitle;
 
+  /// Subtitle of the driver status header after the driver accepted a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip accepted'**
+  String get driverStatusTripAccepted;
+
+  /// Heading of the incoming ride request sheet, with the ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'New request · {rideType}'**
+  String incomingRequestTitle(String rideType);
+
+  /// How the rider pays and how long the requested trip is, for example 'Cash · 6.4 km · 18 min trip'.
+  ///
+  /// In en, this message translates to:
+  /// **'{payment} · {distance} · {duration} trip'**
+  String incomingRequestTripSummary(
+    String payment,
+    String distance,
+    String duration,
+  );
+
+  /// Label above the pickup place of a request, with how far it is from the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup · {distance} away'**
+  String incomingRequestPickupLabel(String distance);
+
+  /// Label above the drop-off place of an incoming request.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get incomingRequestDropoffLabel;
+
+  /// Screen reader label of the countdown ring of an incoming request.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 second left to respond} other{{seconds} seconds left to respond}}'**
+  String incomingRequestCountdownSemantics(int seconds);
+
+  /// Button that accepts the incoming ride request.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept ride'**
+  String get incomingRequestAccept;
+
+  /// Button that declines the incoming ride request.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get incomingRequestDecline;
+
+  /// Message after the driver accepted a ride request.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip accepted. Head to the pickup.'**
+  String get incomingRequestAcceptedSnackbar;
+
+  /// Message when another driver took the request or the rider cancelled it.
+  ///
+  /// In en, this message translates to:
+  /// **'That request is no longer available.'**
+  String get incomingRequestUnavailable;
+
+  /// Message when the countdown ended and the request was declined automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined because time ran out.'**
+  String get incomingRequestTimedOut;
+
   /// Button that puts the driver online.
   ///
   /// In en, this message translates to:

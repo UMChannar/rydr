@@ -9,15 +9,21 @@ import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_event.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_state.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_map.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_offline_veil.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_status_sheet.dart';
+import 'package:rydr/features/driver/presentation/widgets/incoming_request_scrim.dart';
+import 'package:rydr/features/driver/presentation/widgets/incoming_request_sheet.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_top_bar.dart';
 import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
 import 'package:rydr/features/rider_home/domain/entities/location_settings_target.dart';
+import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 
 /// The driver's home: the map, a veil while offline, the top bar and the
-/// status sheet with the online toggle.
+/// status sheet with the online toggle, which an incoming request replaces.
 class DriverHomeView extends StatefulWidget {
   const DriverHomeView({super.key, this.tileProvider});
 
@@ -80,10 +86,44 @@ class _DriverHomeViewState extends State<DriverHomeView> {
     );
   }
 
+  /// Follows the open requests while online and stops when offline.
+  void _syncRequests(DriverAvailabilityState state) {
+    final requests = context.read<IncomingRequestBloc>();
+    switch (state) {
+      case DriverAvailabilityState(
+        status: DriverAvailabilityStatus.online,
+        :final driverId?,
+        :final rideType?,
+        :final position?,
+      ):
+        requests.add(
+          IncomingRequestsWatched(
+            OpenRideRequestsQuery(center: position, rideType: rideType),
+            driverId,
+          ),
+        );
+      case DriverAvailabilityState(status: DriverAvailabilityStatus.offline):
+        requests.add(const IncomingRequestsStopped());
+      default:
+        break;
+    }
+  }
+
+  void _showNotice(IncomingRequestNotice notice) {
+    final l10n = context.l10n;
+    _showMessage(switch (notice) {
+      IncomingRequestNotice.unavailable => l10n.incomingRequestUnavailable,
+      IncomingRequestNotice.timedOut => l10n.incomingRequestTimedOut,
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isOffline = context.select<DriverAvailabilityBloc, bool>(
       (bloc) => !bloc.state.isOnline,
+    );
+    final hasRequest = context.select<IncomingRequestBloc, bool>(
+      (bloc) => bloc.state.current != null,
     );
     return MultiBlocListener(
       listeners: [
@@ -95,6 +135,37 @@ class _DriverHomeViewState extends State<DriverHomeView> {
               _showLocationProblem(state.locationProblem!),
         ),
         BlocListener<DriverAvailabilityBloc, DriverAvailabilityState>(
+          listenWhen: (previous, current) =>
+              previous.failure != current.failure && current.failure != null,
+          listener: (context, state) => _showMessage(state.failure!.message),
+        ),
+        BlocListener<DriverAvailabilityBloc, DriverAvailabilityState>(
+          listenWhen: (previous, current) =>
+              previous.status != current.status &&
+              (current.status == DriverAvailabilityStatus.online ||
+                  current.status == DriverAvailabilityStatus.offline),
+          listener: (context, state) => _syncRequests(state),
+        ),
+        BlocListener<IncomingRequestBloc, IncomingRequestState>(
+          listenWhen: (previous, current) =>
+              previous.acceptedRideId != current.acceptedRideId &&
+              current.acceptedRideId != null,
+          listener: (context, state) =>
+              _showMessage(context.l10n.incomingRequestAcceptedSnackbar),
+        ),
+        BlocListener<IncomingRequestBloc, IncomingRequestState>(
+          listenWhen: (previous, current) =>
+              previous.noticeId != current.noticeId && current.notice != null,
+          listener: (context, state) => _showNotice(state.notice!),
+        ),
+        BlocListener<IncomingRequestBloc, IncomingRequestState>(
+          listenWhen: (previous, current) =>
+              previous.actionFailure != current.actionFailure &&
+              current.actionFailure != null,
+          listener: (context, state) =>
+              _showMessage(state.actionFailure!.message),
+        ),
+        BlocListener<IncomingRequestBloc, IncomingRequestState>(
           listenWhen: (previous, current) =>
               previous.failure != current.failure && current.failure != null,
           listener: (context, state) => _showMessage(state.failure!.message),
@@ -115,6 +186,8 @@ class _DriverHomeViewState extends State<DriverHomeView> {
               bottomInset: _sheetInset,
             ),
             Positioned.fill(child: DriverOfflineVeil(visible: isOffline)),
+            if (hasRequest)
+              const Positioned.fill(child: IncomingRequestScrim()),
             const Positioned(
               top: 0,
               left: 0,
@@ -125,7 +198,9 @@ class _DriverHomeViewState extends State<DriverHomeView> {
               alignment: Alignment.bottomCenter,
               child: MeasureSize(
                 onChange: (size) => _sheetInset.value = size.height,
-                child: const DriverStatusSheet(),
+                child: hasRequest
+                    ? const IncomingRequestSheet()
+                    : const DriverStatusSheet(),
               ),
             ),
           ],

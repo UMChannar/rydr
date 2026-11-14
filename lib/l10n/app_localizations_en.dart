@@ -1026,6 +1026,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Go online to start receiving trips';
 
   @override
+  String get driverStatusTripAccepted => 'Trip accepted';
+
+  @override
+  String incomingRequestTitle(String rideType) {
+    return 'New request · $rideType';
+  }
+
+  @override
+  String incomingRequestTripSummary(
+    String payment,
+    String distance,
+    String duration,
+  ) {
+    return '$payment · $distance · $duration trip';
+  }
+
+  @override
+  String incomingRequestPickupLabel(String distance) {
+    return 'Pickup · $distance away';
+  }
+
+  @override
+  String get incomingRequestDropoffLabel => 'Drop-off';
+
+  @override
+  String incomingRequestCountdownSemantics(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds left to respond',
+      one: '1 second left to respond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incomingRequestAccept => 'Accept ride';
+
+  @override
+  String get incomingRequestDecline => 'Decline';
+
+  @override
+  String get incomingRequestAcceptedSnackbar =>
+      'Trip accepted. Head to the pickup.';
+
+  @override
+  String get incomingRequestUnavailable =>
+      'That request is no longer available.';
+
+  @override
+  String get incomingRequestTimedOut =>
+      'Request declined because time ran out.';
+
+  @override
   String get driverGoOnline => 'Go online';
 
   @override

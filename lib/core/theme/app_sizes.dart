@@ -103,4 +103,6 @@ abstract final class AppSizes {
   static const double driverMarkerIcon = 16;
   static const double driverStatusDot = 14;
   static const double driverStatusRing = 6;
+  static const double countdownRing = 64;
+  static const double countdownRingStroke = 5;
 }

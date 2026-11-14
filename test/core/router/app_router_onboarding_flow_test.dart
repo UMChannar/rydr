@@ -29,6 +29,9 @@ import 'package:rydr/features/auth/presentation/pages/phone_entry_page.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_event.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_state.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
 import 'package:rydr/features/driver/presentation/pages/driver_home_page.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -62,6 +65,10 @@ class _SilentTicker extends Ticker {
 class _MockDriverBloc
     extends MockBloc<DriverAvailabilityEvent, DriverAvailabilityState>
     implements DriverAvailabilityBloc {}
+
+class _MockIncomingBloc
+    extends MockBloc<IncomingRequestEvent, IncomingRequestState>
+    implements IncomingRequestBloc {}
 
 class _NoopCleaner implements UserDataCleaner {
   @override
@@ -140,6 +147,11 @@ void main() {
         ..registerFactory<DriverAvailabilityBloc>(() {
           final bloc = _MockDriverBloc();
           when(() => bloc.state).thenReturn(const DriverAvailabilityState());
+          return bloc;
+        })
+        ..registerFactory<IncomingRequestBloc>(() {
+          final bloc = _MockIncomingBloc();
+          when(() => bloc.state).thenReturn(const IncomingRequestState());
           return bloc;
         })
         ..registerLazySingleton<AuthRemoteDataSource>(

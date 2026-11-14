@@ -8,6 +8,7 @@ import 'package:rydr/features/driver/domain/usecases/go_offline.dart';
 import 'package:rydr/features/driver/domain/usecases/go_online.dart';
 import 'package:rydr/features/driver/domain/usecases/publish_driver_location.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
 
 void registerDriverFeature(GetIt sl) {
   sl
@@ -37,5 +38,6 @@ void registerDriverFeature(GetIt sl) {
         sl(),
         sl(),
       ),
-    );
+    )
+    ..registerFactory(() => IncomingRequestBloc(sl(), sl(), sl()));
 }

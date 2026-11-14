@@ -6,6 +6,7 @@ import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_state.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
 
 /// A status dot with the driver's state and what happens next.
 class DriverStatusHeader extends StatelessWidget {
@@ -19,10 +20,15 @@ class DriverStatusHeader extends StatelessWidget {
         .select<DriverAvailabilityBloc, DriverAvailabilityStatus>(
           (bloc) => bloc.state.status,
         );
+    final hasAccepted = context.select<IncomingRequestBloc, bool>(
+      (bloc) => bloc.state.acceptedRideId != null,
+    );
     final (title, subtitle) = switch (status) {
       DriverAvailabilityStatus.online => (
         l10n.driverStatusOnlineTitle,
-        l10n.driverStatusOnlineSubtitle,
+        hasAccepted
+            ? l10n.driverStatusTripAccepted
+            : l10n.driverStatusOnlineSubtitle,
       ),
       DriverAvailabilityStatus.offline => (
         l10n.driverStatusOfflineTitle,

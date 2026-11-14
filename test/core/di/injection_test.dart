@@ -21,6 +21,7 @@ import 'package:rydr/features/booking/domain/repositories/saved_places_repositor
 import 'package:rydr/features/booking/domain/usecases/get_ride_quote.dart';
 import 'package:rydr/features/driver/domain/repositories/driver_availability_repository.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
+import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
 import 'package:rydr/features/onboarding/presentation/bloc/onboarding_cubit.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_open_ride_requests.dart';
@@ -100,6 +101,13 @@ void main() {
     expect(
       sl<DriverAvailabilityBloc>(),
       isNot(same(sl<DriverAvailabilityBloc>())),
+    );
+  });
+
+  test('registers the incoming request bloc as a factory', () {
+    expect(
+      sl<IncomingRequestBloc>(),
+      isNot(same(sl<IncomingRequestBloc>())),
     );
   });
 

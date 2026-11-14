@@ -1385,6 +1385,76 @@
   "@driverStatusOfflineSubtitle": {
     "description": "Subtitle of the driver status header while offline."
   },
+  "driverStatusTripAccepted": "Trip accepted",
+  "@driverStatusTripAccepted": {
+    "description": "Subtitle of the driver status header after the driver accepted a request."
+  },
+  "incomingRequestTitle": "New request · {rideType}",
+  "@incomingRequestTitle": {
+    "description": "Heading of the incoming ride request sheet, with the ride type.",
+    "placeholders": {
+      "rideType": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestTripSummary": "{payment} · {distance} · {duration} trip",
+  "@incomingRequestTripSummary": {
+    "description": "How the rider pays and how long the requested trip is, for example 'Cash · 6.4 km · 18 min trip'.",
+    "placeholders": {
+      "payment": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestPickupLabel": "Pickup · {distance} away",
+  "@incomingRequestPickupLabel": {
+    "description": "Label above the pickup place of a request, with how far it is from the driver.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingRequestDropoffLabel": "Drop-off",
+  "@incomingRequestDropoffLabel": {
+    "description": "Label above the drop-off place of an incoming request."
+  },
+  "incomingRequestCountdownSemantics": "{seconds, plural, =1{1 second left to respond} other{{seconds} seconds left to respond}}",
+  "@incomingRequestCountdownSemantics": {
+    "description": "Screen reader label of the countdown ring of an incoming request.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingRequestAccept": "Accept ride",
+  "@incomingRequestAccept": {
+    "description": "Button that accepts the incoming ride request."
+  },
+  "incomingRequestDecline": "Decline",
+  "@incomingRequestDecline": {
+    "description": "Button that declines the incoming ride request."
+  },
+  "incomingRequestAcceptedSnackbar": "Trip accepted. Head to the pickup.",
+  "@incomingRequestAcceptedSnackbar": {
+    "description": "Message after the driver accepted a ride request."
+  },
+  "incomingRequestUnavailable": "That request is no longer available.",
+  "@incomingRequestUnavailable": {
+    "description": "Message when another driver took the request or the rider cancelled it."
+  },
+  "incomingRequestTimedOut": "Request declined because time ran out.",
+  "@incomingRequestTimedOut": {
+    "description": "Message when the countdown ended and the request was declined automatically."
+  },
   "driverGoOnline": "Go online",
   "@driverGoOnline": {
     "description": "Button that puts the driver online."
