@@ -57,9 +57,13 @@ class TripMap extends StatefulWidget {
   /// How much of the bottom edge the sheet covers.
   final ValueListenable<double> bottomInset;
 
-  /// How much of the top edge the banner covers.
+  /// How far down the map the banner's bottom edge sits.
   final double topInset;
   final TileProvider? tileProvider;
+
+  /// Test hook: told the padding of every camera fit.
+  @visibleForTesting
+  static ValueChanged<EdgeInsets>? fitObserver;
 
   @override
   State<TripMap> createState() => _TripMapState();
@@ -99,23 +103,27 @@ class _TripMapState extends State<TripMap> {
     if (_ready) _fit();
   }
 
-  void _fit() => RideCamera.fit(
-    _controller,
-    widget.fitRoute
-        ? [
-            ?widget.carPosition,
-            widget.pickup,
-            ?widget.dropoff,
-            ...?widget.route,
-          ]
-        : [?widget.carPosition, widget.pickup, ...?widget.approach],
-    RideCamera.padding(
+  void _fit() {
+    final padding = RideCamera.padding(
       mapHeight: _mapHeight,
       top: widget.topInset,
       bottom: widget.bottomInset.value,
-    ),
-    AppSizes.fitMaxZoom,
-  );
+    );
+    TripMap.fitObserver?.call(padding);
+    RideCamera.fit(
+      _controller,
+      widget.fitRoute
+          ? [
+              ?widget.carPosition,
+              widget.pickup,
+              ?widget.dropoff,
+              ...?widget.route,
+            ]
+          : [?widget.carPosition, widget.pickup, ...?widget.approach],
+      padding,
+      AppSizes.fitMaxZoom,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -203,8 +211,7 @@ class _TripMapState extends State<TripMap> {
               valueListenable: widget.bottomInset,
               builder: (context, inset, _) {
                 final visible =
-                    MediaQuery.paddingOf(context).top +
-                        widget.topInset +
+                    widget.topInset +
                         inset +
                         2 * AppSizes.mapControl +
                         AppSpacing.lg +

@@ -42,7 +42,7 @@ class RideTripStack extends StatefulWidget {
 class _RideTripStackState extends State<RideTripStack> {
   final ValueNotifier<double> _sheetInset = ValueNotifier<double>(0);
   double _bannerHeight = 0;
-  bool _sheetMeasured = false;
+  int _sheetBucket = 0;
 
   @override
   void dispose() {
@@ -53,13 +53,18 @@ class _RideTripStackState extends State<RideTripStack> {
   void _onSheetMeasured(Size size) {
     if (!mounted) return;
     _sheetInset.value = size.height;
-    if (!_sheetMeasured) setState(() => _sheetMeasured = true);
+    final bucket = _bucket(size.height);
+    if (bucket != _sheetBucket) setState(() => _sheetBucket = bucket);
   }
 
   void _onBannerMeasured(Size size) {
     if (!mounted) return;
-    setState(() => _bannerHeight = size.height + AppSpacing.md);
+    setState(() => _bannerHeight = size.height);
   }
+
+  /// Sizes in steps of a few pixels, so the camera refits when the sheet or
+  /// banner really changes and not on a rounding wobble.
+  static int _bucket(double height) => (height / 8).round() + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +72,9 @@ class _RideTripStackState extends State<RideTripStack> {
     final pickupName = ride.pickup.name.isEmpty
         ? context.l10n.placeSearchCurrentLocation
         : ride.pickup.name;
+    final bannerBottom = _bannerHeight > 0
+        ? MediaQuery.paddingOf(context).top + AppSpacing.md + _bannerHeight
+        : 0.0;
     return LayoutBuilder(
       builder: (context, constraints) => Stack(
         fit: StackFit.expand,
@@ -98,11 +106,11 @@ class _RideTripStackState extends State<RideTripStack> {
                   TripPhase.of(ride.status),
                   location != null,
                   drawn != null,
-                  _sheetMeasured,
-                  _bannerHeight > 0,
+                  _sheetBucket,
+                  _bucket(_bannerHeight),
                 ),
                 bottomInset: _sheetInset,
-                topInset: _bannerHeight,
+                topInset: bannerBottom,
                 tileProvider: widget.tileProvider,
               );
             },

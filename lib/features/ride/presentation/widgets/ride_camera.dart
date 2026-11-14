@@ -8,16 +8,17 @@ import 'package:rydr/core/utils/extensions/coordinates_lat_lng.dart';
 /// Camera moves for the trip map that keep the action in the part of the map
 /// the banner and the sheet leave free.
 abstract final class RideCamera {
-  /// Padding for the free band: [top] and [bottom] plus a margin. When they
-  /// would leave less than the minimum share of [mapHeight], both shrink in
-  /// proportion.
+  /// Padding for the free band: [top] (the banner's bottom edge) and [bottom]
+  /// (the sheet's height) plus a margin, and room on the right for the
+  /// recenter button. When top and bottom would leave less than the minimum
+  /// share of [mapHeight], both shrink in proportion.
   static EdgeInsets padding({
     required double mapHeight,
     required double top,
     required double bottom,
   }) {
     var topPad = top + AppSpacing.sm;
-    var bottomPad = bottom + AppSpacing.md;
+    var bottomPad = bottom + AppSpacing.lg;
     final limit = mapHeight * (1 - AppSizes.fitMinRouteShare);
     if (topPad + bottomPad > limit && topPad + bottomPad > 0) {
       final scale = limit / (topPad + bottomPad);
@@ -27,7 +28,7 @@ abstract final class RideCamera {
     return EdgeInsets.fromLTRB(
       AppSpacing.xxl,
       topPad,
-      AppSpacing.xxl,
+      AppSpacing.lg + AppSizes.mapControl + AppSpacing.sm,
       bottomPad,
     );
   }

@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/core/widgets/car_marker.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
@@ -18,7 +19,10 @@ import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
+import 'package:rydr/features/ride/presentation/widgets/driver_arrived_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_trip_view.dart';
+import 'package:rydr/features/ride/presentation/widgets/trip_in_progress_sheet.dart';
+import 'package:rydr/features/ride/presentation/widgets/trip_map.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_progress_bar.dart';
 
 import 'package:rydr/features/ride/presentation/widgets/ride_status_banner.dart';
@@ -333,6 +337,27 @@ void main() {
 
     expect(find.byType(PolylineLayer), findsNWidgets(2));
     expect(find.text('4'), findsOneWidget);
+  });
+
+  testWidgets('the camera fits to the sheet and banner of the new phase', (
+    tester,
+  ) async {
+    final fits = <EdgeInsets>[];
+    TripMap.fitObserver = fits.add;
+    addTearDown(() => TripMap.fitObserver = null);
+    await pump(tester, atRide: withStatus(RideStatus.driverArrived));
+    await tester.pump();
+    final arrivedSheet = tester.getSize(find.byType(DriverArrivedSheet)).height;
+
+    await pump(tester, atRide: withStatus(RideStatus.inProgress));
+    await tester.pump();
+    await tester.pump();
+
+    final sheet = tester.getSize(find.byType(TripInProgressSheet)).height;
+    final banner = tester.getRect(find.byType(RideStatusBanner));
+    expect(sheet, isNot(closeTo(arrivedSheet, 8)));
+    expect(fits.last.bottom, closeTo(sheet + AppSpacing.lg, 8));
+    expect(fits.last.top, closeTo(banner.bottom + AppSpacing.sm, 8));
   });
 
   testWidgets('at the pickup the arrived banner and sheet replace the rest', (
