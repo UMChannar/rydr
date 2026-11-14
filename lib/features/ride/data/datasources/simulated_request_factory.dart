@@ -65,12 +65,17 @@ class SimulatedRequestFactory {
     final distanceMeters =
         (GeoMath.distanceMeters(pickupAt, dropoffAt) * _roadFactor).round();
     final durationSeconds = (distanceMeters / _metersPerSecond).round();
+    final pickupName = _random.nextInt(_placeNames.length);
+    // Skip the pickup's entry so both ends never share a name.
+    final dropoffName =
+        (pickupName + 1 + _random.nextInt(_placeNames.length - 1)) %
+        _placeNames.length;
     return RideModel(
       id: id,
       riderId: 'sim-rider-${++_riders}',
       status: RideStatus.requested,
-      pickup: _place(pickupAt),
-      dropoff: _place(dropoffAt),
+      pickup: _place(pickupAt, pickupName),
+      dropoff: _place(dropoffAt, dropoffName),
       rideType: rideType,
       route: TripRoute(
         distanceMeters: distanceMeters,
@@ -90,8 +95,8 @@ class SimulatedRequestFactory {
   double _between(double min, double max) =>
       min + _random.nextDouble() * (max - min);
 
-  Place _place(Coordinates at) {
-    final (name, address) = _placeNames[_random.nextInt(_placeNames.length)];
+  Place _place(Coordinates at, int nameIndex) {
+    final (name, address) = _placeNames[nameIndex];
     return Place(
       id: Place.geoId(at),
       name: name,

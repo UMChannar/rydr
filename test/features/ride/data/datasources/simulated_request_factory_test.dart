@@ -84,4 +84,27 @@ void main() {
 
     expect(build(seeded()), build(seeded()));
   });
+
+  test('pickup and drop-off never share a place name', () {
+    final factory = SimulatedRequestFactory(
+      random: Random(3),
+      fareCalculator: const FareCalculator(),
+    );
+    final dropoffNames = <String>{};
+
+    for (var i = 0; i < 200; i++) {
+      final ride = factory.build(
+        id: 'r$i',
+        near: blueArea,
+        rideType: RideType.economy,
+        requestedAt: requestedAt,
+      );
+      expect(ride.pickup.name, isNot(ride.dropoff.name), reason: 'ride $i');
+      dropoffNames.add(ride.dropoff.name);
+    }
+
+    // Every seed name still turns up as a drop-off, so the skip does not
+    // shrink the pool.
+    expect(dropoffNames, hasLength(8));
+  });
 }
