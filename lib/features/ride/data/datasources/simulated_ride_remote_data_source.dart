@@ -10,6 +10,7 @@ import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_request_factory.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/services/ride_timeouts.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
@@ -28,7 +29,10 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
     this.firstRequestDelay = const Duration(seconds: 4),
     this.requestInterval = const Duration(seconds: 20),
     this.maxOpenGenerated = 3,
+    this.newId = _uuidV4,
   });
+
+  static String _uuidV4() => const Uuid().v4();
 
   final Duration latency;
 
@@ -55,9 +59,11 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
   /// Generated requests still `requested` at once; a tick above it is skipped.
   final int maxOpenGenerated;
 
+  /// Makes the id of each generated ride; a UUID v4 like every other ride.
+  final String Function() newId;
+
   final Map<String, Map<String, Object?>> _docs = {};
   final Set<String> _generatedIds = {};
-  var _generatedCount = 0;
   Timer? _generator;
   var _feedListeners = 0;
 
@@ -231,7 +237,7 @@ class SimulatedRideRemoteDataSource implements RideRemoteDataSource {
     );
     if (open.length >= maxOpenGenerated) return;
     final ride = factory.build(
-      id: 'sim-ride-${++_generatedCount}',
+      id: newId(),
       near: center,
       rideType: rideType,
       requestedAt: clock.now(),

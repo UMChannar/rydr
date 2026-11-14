@@ -309,10 +309,13 @@ void main() {
     late SimulatedRideRemoteDataSource generating;
     late List<List<RideModel>> feed;
 
+    var idCount = 0;
+
     SimulatedRideRemoteDataSource build({Clock? withClock}) =>
         SimulatedRideRemoteDataSource(
           latency: Duration.zero,
           clock: withClock ?? clock,
+          newId: () => 'sim-ride-${++idCount}',
           requestFactory: SimulatedRequestFactory(
             random: Random(1),
             fareCalculator: const FareCalculator(),
@@ -331,6 +334,7 @@ void main() {
         .listen(feed.add);
 
     setUp(() {
+      idCount = 0;
       generating = build();
       feed = [];
     });
@@ -357,6 +361,42 @@ void main() {
         final sub = watch();
         async.elapse(const Duration(seconds: 59));
         expect(ids(), ['sim-ride-1', 'sim-ride-2', 'sim-ride-3']);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('generated rides get UUID v4 ids by default', () {
+      fakeAsync((async) {
+        final source = SimulatedRideRemoteDataSource(
+          latency: Duration.zero,
+          clock: clock,
+          requestFactory: SimulatedRequestFactory(
+            random: Random(1),
+            fareCalculator: const FareCalculator(),
+          ),
+        );
+        final sub = source
+            .watchOpenRequests(
+              center: blueArea,
+              rideType: RideType.economy,
+              radiusMeters: 5000,
+            )
+            .listen(feed.add);
+        async.elapse(const Duration(seconds: 25));
+        final generated = [for (final r in feed.last) r.id];
+        expect(generated, hasLength(2));
+        expect(generated.toSet(), hasLength(2));
+        for (final id in generated) {
+          expect(
+            id,
+            matches(
+              RegExp(
+                r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-'
+                r'[0-9a-f]{12}$',
+              ),
+            ),
+          );
+        }
         unawaited(sub.cancel());
       });
     });
