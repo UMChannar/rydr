@@ -9,6 +9,7 @@ import 'package:rydr/core/usecase/usecase.dart';
 import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
+import 'package:rydr/features/driver/domain/services/driver_timeouts.dart';
 import 'package:rydr/features/driver/domain/services/location_publish_throttle.dart';
 import 'package:rydr/features/driver/domain/usecases/go_offline.dart';
 import 'package:rydr/features/driver/domain/usecases/go_online.dart';
@@ -234,9 +235,17 @@ class DriverAvailabilityBloc
 
   Future<Result<Coordinates>> _nextFix(
     StreamIterator<Result<Coordinates>> fixes,
-  ) async => await fixes.moveNext()
-      ? fixes.current
-      : const Err<Coordinates>(UnexpectedFailure());
+  ) async {
+    final hasFix = await fixes.moveNext().timeout(
+      DriverTimeouts.firstFix,
+      onTimeout: () => false,
+    );
+    return hasFix
+        ? fixes.current
+        : const Err<Coordinates>(
+            UnexpectedFailure("Couldn't get your location. Try again."),
+          );
+  }
 
   Stream<Result<Coordinates>> _remainingFixes(
     StreamIterator<Result<Coordinates>> fixes,

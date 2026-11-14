@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/error/failures.dart';
@@ -356,12 +357,47 @@ void main() {
       await goOnlineWithFix(bloc);
       positions.add(const Err(UnexpectedFailure()));
       await pumpEventQueue();
+      await fix(far, after: const Duration(seconds: 10));
     },
     expect: () => [
       state(DriverAvailabilityStatus.goingOnline),
       state(DriverAvailabilityStatus.online, position: origin),
+      state(DriverAvailabilityStatus.online, position: far),
     ],
+    verify: (_) {
+      final published = verify(() => publish(captureAny())).captured
+          .cast<DriverLocation>();
+      expect(published.map((l) => l.position), [far]);
+    },
   );
+
+  group('first fix timeout', () {
+    const noFix = UnexpectedFailure("Couldn't get your location. Try again.");
+
+    test('still going online just before 15 s', () {
+      fakeAsync((async) {
+        final bloc = build()..add(request);
+        async.elapse(const Duration(milliseconds: 14900));
+        expect(bloc.state.status, DriverAvailabilityStatus.goingOnline);
+        expect(positions.hasListener, isTrue);
+        unawaited(bloc.close());
+        async.elapse(const Duration(seconds: 1));
+      });
+    });
+
+    test('goes offline with a failure and releases the stream at 15 s', () {
+      fakeAsync((async) {
+        final bloc = build()..add(request);
+        async.elapse(const Duration(seconds: 15));
+        expect(bloc.state.status, DriverAvailabilityStatus.offline);
+        expect(bloc.state.failure, noFix);
+        expect(positions.hasListener, isFalse);
+        verifyNever(() => goOnline(any()));
+        unawaited(bloc.close());
+        async.flushMicrotasks();
+      });
+    });
+  });
 
   test('closing while online sends the driver offline', () async {
     final bloc = build();
