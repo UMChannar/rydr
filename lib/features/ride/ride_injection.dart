@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:get_it/get_it.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
 import 'package:rydr/features/ride/domain/services/driver_matcher.dart';
 import 'package:rydr/features/ride/domain/usecases/accept_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
@@ -27,9 +28,18 @@ void registerRideFeature(GetIt sl) {
         logger: sl(),
       ),
     )
+    ..registerLazySingleton(
+      () => SimulatedTripDriver(
+        goOnline: sl(),
+        goOffline: sl(),
+        logger: sl(),
+      ),
+      dispose: (tripDriver) => tripDriver.dispose(),
+    )
     ..registerLazySingleton<RideRemoteDataSource>(
       () => SimulatedRideRemoteDataSource(
         dispatch: sl(),
+        tripDriver: sl(),
         clock: sl(),
         requestFactory: SimulatedRequestFactory(
           random: Random(),

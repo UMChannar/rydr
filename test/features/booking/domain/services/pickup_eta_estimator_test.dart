@@ -72,4 +72,46 @@ void main() {
 
     expect(comfort, const Duration(minutes: 4));
   });
+
+  group('etaFor', () {
+    Duration etaOf(double meters, RideType type) => estimator.etaFor(
+      from: GeoMath.offset(pickup, meters, 90),
+      to: pickup,
+      type: type,
+    );
+
+    test('rounds up and floors at one minute, by ride type', () {
+      for (final (meters, type, minutes) in [
+        (0.0, RideType.economy, 1),
+        (1000.0, RideType.economy, 4),
+        (1030.0, RideType.economy, 5),
+        (2000.0, RideType.bike, 7),
+        (2000.0, RideType.economy, 8),
+        (1000.0, RideType.comfort, 4),
+      ]) {
+        expect(etaOf(meters, type), Duration(minutes: minutes));
+      }
+    });
+
+    test('agrees with estimate for the same distance', () {
+      final driver = NearbyDriver(
+        id: 'd',
+        position: GeoMath.offset(pickup, 1500, 90),
+        bearing: 0,
+        rideType: RideType.economy,
+      );
+      expect(
+        estimator.etaFor(
+          from: driver.position,
+          to: pickup,
+          type: RideType.economy,
+        ),
+        estimator.estimate(
+          pickup: pickup,
+          type: RideType.economy,
+          drivers: [driver],
+        ),
+      );
+    });
+  });
 }

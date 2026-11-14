@@ -7,6 +7,8 @@ import 'package:rydr/core/error/exceptions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
+import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
@@ -24,6 +26,15 @@ import '../../../booking/booking_fixtures.dart' show blueArea;
 import '../../ride_fixtures.dart';
 
 class _MockDispatch extends Mock implements SimulatedDriverDispatch {}
+
+class _MockTripDriver extends Mock implements SimulatedTripDriver {}
+
+const _matched = NearbyDriver(
+  id: 'driver-1',
+  position: Coordinates(33.7, 73.05),
+  bearing: 90,
+  rideType: RideType.economy,
+);
 
 void main() {
   late SimulatedRideRemoteDataSource source;
@@ -77,6 +88,27 @@ void main() {
     );
     expect(await source.getRide(sampleRideId), updated);
   });
+  test(
+    'a transition the state machine forbids throws and changes nothing',
+    () async {
+      await source.createRide(model);
+      await expectLater(
+        source.updateStatus(
+          sampleRideId,
+          from: RideStatus.requested,
+          to: RideStatus.inProgress,
+        ),
+        throwsA(
+          isA<ServerException>().having(
+            (e) => e.message,
+            'message',
+            'Invalid status change',
+          ),
+        ),
+      );
+      expect(await source.getRide(sampleRideId), model);
+    },
+  );
   test('updating a missing ride throws', () async {
     await expectLater(
       source.updateStatus(
@@ -127,7 +159,11 @@ void main() {
     late _MockDispatch dispatch;
     late SimulatedRideRemoteDataSource withDispatch;
 
-    setUpAll(() => registerFallbackValue(model));
+    setUpAll(() {
+      registerFallbackValue(model);
+      registerFallbackValue(_matched);
+      registerFallbackValue((RideStatus from, RideStatus to) => model);
+    });
 
     setUp(() {
       dispatch = _MockDispatch();
@@ -139,8 +175,7 @@ void main() {
     });
 
     test('accepts with the picked driver after the delay', () {
-      when(() => dispatch.pickDriver(any()))
-          .thenAnswer((_) async => 'driver-1');
+      when(() => dispatch.pickDriver(any())).thenAnswer((_) async => _matched);
       fakeAsync((async) {
         unawaited(withDispatch.createRide(model));
         async.elapse(const Duration(seconds: 4));
@@ -157,8 +192,7 @@ void main() {
     });
 
     test('a rider cancel before the delay makes the accept a no-op', () {
-      when(() => dispatch.pickDriver(any()))
-          .thenAnswer((_) async => 'driver-1');
+      when(() => dispatch.pickDriver(any())).thenAnswer((_) async => _matched);
       fakeAsync((async) {
         unawaited(withDispatch.createRide(model));
         async.elapse(Duration.zero);
@@ -177,6 +211,71 @@ void main() {
         async.elapse(Duration.zero);
         expect(stored?.status, RideStatus.cancelledByRider);
         expect(stored?.driverId, isNull);
+      });
+    });
+
+    test('the accepted ride starts the trip driver, which can advance it', () {
+      when(() => dispatch.pickDriver(any())).thenAnswer((_) async => _matched);
+      final tripDriver = _MockTripDriver();
+      final driving = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        dispatch: dispatch,
+        tripDriver: tripDriver,
+        acceptDelay: delay,
+      );
+      fakeAsync((async) {
+        unawaited(driving.createRide(model));
+        async.elapse(delay);
+        final captured = verify(
+          () => tripDriver.drive(
+            ride: captureAny(named: 'ride'),
+            driver: captureAny(named: 'driver'),
+            advance: captureAny(named: 'advance'),
+          ),
+        ).captured;
+        expect((captured[0] as RideModel).status, RideStatus.accepted);
+        expect(captured[1], _matched);
+        final advance =
+            captured[2] as RideModel Function(RideStatus, RideStatus);
+        expect(
+          advance(RideStatus.accepted, RideStatus.driverArriving).status,
+          RideStatus.driverArriving,
+        );
+        expect(
+          () => advance(RideStatus.accepted, RideStatus.driverArriving),
+          throwsA(isA<ServerException>()),
+        );
+      });
+    });
+
+    test('a cancelled ride does not start the trip driver', () {
+      when(() => dispatch.pickDriver(any())).thenAnswer((_) async => _matched);
+      final tripDriver = _MockTripDriver();
+      final driving = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        dispatch: dispatch,
+        tripDriver: tripDriver,
+        acceptDelay: delay,
+      );
+      fakeAsync((async) {
+        unawaited(driving.createRide(model));
+        async.elapse(Duration.zero);
+        unawaited(
+          driving.updateStatus(
+            sampleRideId,
+            from: RideStatus.requested,
+            to: RideStatus.cancelledByRider,
+            cancelReason: CancelReason.other,
+          ),
+        );
+        async.elapse(delay);
+        verifyNever(
+          () => tripDriver.drive(
+            ride: any(named: 'ride'),
+            driver: any(named: 'driver'),
+            advance: any(named: 'advance'),
+          ),
+        );
       });
     });
 
