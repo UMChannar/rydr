@@ -11,12 +11,13 @@ abstract interface class RideRemoteDataSource {
 
   /// Compares the stored status with [from] before writing; throws
   /// ServerException when missing or changed. Firebase swap: runTransaction
-  /// on `rides/{id}`.
+  /// on `rides/{id}`; it also sets `driverId` when one is given.
   Future<RideModel> updateStatus(
     String id, {
     required RideStatus from,
     required RideStatus to,
     CancelReason? cancelReason,
+    String? driverId,
   });
 
   /// Emits the ride on listen and after every change to it, or null while the

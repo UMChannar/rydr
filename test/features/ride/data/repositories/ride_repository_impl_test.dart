@@ -59,6 +59,7 @@ void main() {
         from: any(named: 'from'),
         to: any(named: 'to'),
         cancelReason: any(named: 'cancelReason'),
+        driverId: any(named: 'driverId'),
       ),
     );
 
@@ -109,9 +110,53 @@ void main() {
         sampleRideId,
         RideStatus.accepted,
         reason: CancelReason.other,
+        driverId: 'driver-1',
       );
       expect((result as Err<Ride>).failure, isA<ValidationFailure>());
       verifyNoUpdate();
+    });
+    test('accepting without a driver fails without writing', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => model);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.accepted,
+      );
+      expect(
+        (result as Err<Ride>).failure,
+        const ValidationFailure('An accepted ride needs a driver.'),
+      );
+      verifyNoUpdate();
+    });
+    test('a driver on a non accepted status fails without writing', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => model);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.cancelledByRider,
+        driverId: 'driver-1',
+      );
+      expect((result as Err<Ride>).failure, isA<ValidationFailure>());
+      verifyNoUpdate();
+    });
+    test('accepting forwards the driver to the remote', () async {
+      final updated = model.withStatus(
+        RideStatus.accepted,
+        driverId: 'driver-1',
+      );
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => model);
+      when(
+        () => remote.updateStatus(
+          sampleRideId,
+          from: RideStatus.requested,
+          to: RideStatus.accepted,
+          driverId: 'driver-1',
+        ),
+      ).thenAnswer((_) async => updated);
+      final result = await repository.changeStatus(
+        sampleRideId,
+        RideStatus.accepted,
+        driverId: 'driver-1',
+      );
+      expect((result as Ok<Ride>).value.driverId, 'driver-1');
     });
     test('missing ride becomes ServerFailure', () async {
       when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => null);
@@ -146,11 +191,13 @@ void main() {
               sampleRideId,
               from: RideStatus.requested,
               to: RideStatus.accepted,
+              driverId: 'driver-1',
             ),
           ).thenThrow(error);
           final result = await repository.changeStatus(
             sampleRideId,
             RideStatus.accepted,
+            driverId: 'driver-1',
           );
           expect((result as Err<Ride>).failure, failure);
           verify(() => remote.getRide(sampleRideId)).called(2);
@@ -204,12 +251,14 @@ void main() {
               sampleRideId,
               from: RideStatus.requested,
               to: RideStatus.accepted,
+              driverId: 'driver-1',
             ),
           ).thenThrow(error);
 
           final result = await repository.changeStatus(
             sampleRideId,
             RideStatus.accepted,
+            driverId: 'driver-1',
           );
 
           expect((result as Err<Ride>).failure, failure);

@@ -1,11 +1,18 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
 
 import '../../ride_fixtures.dart';
+
+class _MockDispatch extends Mock implements SimulatedDriverDispatch {}
 
 void main() {
   late SimulatedRideRemoteDataSource source;
@@ -102,5 +109,101 @@ void main() {
 
     expect(emissions, [null]);
     await subscription.cancel();
+  });
+
+  group('simulated driver acceptance', () {
+    const delay = Duration(seconds: 5);
+    late _MockDispatch dispatch;
+    late SimulatedRideRemoteDataSource withDispatch;
+
+    setUpAll(() => registerFallbackValue(model));
+
+    setUp(() {
+      dispatch = _MockDispatch();
+      withDispatch = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        dispatch: dispatch,
+        acceptDelay: delay,
+      );
+    });
+
+    test('accepts with the picked driver after the delay', () {
+      when(() => dispatch.pickDriver(any()))
+          .thenAnswer((_) async => 'driver-1');
+      fakeAsync((async) {
+        unawaited(withDispatch.createRide(model));
+        async.elapse(const Duration(seconds: 4));
+        RideModel? stored;
+        unawaited(withDispatch.getRide(sampleRideId).then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.requested);
+        async.elapse(const Duration(seconds: 1));
+        unawaited(withDispatch.getRide(sampleRideId).then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.accepted);
+        expect(stored?.driverId, 'driver-1');
+      });
+    });
+
+    test('a rider cancel before the delay makes the accept a no-op', () {
+      when(() => dispatch.pickDriver(any()))
+          .thenAnswer((_) async => 'driver-1');
+      fakeAsync((async) {
+        unawaited(withDispatch.createRide(model));
+        async.elapse(Duration.zero);
+        unawaited(
+          withDispatch.updateStatus(
+            sampleRideId,
+            from: RideStatus.requested,
+            to: RideStatus.cancelledByRider,
+            cancelReason: CancelReason.other,
+          ),
+        );
+        async.elapse(delay);
+        RideModel? stored;
+        unawaited(withDispatch.getRide(sampleRideId).then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.cancelledByRider);
+        expect(stored?.driverId, isNull);
+      });
+    });
+
+    test('no driver picked leaves the ride requested', () {
+      when(() => dispatch.pickDriver(any())).thenAnswer((_) async => null);
+      fakeAsync((async) {
+        unawaited(withDispatch.createRide(model));
+        async.elapse(delay);
+        RideModel? stored;
+        unawaited(withDispatch.getRide(sampleRideId).then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.requested);
+      });
+    });
+
+    test('without a dispatch the ride stays requested', () {
+      fakeAsync((async) {
+        final plain = SimulatedRideRemoteDataSource(
+          latency: Duration.zero,
+          acceptDelay: delay,
+        );
+        unawaited(plain.createRide(model));
+        async.elapse(delay);
+        RideModel? stored;
+        unawaited(plain.getRide(sampleRideId).then((r) => stored = r));
+        async.elapse(Duration.zero);
+        expect(stored?.status, RideStatus.requested);
+      });
+    });
+
+    test('updateStatus sets the driver', () async {
+      await source.createRide(model);
+      final updated = await source.updateStatus(
+        sampleRideId,
+        from: RideStatus.requested,
+        to: RideStatus.accepted,
+        driverId: 'driver-1',
+      );
+      expect(updated.driverId, 'driver-1');
+    });
   });
 }

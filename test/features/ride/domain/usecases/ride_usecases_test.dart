@@ -1,5 +1,7 @@
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/features/ride/domain/usecases/accept_ride.dart';
+import 'package:rydr/features/ride/domain/usecases/accept_ride_params.dart';
 import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/expire_ride_request.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +83,32 @@ void main() {
         ),
       );
       expect(params.toString(), 'CancelRideParams(redacted)');
+    });
+  });
+
+  group('AcceptRide', () {
+    for (final failure in [false, true]) {
+      test('forwards the driver and result (failure: $failure)', () async {
+        final Result<Ride> expected = failure
+            ? const Err(NetworkFailure())
+            : Ok(sampleRide);
+        when(
+          () => repository.changeStatus(
+            sampleRideId,
+            RideStatus.accepted,
+            driverId: 'driver-1',
+          ),
+        ).thenAnswer((_) async => expected);
+        final result = await AcceptRide(repository)(
+          const AcceptRideParams(rideId: sampleRideId, driverId: 'driver-1'),
+        );
+        expect(result, same(expected));
+      });
+    }
+    test('parameters compare by value and stay redacted', () {
+      const params = AcceptRideParams(rideId: 'r', driverId: 'd');
+      expect(params, const AcceptRideParams(rideId: 'r', driverId: 'd'));
+      expect(params.toString(), 'AcceptRideParams(redacted)');
     });
   });
 

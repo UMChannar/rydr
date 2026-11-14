@@ -44,6 +44,7 @@ class RideRepositoryImpl implements RideRepository {
     String rideId,
     RideStatus to, {
     CancelReason? reason,
+    String? driverId,
   }) async {
     try {
       final current = await _remote.getRide(rideId);
@@ -53,6 +54,11 @@ class RideRepositoryImpl implements RideRepository {
           to != RideStatus.cancelledByDriver) {
         return const Err(
           ValidationFailure('A cancellation reason requires a cancelled ride.'),
+        );
+      }
+      if ((to == RideStatus.accepted) != (driverId != null)) {
+        return const Err(
+          ValidationFailure('An accepted ride needs a driver.'),
         );
       }
       if (!RideStateMachine.canTransition(current.status, to)) {
@@ -66,6 +72,7 @@ class RideRepositoryImpl implements RideRepository {
           from: current.status,
           to: to,
           cancelReason: reason,
+          driverId: driverId,
         );
         return Ok(updated.toEntity());
       } on Object catch (error, stackTrace) {

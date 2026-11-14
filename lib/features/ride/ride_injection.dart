@@ -1,4 +1,7 @@
 import 'package:get_it/get_it.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
+import 'package:rydr/features/ride/domain/services/driver_matcher.dart';
+import 'package:rydr/features/ride/domain/usecases/accept_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/cancel_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/expire_ride_request.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
@@ -12,8 +15,16 @@ import 'package:uuid/uuid.dart';
 
 void registerRideFeature(GetIt sl) {
   sl
+    ..registerLazySingleton(() => const DriverMatcher())
+    ..registerLazySingleton(
+      () => SimulatedDriverDispatch(
+        watchNearbyDrivers: sl(),
+        matcher: sl(),
+        logger: sl(),
+      ),
+    )
     ..registerLazySingleton<RideRemoteDataSource>(
-      SimulatedRideRemoteDataSource.new,
+      () => SimulatedRideRemoteDataSource(dispatch: sl()),
     )
     ..registerLazySingleton<RideRepository>(
       () => RideRepositoryImpl(
@@ -26,6 +37,7 @@ void registerRideFeature(GetIt sl) {
     ..registerLazySingleton(() => RequestRide(sl()))
     ..registerLazySingleton(() => WatchRide(sl()))
     ..registerLazySingleton(() => CancelRide(sl()))
+    ..registerLazySingleton(() => AcceptRide(sl()))
     ..registerLazySingleton(() => ExpireRideRequest(sl()))
     ..registerFactory(() => RideBloc(sl(), sl(), sl(), sl(), sl()));
 }

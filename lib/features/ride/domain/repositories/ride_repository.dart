@@ -10,11 +10,13 @@ abstract interface class RideRepository {
   Future<Result<Ride>> requestRide(RideRequest request);
 
   /// Validates the lifecycle move and atomically updates the current status.
-  /// A reason is accepted only for rider or driver cancellations.
+  /// A reason is accepted only for rider or driver cancellations, and a
+  /// [driverId] only (and always) when moving to `accepted`.
   Future<Result<Ride>> changeStatus(
     String rideId,
     RideStatus to, {
     CancelReason? reason,
+    String? driverId,
   });
 
   /// Emits the ride on listen and after every change, or null while no ride
