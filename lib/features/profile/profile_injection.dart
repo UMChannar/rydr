@@ -32,7 +32,9 @@ void registerProfileFeature(GetIt sl) {
     )
     ..registerLazySingleton<DriverDirectoryRemoteDataSource>(
       () => SimulatedDriverDirectoryRemoteDataSource(
-        phone: Env.demoDriverPhone.isEmpty ? null : Env.demoDriverPhone,
+        phone: Env.demoDriverPhone.trim().isEmpty
+            ? null
+            : Env.demoDriverPhone.trim(),
       ),
     )
     ..registerLazySingleton<DriverDirectoryRepository>(

@@ -54,6 +54,17 @@ void main() {
     expect(node, isSemantics(isButton: true, hasEnabledState: true));
   });
 
+  testWidgets('Call is disabled with a tooltip when the phone is blank', (
+    tester,
+  ) async {
+    await pump(tester, phone: '   ');
+
+    expect(find.byTooltip('Phone number unavailable'), findsOneWidget);
+    await tester.tap(find.text('Call'));
+    await tester.pump();
+    verifyNever(() => cubit.call(any()));
+  });
+
   testWidgets('Call dials the number through the cubit', (tester) async {
     await pump(tester);
 

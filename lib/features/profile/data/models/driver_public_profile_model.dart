@@ -46,12 +46,13 @@ class DriverPublicProfileModel {
         (phone != null && phone is! String)) {
       throw const ServerException('Malformed driver profile');
     }
+    final trimmedPhone = (phone as String?)?.trim();
     return DriverPublicProfileModel(
       id: id,
       name: name,
       photoUrl: photoUrl as String?,
       rating: (rating as num?)?.toDouble(),
-      phone: phone as String?,
+      phone: trimmedPhone == null || trimmedPhone.isEmpty ? null : trimmedPhone,
       rideType: rideType,
       vehicle: vehicle,
     );

@@ -31,6 +31,21 @@ void main() {
     expect(parsed.phone, isNull);
   });
 
+  test('fromMap treats a blank phone as no phone and trims the rest', () {
+    for (final blank in ['', '   ']) {
+      final parsed = DriverPublicProfileModel.fromMap('d', {
+        ...model.toMap(),
+        'phone': blank,
+      });
+      expect(parsed.phone, isNull);
+    }
+    final padded = DriverPublicProfileModel.fromMap('d', {
+      ...model.toMap(),
+      'phone': ' +920000000000 ',
+    });
+    expect(padded.phone, '+920000000000');
+  });
+
   test('fromMap rejects malformed documents', () {
     for (final bad in <Map<String, Object?>>[
       {...model.toMap(), 'name': 3},

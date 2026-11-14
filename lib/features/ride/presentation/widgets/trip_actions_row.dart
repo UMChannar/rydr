@@ -26,7 +26,7 @@ class TripActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<TripActionsCubit>();
-    final number = phone;
+    final number = phone?.trim().isEmpty ?? true ? null : phone;
     final text = shareText;
     return IntrinsicHeight(
       child: Row(
