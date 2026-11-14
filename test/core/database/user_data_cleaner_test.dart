@@ -45,6 +45,26 @@ void main() {
       'longitude': 2.0,
       'last_used_at': 0,
     });
+    await db.insert(DbTables.ridesCache, {
+      'id': 'ride',
+      'rider_id': 'u',
+      'status': 'completed',
+      'ride_type': 'economy',
+      'pickup': '{}',
+      'dropoff': '{}',
+      'route': '{}',
+      'base_fare': 0,
+      'distance_charge': 0,
+      'time_charge': 0,
+      'subtotal': 0,
+      'minimum_applied': 0,
+      'fare': 0,
+      'discount': 0,
+      'fare_total': 0,
+      'payment_method': '{}',
+      'requested_at': 0,
+      'cached_at': 0,
+    });
     final changes = <String>[];
     final sub = notifier.changes.listen(changes.add);
 
@@ -54,6 +74,7 @@ void main() {
 
     expect(await db.query(DbTables.savedPlaces), isEmpty);
     expect(await db.query(DbTables.recentSearches), isEmpty);
+    expect(await db.query(DbTables.ridesCache), isEmpty);
     expect(changes, DbTables.userScoped);
   });
 

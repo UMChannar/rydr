@@ -5,7 +5,6 @@ abstract final class DbTables {
   static const ridesCache = 'rides_cache';
   static const fareConfig = 'fare_config';
 
-  /// Tables holding one user's data. They have no uid column, so they are all
-  /// cleared on sign-out.
-  static const userScoped = [savedPlaces, recentSearches];
+  /// Tables holding one user's data. They are all cleared on sign-out.
+  static const userScoped = [savedPlaces, recentSearches, ridesCache];
 }
