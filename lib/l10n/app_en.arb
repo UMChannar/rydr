@@ -1749,5 +1749,142 @@
   "rideDirectionsFailed": "Couldn't open maps",
   "@rideDirectionsFailed": {
     "description": "Snackbar shown when the maps app could not be opened."
+  },
+  "driverTripHeading": "Heading to pickup",
+  "@driverTripHeading": {
+    "description": "Status pill of the driver trip screen while the driver drives to the pickup."
+  },
+  "driverTripAtPickup": "At pickup · waiting for rider",
+  "@driverTripAtPickup": {
+    "description": "Status pill of the driver trip screen once the driver is at the pickup."
+  },
+  "driverTripOnTrip": "On trip",
+  "@driverTripOnTrip": {
+    "description": "Status pill of the driver trip screen while the rider is in the car."
+  },
+  "driverTripPickingUp": "Picking up",
+  "@driverTripPickingUp": {
+    "description": "Label above the pickup address on the driver's way to the rider."
+  },
+  "driverTripEtaDistance": "{eta} · {distance}",
+  "@driverTripEtaDistance": {
+    "description": "Time and distance left, for example \"6 min \u00b7 2.4 km\".",
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "driverTripOpenInMaps": "Open in Google Maps",
+  "@driverTripOpenInMaps": {
+    "description": "Button that opens turn-by-turn directions to the pickup in the maps app."
+  },
+  "driverTripArrived": "I've arrived",
+  "@driverTripArrived": {
+    "description": "Button the driver taps on reaching the pickup."
+  },
+  "driverTripConfirmRider": "Confirm the rider before starting",
+  "@driverTripConfirmRider": {
+    "description": "Hint above the slider that starts the trip, asking the driver to check who is getting in."
+  },
+  "driverTripSlideToStart": "Slide to start trip",
+  "@driverTripSlideToStart": {
+    "description": "Label of the slider that starts the trip."
+  },
+  "driverTripDroppingOff": "Dropping off",
+  "@driverTripDroppingOff": {
+    "description": "Label above the drop-off address while the trip is in progress."
+  },
+  "driverTripFare": "Fare",
+  "@driverTripFare": {
+    "description": "Label of the fare tile on the driver trip sheet."
+  },
+  "driverTripElapsed": "Elapsed",
+  "@driverTripElapsed": {
+    "description": "Label of the tile showing how long the trip has been running."
+  },
+  "driverTripRideType": "Ride type",
+  "@driverTripRideType": {
+    "description": "Label of the tile showing the ride type."
+  },
+  "driverTripFareMethod": "{fare} · {method}",
+  "@driverTripFareMethod": {
+    "description": "Fare and how the rider pays, for example \"Rs 520 \u00b7 Cash\".",
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "driverTripComplete": "Complete trip",
+  "@driverTripComplete": {
+    "description": "Button the driver taps once the rider has been dropped off."
+  },
+  "driverTripRiderCancelled": "The rider cancelled this trip",
+  "@driverTripRiderCancelled": {
+    "description": "Snackbar shown to the driver when the rider cancels before the trip starts."
+  },
+  "driverTripDone": "Done",
+  "@driverTripDone": {
+    "description": "Button on the card-payment completion screen that returns to the driver home."
+  },
+  "collectCashCompleted": "Trip completed · {place}",
+  "@collectCashCompleted": {
+    "description": "Heading of the completion screen, with the drop-off place.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCashFrom": "Collect from rider",
+  "@collectCashFrom": {
+    "description": "Label above the fare the driver must collect in cash."
+  },
+  "collectCashTripStats": "{distance} · {duration} · {type}",
+  "@collectCashTripStats": {
+    "description": "Distance, time taken and ride type of the finished trip, for example \"6.4 km \u00b7 18 min \u00b7 Economy\".",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "collectCashTripFare": "Trip fare",
+  "@collectCashTripFare": {
+    "description": "Line of the payout breakdown showing the whole fare."
+  },
+  "collectCashCommission": "Rydr commission (demo {percent}%)",
+  "@collectCashCommission": {
+    "description": "Line of the payout breakdown showing the platform commission; a demo figure.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "collectCashYouEarn": "You earn",
+  "@collectCashYouEarn": {
+    "description": "Line of the payout breakdown showing what the driver keeps."
+  },
+  "collectCashReceived": "Cash received",
+  "@collectCashReceived": {
+    "description": "Button the driver taps after collecting the cash fare."
+  },
+  "collectCashPaidByCard": "Paid by card",
+  "@collectCashPaidByCard": {
+    "description": "Message on the completion screen when the rider paid by card, so nothing is collected."
   }
 }

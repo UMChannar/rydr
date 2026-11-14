@@ -18,6 +18,7 @@ final class DriverTrackingState extends Equatable {
     this.locationFailure,
     this.pickupEta,
     this.approach,
+    this.toPickup,
     this.toDropoff,
   });
 
@@ -36,6 +37,11 @@ final class DriverTrackingState extends Equatable {
   /// loads, and for good when no route can be found.
   final TripRoute? approach;
 
+  /// How far [location] is from the pickup: measured along [approach] once it
+  /// is known, a straight line before (with no progress fraction); null
+  /// without a location.
+  final RouteProgress? toPickup;
+
   /// How far [location] is along the trip route; null without a location.
   final RouteProgress? toDropoff;
 
@@ -49,6 +55,7 @@ final class DriverTrackingState extends Equatable {
     Failure? locationFailure,
     Duration? pickupEta,
     TripRoute? approach,
+    RouteProgress? toPickup,
     RouteProgress? toDropoff,
   }) => DriverTrackingState(
     profileStatus: profileStatus ?? this.profileStatus,
@@ -57,6 +64,7 @@ final class DriverTrackingState extends Equatable {
     locationFailure: locationFailure,
     pickupEta: clearLocation ? null : (pickupEta ?? this.pickupEta),
     approach: approach ?? this.approach,
+    toPickup: clearLocation ? null : (toPickup ?? this.toPickup),
     toDropoff: clearLocation ? null : (toDropoff ?? this.toDropoff),
   );
 
@@ -68,6 +76,7 @@ final class DriverTrackingState extends Equatable {
     locationFailure,
     pickupEta,
     approach,
+    toPickup,
     toDropoff,
   ];
 

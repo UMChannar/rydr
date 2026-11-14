@@ -1,6 +1,8 @@
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
 import 'package:rydr/features/booking/domain/usecases/get_route.dart';
@@ -8,6 +10,7 @@ import 'package:rydr/features/booking/domain/usecases/route_params.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/driver/domain/usecases/watch_driver_location.dart';
 import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
+import 'package:rydr/features/ride/domain/entities/route_progress.dart';
 import 'package:rydr/features/ride/domain/services/trip_eta.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_event.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
@@ -82,18 +85,30 @@ class DriverTrackingBloc
         ),
       );
     }
+    final toPickup = _toPickup(approach, location.position, event);
     return state.copyWith(
       location: location,
-      pickupEta: approach != null
-          ? TripEta.along(approach, location.position).remaining
-          : _etaEstimator.etaFor(
-              from: location.position,
-              to: event.pickup,
-              type: event.rideType,
-            ),
+      pickupEta: toPickup.remaining,
+      toPickup: toPickup,
       toDropoff: TripEta.along(event.tripRoute, location.position),
     );
   }
+
+  RouteProgress _toPickup(
+    TripRoute? approach,
+    Coordinates position,
+    DriverTrackingStarted event,
+  ) => approach != null
+      ? TripEta.along(approach, position)
+      : RouteProgress(
+          fraction: 0,
+          remainingMeters: GeoMath.distanceMeters(position, event.pickup),
+          remaining: _etaEstimator.etaFor(
+            from: position,
+            to: event.pickup,
+            type: event.rideType,
+          ),
+        );
 
   Future<void> _onApproachRequested(
     DriverTrackingApproachRequested event,
@@ -102,12 +117,14 @@ class DriverTrackingBloc
     final result = await _getRoute(RouteParams(from: event.from, to: event.to));
     if (result case Ok(:final value?)) {
       final location = state.location;
+      final toPickup = location == null
+          ? null
+          : TripEta.along(value, location.position);
       emit(
         state.copyWith(
           approach: value,
-          pickupEta: location == null
-              ? null
-              : TripEta.along(value, location.position).remaining,
+          pickupEta: toPickup?.remaining,
+          toPickup: toPickup,
         ),
       );
     }

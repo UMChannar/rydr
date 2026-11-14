@@ -2184,6 +2184,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open maps'**
   String get rideDirectionsFailed;
+
+  /// Status pill of the driver trip screen while the driver drives to the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to pickup'**
+  String get driverTripHeading;
+
+  /// Status pill of the driver trip screen once the driver is at the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'At pickup · waiting for rider'**
+  String get driverTripAtPickup;
+
+  /// Status pill of the driver trip screen while the rider is in the car.
+  ///
+  /// In en, this message translates to:
+  /// **'On trip'**
+  String get driverTripOnTrip;
+
+  /// Label above the pickup address on the driver's way to the rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking up'**
+  String get driverTripPickingUp;
+
+  /// Time and distance left, for example "6 min · 2.4 km".
+  ///
+  /// In en, this message translates to:
+  /// **'{eta} · {distance}'**
+  String driverTripEtaDistance(String eta, String distance);
+
+  /// Button that opens turn-by-turn directions to the pickup in the maps app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get driverTripOpenInMaps;
+
+  /// Button the driver taps on reaching the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve arrived'**
+  String get driverTripArrived;
+
+  /// Hint above the slider that starts the trip, asking the driver to check who is getting in.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the rider before starting'**
+  String get driverTripConfirmRider;
+
+  /// Label of the slider that starts the trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to start trip'**
+  String get driverTripSlideToStart;
+
+  /// Label above the drop-off address while the trip is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropping off'**
+  String get driverTripDroppingOff;
+
+  /// Label of the fare tile on the driver trip sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare'**
+  String get driverTripFare;
+
+  /// Label of the tile showing how long the trip has been running.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed'**
+  String get driverTripElapsed;
+
+  /// Label of the tile showing the ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride type'**
+  String get driverTripRideType;
+
+  /// Fare and how the rider pays, for example "Rs 520 · Cash".
+  ///
+  /// In en, this message translates to:
+  /// **'{fare} · {method}'**
+  String driverTripFareMethod(String fare, String method);
+
+  /// Button the driver taps once the rider has been dropped off.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete trip'**
+  String get driverTripComplete;
+
+  /// Snackbar shown to the driver when the rider cancels before the trip starts.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider cancelled this trip'**
+  String get driverTripRiderCancelled;
+
+  /// Button on the card-payment completion screen that returns to the driver home.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get driverTripDone;
+
+  /// Heading of the completion screen, with the drop-off place.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip completed · {place}'**
+  String collectCashCompleted(String place);
+
+  /// Label above the fare the driver must collect in cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from rider'**
+  String get collectCashFrom;
+
+  /// Distance, time taken and ride type of the finished trip, for example "6.4 km · 18 min · Economy".
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {duration} · {type}'**
+  String collectCashTripStats(String distance, String duration, String type);
+
+  /// Line of the payout breakdown showing the whole fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip fare'**
+  String get collectCashTripFare;
+
+  /// Line of the payout breakdown showing the platform commission; a demo figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Rydr commission (demo {percent}%)'**
+  String collectCashCommission(int percent);
+
+  /// Line of the payout breakdown showing what the driver keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'You earn'**
+  String get collectCashYouEarn;
+
+  /// Button the driver taps after collecting the cash fare.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get collectCashReceived;
+
+  /// Message on the completion screen when the rider paid by card, so nothing is collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by card'**
+  String get collectCashPaidByCard;
 }
 
 class _AppLocalizationsDelegate

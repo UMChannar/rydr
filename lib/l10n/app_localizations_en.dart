@@ -1260,4 +1260,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideDirectionsFailed => 'Couldn\'t open maps';
+
+  @override
+  String get driverTripHeading => 'Heading to pickup';
+
+  @override
+  String get driverTripAtPickup => 'At pickup · waiting for rider';
+
+  @override
+  String get driverTripOnTrip => 'On trip';
+
+  @override
+  String get driverTripPickingUp => 'Picking up';
+
+  @override
+  String driverTripEtaDistance(String eta, String distance) {
+    return '$eta · $distance';
+  }
+
+  @override
+  String get driverTripOpenInMaps => 'Open in Google Maps';
+
+  @override
+  String get driverTripArrived => 'I\'ve arrived';
+
+  @override
+  String get driverTripConfirmRider => 'Confirm the rider before starting';
+
+  @override
+  String get driverTripSlideToStart => 'Slide to start trip';
+
+  @override
+  String get driverTripDroppingOff => 'Dropping off';
+
+  @override
+  String get driverTripFare => 'Fare';
+
+  @override
+  String get driverTripElapsed => 'Elapsed';
+
+  @override
+  String get driverTripRideType => 'Ride type';
+
+  @override
+  String driverTripFareMethod(String fare, String method) {
+    return '$fare · $method';
+  }
+
+  @override
+  String get driverTripComplete => 'Complete trip';
+
+  @override
+  String get driverTripRiderCancelled => 'The rider cancelled this trip';
+
+  @override
+  String get driverTripDone => 'Done';
+
+  @override
+  String collectCashCompleted(String place) {
+    return 'Trip completed · $place';
+  }
+
+  @override
+  String get collectCashFrom => 'Collect from rider';
+
+  @override
+  String collectCashTripStats(String distance, String duration, String type) {
+    return '$distance · $duration · $type';
+  }
+
+  @override
+  String get collectCashTripFare => 'Trip fare';
+
+  @override
+  String collectCashCommission(int percent) {
+    return 'Rydr commission (demo $percent%)';
+  }
+
+  @override
+  String get collectCashYouEarn => 'You earn';
+
+  @override
+  String get collectCashReceived => 'Cash received';
+
+  @override
+  String get collectCashPaidByCard => 'Paid by card';
 }

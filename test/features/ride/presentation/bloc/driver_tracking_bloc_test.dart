@@ -17,6 +17,7 @@ import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
 import 'package:rydr/features/ride/domain/services/trip_eta.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
+import 'package:rydr/features/ride/domain/entities/route_progress.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_event.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
 
@@ -108,6 +109,15 @@ void main() {
           to: pickup,
           type: RideType.economy,
         ),
+        toPickup: RouteProgress(
+          fraction: 0,
+          remainingMeters: GeoMath.distanceMeters(nearby.position, pickup),
+          remaining: etaOf(
+            from: nearby.position,
+            to: pickup,
+            type: RideType.economy,
+          ),
+        ),
         toDropoff: TripEta.along(tripRoute, nearby.position),
       ),
       DriverTrackingState(
@@ -115,6 +125,11 @@ void main() {
         profile: sampleDriverPublicProfile,
         location: nearer,
         pickupEta: const Duration(minutes: 1),
+        toPickup: RouteProgress(
+          fraction: 0,
+          remainingMeters: GeoMath.distanceMeters(nearer.position, pickup),
+          remaining: const Duration(minutes: 1),
+        ),
         toDropoff: TripEta.along(tripRoute, nearer.position),
       ),
     ],
@@ -328,6 +343,23 @@ void main() {
         final expected = TripEta.along(approach, nearer.position).remaining;
         expect(bloc.state.pickupEta, expected);
         expect(bloc.state.pickupEta!.inSeconds, lessThan(60));
+      },
+    );
+
+    blocTest<DriverTrackingBloc, DriverTrackingState>(
+      'measures the way to the pickup along the road once it arrives',
+      build: build,
+      act: (bloc) async {
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearby));
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearer));
+        await settle();
+      },
+      verify: (bloc) {
+        expect(bloc.state.toPickup, TripEta.along(approach, nearer.position));
+        expect(bloc.state.toPickup!.remaining, bloc.state.pickupEta);
       },
     );
 
