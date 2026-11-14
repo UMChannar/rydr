@@ -36,6 +36,7 @@ import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart'
 import 'package:rydr/features/booking/domain/usecases/add_recent_place.dart';
 import 'package:rydr/features/booking/domain/usecases/get_payment_methods.dart';
 import 'package:rydr/features/booking/domain/usecases/get_ride_quote.dart';
+import 'package:rydr/features/booking/domain/usecases/get_route.dart';
 import 'package:rydr/features/booking/domain/usecases/reverse_geocode.dart';
 import 'package:rydr/features/booking/domain/usecases/save_place.dart';
 import 'package:rydr/features/booking/domain/usecases/search_places.dart';
@@ -124,6 +125,7 @@ void registerBookingFeature(GetIt sl, {required bool demoMode}) {
         clock: sl(),
       ),
     )
+    ..registerLazySingleton(() => GetRoute(sl()))
     ..registerLazySingleton(() => SearchPlaces(sl()))
     ..registerLazySingleton(() => ReverseGeocode(sl()))
     ..registerLazySingleton(() => WatchSavedPlaces(sl()))
