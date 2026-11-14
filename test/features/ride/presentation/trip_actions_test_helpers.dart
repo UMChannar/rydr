@@ -18,7 +18,7 @@ MockTripActionsCubit stubTripActionsCubit() {
     initialState: const TripActionsState(),
   );
   registerFallbackValue(const Coordinates(0, 0));
-  when(() => cubit.call(any())).thenAnswer((_) async {});
+  when(() => cubit.callDriver(any())).thenAnswer((_) async {});
   when(cubit.callEmergency).thenAnswer((_) async {});
   when(() => cubit.share(any())).thenAnswer((_) async {});
   when(() => cubit.openDirections(any())).thenAnswer((_) async {});

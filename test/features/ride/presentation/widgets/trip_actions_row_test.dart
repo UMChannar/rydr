@@ -46,7 +46,7 @@ void main() {
     expect(find.byTooltip('Phone number unavailable'), findsOneWidget);
     await tester.tap(find.text('Call'));
     await tester.pump();
-    verifyNever(() => cubit.call(any()));
+    verifyNever(() => cubit.callDriver(any()));
     final node = tester.getSemantics(
       find.bySemanticsLabel('Call. Phone number unavailable'),
     );
@@ -62,7 +62,7 @@ void main() {
     expect(find.byTooltip('Phone number unavailable'), findsOneWidget);
     await tester.tap(find.text('Call'));
     await tester.pump();
-    verifyNever(() => cubit.call(any()));
+    verifyNever(() => cubit.callDriver(any()));
   });
 
   testWidgets('Call dials the number through the cubit', (tester) async {
@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.text('Call'));
     await tester.pump();
 
-    verify(() => cubit.call('+920000000000')).called(1);
+    verify(() => cubit.callDriver('+920000000000')).called(1);
   });
 
   testWidgets('Message says chat is coming and starts nothing', (
@@ -83,7 +83,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Chat is coming in the next update'), findsOneWidget);
-    verifyNever(() => cubit.call(any()));
+    verifyNever(() => cubit.callDriver(any()));
     verifyNever(() => cubit.share(any()));
   });
 

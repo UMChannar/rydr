@@ -37,7 +37,7 @@ class TripActionsRow extends StatelessWidget {
               icon: Icons.call_outlined,
               label: l10n.rideCall,
               tooltip: number == null ? l10n.rideCallUnavailable : null,
-              onPressed: number == null ? null : () => cubit.call(number),
+              onPressed: number == null ? null : () => cubit.callDriver(number),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

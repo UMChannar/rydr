@@ -454,7 +454,7 @@ void main() {
       await tester.tap(find.text('Share trip'));
       await tester.pump();
 
-      verify(() => actions.call('+920000000000')).called(1);
+      verify(() => actions.callDriver('+920000000000')).called(1);
       verify(
         () => actions.share(
           "I'm on a Rydr trip with Bilal Raza in a Suzuki Cultus "
@@ -485,7 +485,7 @@ void main() {
 
       expect(find.byTooltip('Phone number unavailable'), findsOneWidget);
       await tester.tap(find.text('Call'));
-      verifyNever(() => actions.call(any()));
+      verifyNever(() => actions.callDriver(any()));
     });
 
     testWidgets('Call is disabled while the driver card is unavailable', (

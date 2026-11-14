@@ -25,12 +25,21 @@ class TripActionsCubit extends Cubit<TripActionsState> {
   final OpenDirections _openDirections;
 
   bool _busy = false;
+  bool _emergencyBusy = false;
 
-  Future<void> call(String phone) =>
+  Future<void> callDriver(String phone) =>
       _run(TripActionProblem.call, () => _dialPhone(phone));
 
-  Future<void> callEmergency() =>
-      _run(TripActionProblem.call, () => _callEmergency(const NoParams()));
+  /// Has its own guard so a stuck share or call can never block SOS.
+  Future<void> callEmergency() async {
+    if (_emergencyBusy) return;
+    _emergencyBusy = true;
+    try {
+      await _report(TripActionProblem.call, _callEmergency(const NoParams()));
+    } finally {
+      _emergencyBusy = false;
+    }
+  }
 
   Future<void> share(String text) =>
       _run(TripActionProblem.share, () => _shareText(text));
@@ -47,12 +56,19 @@ class TripActionsCubit extends Cubit<TripActionsState> {
     if (_busy) return;
     _busy = true;
     try {
-      final result = await action();
-      if (result is Err<void> && !isClosed) {
-        emit(TripActionsState(problem: problem, noticeId: state.noticeId + 1));
-      }
+      await _report(problem, action());
     } finally {
       _busy = false;
+    }
+  }
+
+  Future<void> _report(
+    TripActionProblem problem,
+    Future<Result<void>> pending,
+  ) async {
+    final result = await pending;
+    if (result is Err<void> && !isClosed) {
+      emit(TripActionsState(problem: problem, noticeId: state.noticeId + 1));
     }
   }
 }

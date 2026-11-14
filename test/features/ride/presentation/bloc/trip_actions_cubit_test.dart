@@ -52,7 +52,7 @@ void main() {
       (_) async => const Ok(null),
     ),
     build: build,
-    act: (cubit) => cubit.call('+920000000000'),
+    act: (cubit) => cubit.callDriver('+920000000000'),
     expect: () => <TripActionsState>[],
     verify: (_) => verify(() => dial('+920000000000')).called(1),
   );
@@ -61,7 +61,7 @@ void main() {
     'a failed call reports the call problem',
     setUp: () => when(() => dial(any())).thenAnswer((_) async => failure),
     build: build,
-    act: (cubit) => cubit.call('+920000000000'),
+    act: (cubit) => cubit.callDriver('+920000000000'),
     expect: () => [
       const TripActionsState(problem: TripActionProblem.call, noticeId: 1),
     ],
@@ -113,8 +113,8 @@ void main() {
     setUp: () => when(() => dial(any())).thenAnswer((_) async => failure),
     build: build,
     act: (cubit) async {
-      await cubit.call('1');
-      await cubit.call('1');
+      await cubit.callDriver('1');
+      await cubit.callDriver('1');
     },
     expect: () => [
       const TripActionsState(problem: TripActionProblem.call, noticeId: 1),
@@ -132,9 +132,9 @@ void main() {
     },
     build: build,
     act: (cubit) async {
-      final first = cubit.call('1');
+      final first = cubit.callDriver('1');
       await cubit.share('ignored');
-      await cubit.call('ignored');
+      await cubit.callDriver('ignored');
       await first;
     },
     expect: () => <TripActionsState>[],
@@ -155,11 +155,29 @@ void main() {
     },
     build: build,
     act: (cubit) async {
-      await expectLater(cubit.call('1'), throwsStateError);
-      await cubit.call('1');
+      await expectLater(cubit.callDriver('1'), throwsStateError);
+      await cubit.callDriver('1');
     },
     expect: () => [
       const TripActionsState(problem: TripActionProblem.call, noticeId: 1),
     ],
+  );
+
+  blocTest<TripActionsCubit, TripActionsState>(
+    'SOS still launches while a share is in flight and never completes',
+    setUp: () {
+      when(() => share(any()))
+          .thenAnswer((_) => Completer<Result<void>>().future);
+      when(() => emergency(any())).thenAnswer((_) async => failure);
+    },
+    build: build,
+    act: (cubit) async {
+      unawaited(cubit.share('stuck'));
+      await cubit.callEmergency();
+    },
+    expect: () => [
+      const TripActionsState(problem: TripActionProblem.call, noticeId: 1),
+    ],
+    verify: (_) => verify(() => emergency(any())).called(1),
   );
 }
