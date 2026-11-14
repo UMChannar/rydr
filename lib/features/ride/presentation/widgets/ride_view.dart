@@ -10,6 +10,7 @@ import 'package:rydr/core/widgets/error_view.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:rydr/features/ride/presentation/widgets/cancel_ride_sheet.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_driver_found_view.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_no_driver_view.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_event.dart';
@@ -120,16 +121,18 @@ class _RideViewState extends State<RideView> {
       child: BlocBuilder<RideBloc, RideState>(
         builder: (context, state) {
           final isActive = state.ride != null && !state.ride!.status.isTerminal;
-          final searching = state.ride?.status == RideStatus.requested;
+          final status = state.ride?.status;
+          final cancellable =
+              status == RideStatus.requested || status == RideStatus.accepted;
           return PopScope(
             canPop: !isActive,
             onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && searching) _cancel();
+              if (!didPop && cancellable) _cancel();
             },
             child: Scaffold(
               appBar: AppBar(
                 automaticallyImplyLeading: !isActive,
-                leading: searching ? BackButton(onPressed: _cancel) : null,
+                leading: cancellable ? BackButton(onPressed: _cancel) : null,
                 title: Text(l10n.rideScreenTitle),
               ),
               body: switch (state) {
@@ -152,6 +155,12 @@ class _RideViewState extends State<RideView> {
                 RideState(status: RideViewStatus.success, :final ride?) =>
                   switch (ride.status) {
                     RideStatus.requested => RideSearchingView(
+                      ride: ride,
+                      onCancel: state.action == RideActionStatus.submitting
+                          ? null
+                          : _cancel,
+                    ),
+                    RideStatus.accepted => RideDriverFoundView(
                       ride: ride,
                       onCancel: state.action == RideActionStatus.submitting
                           ? null

@@ -1767,6 +1767,18 @@ abstract class AppLocalizations {
   /// **'Ride cancelled'**
   String get rideCancelled;
 
+  /// Heading once a driver has accepted the ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver found'**
+  String get rideDriverFoundTitle;
+
+  /// Explanation under the driver found heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver accepted the trip. Live tracking arrives in the next update.'**
+  String get rideDriverFoundMessage;
+
   /// Search timeout heading.
   ///
   /// In en, this message translates to:

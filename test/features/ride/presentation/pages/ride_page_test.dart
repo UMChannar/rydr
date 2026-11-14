@@ -18,6 +18,7 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/domain/usecases/watch_ride.dart';
 import 'package:rydr/features/ride/presentation/bloc/ride_bloc.dart';
 import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_driver_found_view.dart';
 
 import '../../../../helpers/pump_localized.dart';
 import '../../ride_fixtures.dart';
@@ -188,6 +189,49 @@ void main() {
 
     expect(find.text('Finding your driver'), findsOneWidget);
     verify(() => watchRide(sampleRideId)).called(2);
+  });
+
+  final accepted = Ride(
+    id: sampleRideId,
+    riderId: sampleRiderId,
+    status: RideStatus.accepted,
+    driverId: 'driver-1',
+    pickup: sampleRide.pickup,
+    dropoff: sampleRide.dropoff,
+    rideType: sampleRide.rideType,
+    route: sampleRide.route,
+    fare: sampleRide.fare,
+    paymentMethod: sampleRide.paymentMethod,
+    requestedAt: sampleRide.requestedAt,
+  );
+
+  testWidgets('an accepted ride shows the driver found view and can cancel', (
+    tester,
+  ) async {
+    await pump(tester);
+    await deliver(tester, Ok(accepted));
+
+    expect(find.byType(RideDriverFoundView), findsOneWidget);
+    expect(find.text('Driver found'), findsOneWidget);
+    expect(find.text('Finding your driver'), findsNothing);
+    await tester.ensureVisible(find.text('Cancel request'));
+    await tester.tap(find.text('Cancel request'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Cancel this ride?'), findsOneWidget);
+    expect(
+      find.text("No fee. Your driver hasn't arrived yet."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('system back opens cancellation while accepted', (tester) async {
+    await pump(tester);
+    await deliver(tester, Ok(accepted));
+
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Cancel this ride?'), findsOneWidget);
   });
 
   group('leaving the ride screen', () {
@@ -426,6 +470,15 @@ void main() {
       await deliver(tester, Ok(sampleRide));
 
       expect(find.text('Finding your driver'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets('accepted view has no overflow at 360dp, 1.3, dark=$dark', (
+      tester,
+    ) async {
+      await pump(tester, dark: dark, textScale: 1.3);
+      await deliver(tester, Ok(accepted));
+
+      expect(find.text('Driver found'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

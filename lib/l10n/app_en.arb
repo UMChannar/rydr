@@ -1336,6 +1336,14 @@
   "@rideCancelled": {
     "description": "Cancellation success snackbar."
   },
+  "rideDriverFoundTitle": "Driver found",
+  "@rideDriverFoundTitle": {
+    "description": "Heading once a driver has accepted the ride."
+  },
+  "rideDriverFoundMessage": "Your driver accepted the trip. Live tracking arrives in the next update.",
+  "@rideDriverFoundMessage": {
+    "description": "Explanation under the driver found heading."
+  },
   "rideNoDriverTitle": "No drivers available",
   "@rideNoDriverTitle": {
     "description": "Search timeout heading."

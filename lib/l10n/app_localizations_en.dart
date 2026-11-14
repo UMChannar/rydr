@@ -988,6 +988,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideCancelled => 'Ride cancelled';
 
   @override
+  String get rideDriverFoundTitle => 'Driver found';
+
+  @override
+  String get rideDriverFoundMessage =>
+      'Your driver accepted the trip. Live tracking arrives in the next update.';
+
+  @override
   String get rideNoDriverTitle => 'No drivers available';
 
   @override
