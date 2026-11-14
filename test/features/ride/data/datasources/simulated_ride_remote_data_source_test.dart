@@ -311,16 +311,19 @@ void main() {
 
     var idCount = 0;
 
-    SimulatedRideRemoteDataSource build({Clock? withClock}) =>
-        SimulatedRideRemoteDataSource(
-          latency: Duration.zero,
-          clock: withClock ?? clock,
-          newId: () => 'sim-ride-${++idCount}',
-          requestFactory: SimulatedRequestFactory(
-            random: Random(1),
-            fareCalculator: const FareCalculator(),
-          ),
-        );
+    SimulatedRideRemoteDataSource build({
+      Clock? withClock,
+      int maxOpen = 3,
+    }) => SimulatedRideRemoteDataSource(
+      latency: Duration.zero,
+      clock: withClock ?? clock,
+      maxOpenGenerated: maxOpen,
+      newId: () => 'sim-ride-${++idCount}',
+      requestFactory: SimulatedRequestFactory(
+        random: Random(1),
+        fareCalculator: const FareCalculator(),
+      ),
+    );
 
     StreamSubscription<List<RideModel>> watch({
       RideType type = RideType.economy,
@@ -356,11 +359,57 @@ void main() {
       });
     });
 
-    test('never holds more than three open generated requests', () {
+    test('opens one request per interval while below the cap', () {
       fakeAsync((async) {
         final sub = watch();
         async.elapse(const Duration(seconds: 59));
         expect(ids(), ['sim-ride-1', 'sim-ride-2', 'sim-ride-3']);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('a tick at the cap adds nothing', () {
+      generating = build(maxOpen: 1);
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 5));
+        expect(ids(), ['sim-ride-1']);
+        // Ticks at 24 s and 44 s find one request open and skip.
+        async.elapse(const Duration(seconds: 50));
+        expect(ids(), ['sim-ride-1']);
+        expect(idCount, 1);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('a request opens again once the open one is accepted', () {
+      generating = build(maxOpen: 1);
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 5));
+        unawaited(
+          generating.updateStatus(
+            'sim-ride-1',
+            from: RideStatus.requested,
+            to: RideStatus.accepted,
+            driverId: 'driver-1',
+          ),
+        );
+        async.elapse(const Duration(seconds: 20));
+        expect(ids(), ['sim-ride-2']);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('a request opens again once the open one expires', () {
+      generating = build(maxOpen: 1);
+      fakeAsync((async) {
+        final sub = watch();
+        async.elapse(const Duration(seconds: 59));
+        expect(ids(), ['sim-ride-1']);
+        // Expiry at 64 s, then the tick at 84 s.
+        async.elapse(const Duration(seconds: 26));
+        expect(ids(), ['sim-ride-2']);
         unawaited(sub.cancel());
       });
     });
