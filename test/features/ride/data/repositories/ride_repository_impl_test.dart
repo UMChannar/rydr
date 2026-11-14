@@ -134,7 +134,10 @@ void main() {
         RideStatus.cancelledByRider,
         driverId: 'driver-1',
       );
-      expect((result as Err<Ride>).failure, isA<ValidationFailure>());
+      expect(
+        (result as Err<Ride>).failure,
+        const ValidationFailure('Only an accepted ride takes a driver.'),
+      );
       verifyNoUpdate();
     });
     test('accepting forwards the driver to the remote', () async {
@@ -167,6 +170,120 @@ void main() {
       expect((result as Err<Ride>).failure, const ServerFailure());
       verifyNoUpdate();
     });
+
+    group('cancel racing another writer', () {
+      void stubReads(RideModel first, RideModel second) {
+        var reads = 0;
+        when(() => remote.getRide(sampleRideId)).thenAnswer(
+          (_) async => ++reads == 1 ? first : second,
+        );
+      }
+
+      void stubUpdate(RideStatus from, {Object? throws, RideModel? returns}) {
+        final call = when(
+          () => remote.updateStatus(
+            sampleRideId,
+            from: from,
+            to: RideStatus.cancelledByRider,
+          ),
+        );
+        if (throws != null) {
+          call.thenThrow(throws);
+        } else {
+          call.thenAnswer((_) async => returns!);
+        }
+      }
+
+      void verifyUpdates(List<RideStatus> froms) {
+        for (final from in froms) {
+          verify(
+            () => remote.updateStatus(
+              sampleRideId,
+              from: from,
+              to: RideStatus.cancelledByRider,
+            ),
+          ).called(1);
+        }
+      }
+
+      const moved = ValidationFailure('This ride can no longer be changed.');
+
+      test('retries once from accepted when the fee is the same', () async {
+        final accepted = model.withStatus(
+          RideStatus.accepted,
+          driverId: 'driver-1',
+        );
+        final cancelled = accepted.withStatus(RideStatus.cancelledByRider);
+        stubReads(model, accepted);
+        stubUpdate(RideStatus.requested, throws: const ServerException());
+        stubUpdate(RideStatus.accepted, returns: cancelled);
+
+        final result = await repository.changeStatus(
+          sampleRideId,
+          RideStatus.cancelledByRider,
+        );
+
+        expect((result as Ok<Ride>).value, cancelled.toEntity());
+        verifyUpdates([RideStatus.requested, RideStatus.accepted]);
+      });
+
+      test('does not retry when the fee would change', () async {
+        final arriving = model.withStatus(RideStatus.driverArriving);
+        stubReads(arriving, model.withStatus(RideStatus.driverArrived));
+        stubUpdate(RideStatus.driverArriving, throws: const ServerException());
+
+        final result = await repository.changeStatus(
+          sampleRideId,
+          RideStatus.cancelledByRider,
+        );
+
+        expect((result as Err<Ride>).failure, moved);
+        verifyUpdates([RideStatus.driverArriving]);
+        verifyNever(
+          () => remote.updateStatus(
+            sampleRideId,
+            from: RideStatus.driverArrived,
+            to: RideStatus.cancelledByRider,
+          ),
+        );
+      });
+
+      test('does not retry when the transition is no longer allowed', () async {
+        stubReads(model, model.withStatus(RideStatus.noDriverFound));
+        stubUpdate(RideStatus.requested, throws: const ServerException());
+
+        final result = await repository.changeStatus(
+          sampleRideId,
+          RideStatus.cancelledByRider,
+        );
+
+        expect((result as Err<Ride>).failure, moved);
+        verifyUpdates([RideStatus.requested]);
+      });
+
+      test('a failed retry is not retried again', () async {
+        final accepted = model.withStatus(
+          RideStatus.accepted,
+          driverId: 'driver-1',
+        );
+        var reads = 0;
+        when(() => remote.getRide(sampleRideId)).thenAnswer(
+          (_) async => ++reads == 1 ? model : accepted,
+        );
+        stubUpdate(RideStatus.requested, throws: const ServerException());
+        stubUpdate(RideStatus.accepted, throws: const NetworkException());
+
+        final result = await repository.changeStatus(
+          sampleRideId,
+          RideStatus.cancelledByRider,
+        );
+
+        expect((result as Err<Ride>).failure, const NetworkFailure());
+        verifyUpdates([RideStatus.requested, RideStatus.accepted]);
+        verify(() => remote.getRide(sampleRideId)).called(3);
+      });
+    });
+
     for (final MapEntry(key: error, value: failure) in <Object, Failure>{
       const NetworkException(): const NetworkFailure(),
       const ServerException(): const ServerFailure(),
@@ -216,7 +333,9 @@ void main() {
           var reads = 0;
           when(() => remote.getRide(sampleRideId)).thenAnswer((_) async {
             reads++;
-            return reads == 1 ? model : model.withStatus(RideStatus.accepted);
+            return reads == 1
+                ? model
+                : model.withStatus(RideStatus.driverArrived);
           });
           when(
             () => remote.updateStatus(
