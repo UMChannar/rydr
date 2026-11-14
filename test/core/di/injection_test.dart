@@ -19,6 +19,11 @@ import 'package:rydr/features/booking/domain/repositories/fare_config_repository
 import 'package:rydr/features/booking/domain/repositories/places_repository.dart';
 import 'package:rydr/features/booking/domain/repositories/saved_places_repository.dart';
 import 'package:rydr/features/booking/domain/usecases/get_ride_quote.dart';
+import 'package:rydr/features/driver/domain/usecases/watch_driver_location.dart';
+import 'package:rydr/features/profile/domain/repositories/driver_directory_repository.dart';
+import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
+import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/driver/domain/repositories/driver_availability_repository.dart';
 import 'package:rydr/features/driver/presentation/bloc/driver_availability_bloc.dart';
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
@@ -114,6 +119,17 @@ void main() {
   test('registers the open ride requests feed', () {
     expect(sl<RideRemoteDataSource>(), isA<RideRemoteDataSource>());
     expect(sl<WatchOpenRideRequests>(), isA<WatchOpenRideRequests>());
+  });
+
+  test('registers the assigned driver tracking pieces', () {
+    expect(sl<WatchDriverLocation>(), isA<WatchDriverLocation>());
+    expect(sl<GetDriverProfile>(), isA<GetDriverProfile>());
+    expect(sl<DriverDirectoryRepository>(), isA<DriverDirectoryRepository>());
+    expect(sl<SimulatedTripDriver>(), isA<SimulatedTripDriver>());
+    expect(
+      sl<DriverTrackingBloc>(),
+      isNot(same(sl<DriverTrackingBloc>())),
+    );
   });
 
   test('reset closes the auth bloc', () async {

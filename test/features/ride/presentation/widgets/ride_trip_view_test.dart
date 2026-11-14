@@ -1,0 +1,205 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rydr/core/di/injection.dart';
+import 'package:rydr/core/error/failures.dart';
+import 'package:rydr/core/error/result.dart';
+import 'package:rydr/core/utils/geo_math.dart';
+import 'package:rydr/core/widgets/car_marker.dart';
+import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
+import 'package:rydr/features/driver/domain/entities/driver_location.dart';
+import 'package:rydr/features/driver/domain/usecases/watch_driver_location.dart';
+import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
+import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
+import 'package:rydr/features/ride/domain/entities/ride.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
+import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
+import 'package:rydr/features/ride/presentation/widgets/ride_trip_view.dart';
+
+import 'package:rydr/features/ride/presentation/widgets/ride_status_banner.dart';
+
+import '../../../../helpers/fake_tile_provider.dart';
+import '../../../../helpers/pump_localized.dart';
+import '../../../profile/profile_fixtures.dart';
+import '../../ride_fixtures.dart';
+
+class _MockGetDriverProfile extends Mock implements GetDriverProfile {}
+
+class _MockWatchDriverLocation extends Mock implements WatchDriverLocation {}
+
+void main() {
+  late _MockGetDriverProfile getProfile;
+  late _MockWatchDriverLocation watchLocation;
+  late StreamController<Result<DriverLocation?>> locations;
+  var cancelled = 0;
+
+  final ride = Ride(
+    id: sampleRideId,
+    riderId: sampleRiderId,
+    status: RideStatus.accepted,
+    driverId: sampleDriverPublicProfile.id,
+    pickup: sampleRide.pickup,
+    dropoff: sampleRide.dropoff,
+    rideType: sampleRide.rideType,
+    route: sampleRide.route,
+    fare: sampleRide.fare,
+    paymentMethod: sampleRide.paymentMethod,
+    requestedAt: sampleRide.requestedAt,
+  );
+  final driverLocation = DriverLocation(
+    driverId: sampleDriverPublicProfile.id,
+    rideType: ride.rideType,
+    position: GeoMath.offset(ride.pickup.coordinates, 1000, 90),
+    bearing: 90,
+  );
+
+  setUp(() async {
+    await sl.reset();
+    cancelled = 0;
+    getProfile = _MockGetDriverProfile();
+    watchLocation = _MockWatchDriverLocation();
+    locations = StreamController<Result<DriverLocation?>>.broadcast();
+    when(() => getProfile(any())).thenAnswer(
+      (_) async => const Ok<DriverPublicProfile?>(sampleDriverPublicProfile),
+    );
+    when(() => watchLocation(any())).thenAnswer((_) => locations.stream);
+    sl.registerFactory(
+      () => DriverTrackingBloc(
+        getProfile,
+        watchLocation,
+        const PickupEtaEstimator(),
+      ),
+    );
+  });
+
+  tearDown(() async {
+    await locations.close();
+    await sl.reset();
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    bool dark = false,
+    double textScale = 1,
+  }) async {
+    await tester.pumpLocalized(
+      Scaffold(
+        body: RideTripView(
+          ride: ride,
+          onCancel: () => cancelled++,
+          tileProvider: FakeTileProvider(),
+        ),
+      ),
+      dark: dark,
+      textScale: textScale,
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets('shows the driver name, rating, vehicle and plate', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.text('Bilal Raza'), findsOneWidget);
+    expect(find.text('4.9'), findsOneWidget);
+    expect(find.text('Suzuki Cultus · White'), findsOneWidget);
+    expect(find.text('ICT / AKD 305'), findsOneWidget);
+    expect(find.bySemanticsLabel('Number plate ICT / AKD 305'), findsOneWidget);
+    expect(find.bySemanticsLabel('Rated 4.9 out of 5'), findsOneWidget);
+    expect(find.text('Driver is on the way'), findsOneWidget);
+    expect(find.textContaining('Meet at'), findsOneWidget);
+  });
+
+  testWidgets('an unknown driver shows the fallback card and can cancel', (
+    tester,
+  ) async {
+    when(
+      () => getProfile(any()),
+    ).thenAnswer((_) async => const Ok<DriverPublicProfile?>(null));
+    await pump(tester);
+
+    expect(find.text('Your driver'), findsOneWidget);
+    expect(find.text('ICT / AKD 305'), findsNothing);
+    await tester.tap(find.text('Cancel ride'));
+    expect(cancelled, 1);
+  });
+
+  testWidgets('a failed lookup also shows the fallback card', (tester) async {
+    when(
+      () => getProfile(any()),
+    ).thenAnswer((_) async => const Err<DriverPublicProfile?>(ServerFailure()));
+    await pump(tester);
+
+    expect(find.text('Your driver'), findsOneWidget);
+  });
+
+  testWidgets('shows a skeleton while the card loads', (tester) async {
+    final pending = Completer<Result<DriverPublicProfile?>>();
+    when(() => getProfile(any())).thenAnswer((_) => pending.future);
+    await pump(tester);
+
+    expect(find.bySemanticsLabel('Loading driver details'), findsOneWidget);
+    expect(find.text('Your driver'), findsNothing);
+    await tester.tap(find.text('Cancel ride'));
+    expect(cancelled, 1);
+    pending.complete(const Ok<DriverPublicProfile?>(null));
+    await tester.pump();
+  });
+
+  testWidgets('a location puts the car on the map and shows the eta', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byType(CarMarker), findsNothing);
+    expect(find.text('min'), findsNothing);
+
+    locations.add(Ok(driverLocation));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(CarMarker), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('min'), findsOneWidget);
+  });
+
+  testWidgets('a location error says so and keeps the car', (tester) async {
+    await pump(tester);
+    locations.add(Ok(driverLocation));
+    await tester.pump();
+    locations.add(const Err(ServerFailure()));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Live location unavailable'), findsOneWidget);
+    expect(find.byType(CarMarker), findsOneWidget);
+  });
+
+  testWidgets('the recenter button has a tooltip', (tester) async {
+    await pump(tester);
+
+    expect(
+      tester.getRect(find.byType(RideStatusBanner)).height,
+      lessThan(150),
+    );
+    expect(find.byTooltip('Show the route'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show the route'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final dark in [false, true]) {
+    testWidgets('no overflow at 360dp, 1.3 text, dark=$dark', (tester) async {
+      await pump(tester, dark: dark, textScale: 1.3);
+      locations.add(Ok(driverLocation));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Bilal Raza'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

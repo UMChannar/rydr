@@ -968,11 +968,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideCancelled => 'Ride cancelled';
 
   @override
-  String get rideDriverFoundTitle => 'Driver found';
+  String get rideBannerOnTheWayTitle => 'Driver is on the way';
 
   @override
-  String get rideDriverFoundMessage =>
-      'Your driver accepted the trip. Live tracking arrives in the next update.';
+  String rideBannerMeetAt(String pickup) {
+    return 'Meet at $pickup';
+  }
+
+  @override
+  String get rideEtaMinutesUnit => 'min';
+
+  @override
+  String rideEtaSemantics(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Arriving in $minutes minutes',
+      one: 'Arriving in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rideDriverFallbackName => 'Your driver';
+
+  @override
+  String rideDriverRatingSemantics(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
+  String rideVehicleLine(String make, String model, String colour) {
+    return '$make $model · $colour';
+  }
+
+  @override
+  String ridePlateSemantics(String plate) {
+    return 'Number plate $plate';
+  }
+
+  @override
+  String get rideDriverLoadingSemantics => 'Loading driver details';
+
+  @override
+  String get rideRecenterTooltip => 'Show the route';
+
+  @override
+  String get rideLocationUnavailable => 'Live location unavailable';
+
+  @override
+  String get rideCancelTrip => 'Cancel ride';
 
   @override
   String get rideNoDriverTitle => 'No drivers available';

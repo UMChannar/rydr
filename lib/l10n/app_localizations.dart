@@ -1731,17 +1731,77 @@ abstract class AppLocalizations {
   /// **'Ride cancelled'**
   String get rideCancelled;
 
-  /// Heading once a driver has accepted the ride.
+  /// Title of the status banner while the driver heads to the pickup.
   ///
   /// In en, this message translates to:
-  /// **'Driver found'**
-  String get rideDriverFoundTitle;
+  /// **'Driver is on the way'**
+  String get rideBannerOnTheWayTitle;
 
-  /// Explanation under the driver found heading.
+  /// Subtitle of the status banner naming where the rider meets the driver.
   ///
   /// In en, this message translates to:
-  /// **'Your driver accepted the trip. Live tracking arrives in the next update.'**
-  String get rideDriverFoundMessage;
+  /// **'Meet at {pickup}'**
+  String rideBannerMeetAt(String pickup);
+
+  /// Unit shown under the arrival minutes in the status banner.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get rideEtaMinutesUnit;
+
+  /// Screen reader label of the driver's arrival estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Arriving in 1 minute} other{Arriving in {minutes} minutes}}'**
+  String rideEtaSemantics(int minutes);
+
+  /// Name shown when the driver's details cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver'**
+  String get rideDriverFallbackName;
+
+  /// Screen reader label of the driver's rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5'**
+  String rideDriverRatingSemantics(String rating);
+
+  /// The driver's vehicle: make, model and colour.
+  ///
+  /// In en, this message translates to:
+  /// **'{make} {model} · {colour}'**
+  String rideVehicleLine(String make, String model, String colour);
+
+  /// Screen reader label of the vehicle's number plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Number plate {plate}'**
+  String ridePlateSemantics(String plate);
+
+  /// Screen reader label of the driver card skeleton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading driver details'**
+  String get rideDriverLoadingSemantics;
+
+  /// Tooltip and screen reader label of the button that refits the trip map.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the route'**
+  String get rideRecenterTooltip;
+
+  /// Shown when the driver's live position cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location unavailable'**
+  String get rideLocationUnavailable;
+
+  /// Opens the cancellation sheet from the driver card.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get rideCancelTrip;
 
   /// Search timeout heading.
   ///

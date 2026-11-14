@@ -105,4 +105,7 @@ abstract final class AppSizes {
   static const double driverStatusRing = 6;
   static const double countdownRing = 64;
   static const double countdownRingStroke = 5;
+  static const double plateMaxWidth = 128;
+  static const double ratingIcon = 16;
+  static const double fitMaxZoom = 16;
 }
