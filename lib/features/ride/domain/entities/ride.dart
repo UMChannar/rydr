@@ -14,6 +14,7 @@ final class Ride extends Equatable {
     required this.riderId,
     required this.status,
     this.cancelReason,
+    this.driverId,
     required this.pickup,
     required this.dropoff,
     required this.rideType,
@@ -29,6 +30,9 @@ final class Ride extends Equatable {
   final String riderId;
   final RideStatus status;
   final CancelReason? cancelReason;
+
+  /// The driver who accepted the ride; null until then.
+  final String? driverId;
   final Place pickup;
   final Place dropoff;
   final RideType rideType;
@@ -45,6 +49,7 @@ final class Ride extends Equatable {
     riderId,
     status,
     cancelReason,
+    driverId,
     pickup,
     dropoff,
     rideType,
