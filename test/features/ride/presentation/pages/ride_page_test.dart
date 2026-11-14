@@ -292,6 +292,47 @@ void main() {
     expect(find.text('Cancel this ride?'), findsOneWidget);
   });
 
+  for (final (status, fee) in [
+    (RideStatus.driverArriving, false),
+    (RideStatus.driverArrived, true),
+  ]) {
+    testWidgets('system back opens cancellation at $status', (tester) async {
+      await pump(tester);
+      await deliver(
+        tester,
+        Ok(
+          Ride(
+            id: accepted.id,
+            riderId: accepted.riderId,
+            status: status,
+            driverId: accepted.driverId,
+            pickup: accepted.pickup,
+            dropoff: accepted.dropoff,
+            rideType: accepted.rideType,
+            route: accepted.route,
+            fare: accepted.fare,
+            paymentMethod: accepted.paymentMethod,
+            requestedAt: accepted.requestedAt,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Cancel this ride?'), findsOneWidget);
+      expect(
+        find.textContaining('A cancellation fee of'),
+        fee ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text("No fee. Your driver hasn't arrived yet."),
+        fee ? findsNothing : findsOneWidget,
+      );
+    });
+  }
+
   group('leaving the ride screen', () {
     late GoRouter router;
 
