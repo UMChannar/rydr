@@ -509,10 +509,15 @@ void main() {
       await settle();
       feed.add(const Err(NetworkFailure()));
       await settle();
-    },
-    verify: (bloc) {
       expect(bloc.state.status, IncomingRequestStatus.failure);
       expect(bloc.state.failure, const NetworkFailure());
+      feed.add(Ok([a]));
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.status, IncomingRequestStatus.watching);
+      expect(bloc.state.failure, isNull);
+      expect(bloc.state.current, a);
     },
   );
 
