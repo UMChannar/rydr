@@ -160,6 +160,7 @@ void main() {
           ),
         );
         async.elapse(delay);
+        verify(() => dispatch.pickDriver(any())).called(1);
         RideModel? stored;
         unawaited(withDispatch.getRide(sampleRideId).then((r) => stored = r));
         async.elapse(Duration.zero);
@@ -173,6 +174,7 @@ void main() {
       fakeAsync((async) {
         unawaited(withDispatch.createRide(model));
         async.elapse(delay);
+        verify(() => dispatch.pickDriver(any())).called(1);
         RideModel? stored;
         unawaited(withDispatch.getRide(sampleRideId).then((r) => stored = r));
         async.elapse(Duration.zero);
