@@ -35,7 +35,7 @@
 ## 3. Rider: Matching & Trip
 - [x] Searching screen: pulsing radar animation, cancel button
 - [x] Timeout after 60s → "No drivers found, try again"
-- [ ] Driver assigned card: photo, name, rating, vehicle, plate, ETA
+- [x] Driver assigned card: photo, name, rating, vehicle, plate, ETA
 - [ ] Live driver marker moving to pickup + updated ETA
 - [ ] Call (url_launcher `tel:`) and in-app chat buttons
 - [ ] Share trip (share sheet with ride summary text)
@@ -111,6 +111,11 @@ requested → accepted → driver_arriving → driver_arrived → in_progress �
 4. Rating + receipt → driver earnings screen
 
 ## Notes
+- 2026-11-14: The assigned driver's position has one source of truth: the driver store `drivers/{id}`, read through `WatchDriverLocation(driverId)`. Nothing is added to the ride doc. For Firebase, a rule lets the ride's rider read the assigned driver's location document.
+- 2026-11-14: The public driver card comes from a seeded directory (`DriverPublicProfile` via `GetDriverProfile`, six profiles for `sim-driver-1..6`); an unknown id or a failed lookup shows a "Your driver" fallback with no plate and Cancel still works. For Firebase: `users/{uid}` name/photoUrl/rating plus `drivers/{uid}` vehicle/rideType; the CNIC and licence number are never exposed to riders.
+- 2026-11-14: The simulated trip driver writes status through the data source's compare-and-set, which now also rejects any step `RideStateMachine` forbids. It puts the dispatch-matched driver online at the position the matcher saw, and goes offline again if the ride is cancelled before it sets off. The rider-home fleet is a separate simulation and is not merged with the assigned car; the ride page only shows the assigned car.
+- 2026-11-14: The pickup ETA is a straight-line estimate (`PickupEtaEstimator.etaFor`) until the approach route arrives in a later slice. The trip map draws the pickup-to-drop-off route and refits only on first location / first measurement and on the recenter button. `DriverTrackingStarted` has no route parameter yet for the same reason.
+- 2026-11-14: The interim "Driver found" view was replaced by the trip map with the driver card. Cancellation is now reachable at accepted, driver arriving and driver arrived.
 - 2026-11-14: Incoming requests are broadcast and the first accept wins. Declining is driver-local: declined ids are remembered for the bloc's lifetime only, so a declined request can reappear after reopening the driver home. The simulated feed makes up requests while a driver watches: the first after 4 s, then every 20 s, at most 3 generated open at once, and each expires to `no_driver_found` 60 s after its `requestedAt`. Generated rides bypass `createRide`, so the Slice 1 dispatch never auto-accepts them.
 - 2026-11-14: Incoming request sheet deviates from `design/IncomingRequest`: no rider name/rating card (rides store no rider name), no fill-progress overlay on Accept, and the pickup line shows distance only (no ETA). After accept the driver stays online with "Trip accepted" and new requests pause until going offline (navigation to the pickup is Milestone 5). The open-requests query centre is the first fix when going online; it is not re-queried as the driver moves.
 - 2026-11-14: For the Firebase swap: open requests become `rides where status == 'requested' && rideType == X && pickup.geohash in ranges` with composite index `(status, rideType, pickup.geohash)`, distance filtered on the device, and accept via `runTransaction`. Rules let a driver change only `requested -> accepted` with `driverId == request.auth.uid`. `RideRemoteDataSource` also gets a DEMO_MODE switch, so the simulated request generator only runs in demo mode.
