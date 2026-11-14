@@ -15,6 +15,7 @@ class RidePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      key: ValueKey(rideId),
       create: (_) => sl<RideBloc>()..add(RideSubscriptionRequested(rideId)),
       child: RideView(rideId: rideId),
     );
