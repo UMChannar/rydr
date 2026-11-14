@@ -1575,10 +1575,6 @@
   "@incomingRequestDecline": {
     "description": "Button that declines the incoming ride request."
   },
-  "incomingRequestAcceptedSnackbar": "Trip accepted. Head to the pickup.",
-  "@incomingRequestAcceptedSnackbar": {
-    "description": "Message after the driver accepted a ride request."
-  },
   "incomingRequestUnavailable": "That request is no longer available.",
   "@incomingRequestUnavailable": {
     "description": "Message when another driver took the request or the rider cancelled it."

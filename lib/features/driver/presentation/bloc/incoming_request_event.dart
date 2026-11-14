@@ -74,3 +74,9 @@ final class IncomingRequestDeclined extends IncomingRequestEvent {
   @override
   String toString() => 'IncomingRequestDeclined(timedOut: $timedOut)';
 }
+
+/// The driver left the trip screen: the accepted ride is over, so the next
+/// open request can be shown.
+final class IncomingRequestTripEnded extends IncomingRequestEvent {
+  const IncomingRequestTripEnded();
+}

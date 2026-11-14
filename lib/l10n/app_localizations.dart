@@ -1999,12 +1999,6 @@ abstract class AppLocalizations {
   /// **'Decline'**
   String get incomingRequestDecline;
 
-  /// Message after the driver accepted a ride request.
-  ///
-  /// In en, this message translates to:
-  /// **'Trip accepted. Head to the pickup.'**
-  String get incomingRequestAcceptedSnackbar;
-
   /// Message when another driver took the request or the rider cancelled it.
   ///
   /// In en, this message translates to:

@@ -1145,10 +1145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomingRequestDecline => 'Decline';
 
   @override
-  String get incomingRequestAcceptedSnackbar =>
-      'Trip accepted. Head to the pickup.';
-
-  @override
   String get incomingRequestUnavailable =>
       'That request is no longer available.';
 
