@@ -292,9 +292,9 @@ void main() {
   });
 
   test('stopping while the route loads publishes nothing', () {
-    final pending = Completer<Result<TripRoute?>>();
-    when(() => getRoute(any())).thenAnswer((_) => pending.future);
     fakeAsync((async) {
+      final pending = Completer<Result<TripRoute?>>();
+      when(() => getRoute(any())).thenAnswer((_) => pending.future);
       drive();
       async.elapse(const Duration(seconds: 2));
       tripDriver.stop(ride.id);
@@ -307,9 +307,9 @@ void main() {
   });
 
   test('a cancel while going online makes no driver arriving write', () {
-    final pending = Completer<Result<void>>();
-    when(() => goOnline(any())).thenAnswer((_) => pending.future);
     fakeAsync((async) {
+      final pending = Completer<Result<void>>();
+      when(() => goOnline(any())).thenAnswer((_) => pending.future);
       drive();
       async.elapse(const Duration(seconds: 2));
       tripDriver.stop(ride.id);
@@ -325,9 +325,9 @@ void main() {
   });
 
   test('a stale run does not touch a ride driven again', () {
-    final pending = Completer<Result<void>>();
-    when(() => goOnline(any())).thenAnswer((_) => pending.future);
     fakeAsync((async) {
+      final pending = Completer<Result<void>>();
+      when(() => goOnline(any())).thenAnswer((_) => pending.future);
       drive();
       async.elapse(const Duration(seconds: 2));
       when(() => goOnline(any())).thenAnswer((_) async => const Ok(null));
