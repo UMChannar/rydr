@@ -76,10 +76,12 @@ void main() {
 
   setUp(() {
     // The driver map's default tile provider asks for a cache folder.
+    final cacheDir = Directory.systemTemp.createTempSync('rydr_router_test_');
+    addTearDown(() => cacheDir.deleteSync(recursive: true));
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/path_provider'),
-          (call) async => Directory.systemTemp.path,
+          (call) async => cacheDir.path,
         );
     addTearDown(
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
