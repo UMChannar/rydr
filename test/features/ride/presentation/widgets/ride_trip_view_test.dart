@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/di/injection.dart';
@@ -8,6 +9,7 @@ import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/utils/geo_math.dart';
 import 'package:rydr/core/widgets/car_marker.dart';
+import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/driver/domain/usecases/watch_driver_location.dart';
@@ -32,6 +34,7 @@ class _MockWatchDriverLocation extends Mock implements WatchDriverLocation {}
 void main() {
   late _MockGetDriverProfile getProfile;
   late _MockWatchDriverLocation watchLocation;
+  late MockGetRoute getRoute;
   late StreamController<Result<DriverLocation?>> locations;
   var cancelled = 0;
 
@@ -60,6 +63,7 @@ void main() {
     cancelled = 0;
     getProfile = _MockGetDriverProfile();
     watchLocation = _MockWatchDriverLocation();
+    getRoute = getRouteFindingNone();
     locations = StreamController<Result<DriverLocation?>>.broadcast();
     when(() => getProfile(any())).thenAnswer(
       (_) async => const Ok<DriverPublicProfile?>(sampleDriverPublicProfile),
@@ -70,6 +74,7 @@ void main() {
         getProfile,
         watchLocation,
         const PickupEtaEstimator(),
+        getRoute,
       ),
     );
   });
@@ -81,6 +86,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
+    Ride? atRide,
     bool dark = false,
     double textScale = 1,
     Size size = const Size(360, 740),
@@ -88,7 +94,7 @@ void main() {
     await tester.pumpLocalized(
       Scaffold(
         body: RideTripView(
-          ride: ride,
+          ride: atRide ?? ride,
           onCancel: () => cancelled++,
           tileProvider: FakeTileProvider(),
         ),
@@ -210,6 +216,96 @@ void main() {
       matching: find.byType(IgnorePointer),
     );
     expect(tester.widget<IgnorePointer>(ignore.first).ignoring, isTrue);
+  });
+
+  Ride withStatus(RideStatus status, {DateTime? arrivedAt}) => Ride(
+    id: ride.id,
+    riderId: ride.riderId,
+    status: status,
+    driverId: ride.driverId,
+    pickup: ride.pickup,
+    dropoff: ride.dropoff,
+    rideType: ride.rideType,
+    route: ride.route,
+    fare: ride.fare,
+    paymentMethod: ride.paymentMethod,
+    requestedAt: ride.requestedAt,
+    arrivedAt: arrivedAt,
+  );
+
+  final approach = TripRoute(
+    distanceMeters: 1000,
+    durationSeconds: 240,
+    points: [driverLocation.position, ride.pickup.coordinates],
+  );
+
+  testWidgets('draws the approach road while the driver is on the way', (
+    tester,
+  ) async {
+    when(
+      () => getRoute(any()),
+    ).thenAnswer((_) async => Ok<TripRoute?>(approach));
+    await pump(tester, atRide: withStatus(RideStatus.driverArriving));
+    expect(find.byType(PolylineLayer), findsOneWidget);
+
+    locations.add(Ok(driverLocation));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(PolylineLayer), findsNWidgets(2));
+    expect(find.text('4'), findsOneWidget);
+  });
+
+  testWidgets('at the pickup the arrived banner and sheet replace the rest', (
+    tester,
+  ) async {
+    when(
+      () => getRoute(any()),
+    ).thenAnswer((_) async => Ok<TripRoute?>(approach));
+    await pump(
+      tester,
+      atRide: withStatus(
+        RideStatus.driverArrived,
+        arrivedAt: DateTime.now().toUtc(),
+      ),
+    );
+    locations.add(
+      Ok(
+        DriverLocation(
+          driverId: driverLocation.driverId,
+          rideType: ride.rideType,
+          position: ride.pickup.coordinates,
+          bearing: 0,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Bilal Raza has arrived'), findsOneWidget);
+    expect(find.text('Look for a white Cultus'), findsOneWidget);
+    expect(find.text('MATCH THIS PLATE'), findsOneWidget);
+    expect(find.text('ICT / AKD 305'), findsOneWidget);
+    expect(find.text('Free waiting time'), findsOneWidget);
+    expect(find.text('Meet at Centaurus Mall'), findsNothing);
+    expect(find.byType(CarMarker), findsOneWidget);
+    expect(find.byType(PolylineLayer), findsOneWidget);
+    expect(find.text('min'), findsNothing);
+
+    await tester.tap(find.text('Cancel ride · Rs 100 fee applies'));
+    expect(cancelled, 1);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('arrived without an arrival time hides the countdown', (
+    tester,
+  ) async {
+    await pump(tester, atRide: withStatus(RideStatus.driverArrived));
+
+    expect(find.text('Free waiting time'), findsNothing);
+    expect(find.text('MATCH THIS PLATE'), findsOneWidget);
   });
 
   for (final dark in [false, true]) {

@@ -86,6 +86,7 @@ void main() {
         getDriverProfile,
         watchDriverLocation,
         const PickupEtaEstimator(),
+        getRouteFindingNone(),
       ),
     );
   });

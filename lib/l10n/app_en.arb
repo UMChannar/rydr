@@ -1320,6 +1320,55 @@
       }
     }
   },
+  "rideBannerArrivedTitle": "{name} has arrived",
+  "@rideBannerArrivedTitle": {
+    "description": "Title of the status banner once the driver has reached the pickup.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideBannerArrivedFallback": "Your driver has arrived",
+  "@rideBannerArrivedFallback": {
+    "description": "Title of the status banner at the pickup when the driver's name is not available."
+  },
+  "rideBannerLookFor": "Look for a {colour} {model}",
+  "@rideBannerLookFor": {
+    "description": "Subtitle of the arrived banner telling the rider which car to look for.",
+    "placeholders": {
+      "colour": {
+        "type": "String",
+        "example": "white"
+      },
+      "model": {
+        "type": "String",
+        "example": "Cultus"
+      }
+    }
+  },
+  "rideMatchPlate": "Match this plate",
+  "@rideMatchPlate": {
+    "description": "Label above the large number plate shown when the driver has arrived."
+  },
+  "rideFreeWaiting": "Free waiting time",
+  "@rideFreeWaiting": {
+    "description": "Label of the countdown of free waiting time at the pickup."
+  },
+  "rideFreeWaitingOver": "Free waiting time is over",
+  "@rideFreeWaitingOver": {
+    "description": "Shown in place of the countdown once the free waiting time has run out."
+  },
+  "rideCancelWithFee": "Cancel ride · {fee} fee applies",
+  "@rideCancelWithFee": {
+    "description": "Cancel button once the driver has arrived, naming the late cancellation fee.",
+    "placeholders": {
+      "fee": {
+        "type": "String",
+        "example": "Rs 100"
+      }
+    }
+  },
   "rideEtaMinutesUnit": "min",
   "@rideEtaMinutesUnit": {
     "description": "Unit shown under the arrival minutes in the status banner."

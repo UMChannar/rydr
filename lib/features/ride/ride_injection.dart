@@ -65,5 +65,5 @@ void registerRideFeature(GetIt sl) {
     ..registerLazySingleton(() => AcceptRide(sl()))
     ..registerLazySingleton(() => ExpireRideRequest(sl()))
     ..registerFactory(() => RideBloc(sl(), sl(), sl(), sl(), sl()))
-    ..registerFactory(() => DriverTrackingBloc(sl(), sl(), sl()));
+    ..registerFactory(() => DriverTrackingBloc(sl(), sl(), sl(), sl()));
 }

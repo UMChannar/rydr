@@ -15,7 +15,7 @@ import 'package:rydr/core/widgets/map_round_button.dart';
 import 'package:rydr/core/widgets/map_tile_layer.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_camera.dart';
 
-/// The map of an active trip: the route, the pins and the assigned car. It
+/// The map of an active trip: the route, the approach, the pins and the assigned car. It
 /// takes plain values, so it works under any bloc. The camera refits only
 /// when [fitKey] changes (and once the map is ready) or on the recenter
 /// button, so it never fights the rider's own panning. Rotation is off, so a
@@ -24,6 +24,7 @@ class TripMap extends StatefulWidget {
   const TripMap({
     super.key,
     this.route,
+    this.approach,
     required this.pickup,
     this.dropoff,
     this.carPosition,
@@ -36,6 +37,10 @@ class TripMap extends StatefulWidget {
 
   /// The trip's route, drawn under the pins; null or short draws nothing.
   final List<Coordinates>? route;
+
+  /// The road the driver is taking to the pickup, drawn over [route]; null or
+  /// short draws nothing.
+  final List<Coordinates>? approach;
   final Coordinates pickup;
   final Coordinates? dropoff;
   final Coordinates? carPosition;
@@ -91,7 +96,7 @@ class _TripMapState extends State<TripMap> {
 
   void _fit() => RideCamera.fit(
     _controller,
-    [?widget.carPosition, widget.pickup],
+    [?widget.carPosition, widget.pickup, ...?widget.approach],
     RideCamera.padding(
       mapHeight: _mapHeight,
       top: widget.topInset,
@@ -104,6 +109,7 @@ class _TripMapState extends State<TripMap> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final route = widget.route;
+    final approach = widget.approach;
     final dropoff = widget.dropoff;
     final car = widget.carPosition;
     return LayoutBuilder(
@@ -130,20 +136,21 @@ class _TripMapState extends State<TripMap> {
               ),
               children: [
                 MapTileLayer(tileProvider: widget.tileProvider),
-                if (route != null && route.length >= 2)
-                  PolylineLayer(
-                    polylines: [
-                      Polyline(
-                        points: [for (final point in route) point.toLatLng()],
-                        strokeWidth: AppSizes.routeStrokeWidth,
-                        color: colors.mapRoute,
-                        borderStrokeWidth: AppSizes.routeBorderWidth,
-                        borderColor: colors.mapRouteCasing,
-                        strokeCap: StrokeCap.round,
-                        strokeJoin: StrokeJoin.round,
-                      ),
-                    ],
-                  ),
+                for (final path in [route, approach])
+                  if (path != null && path.length >= 2)
+                    PolylineLayer(
+                      polylines: [
+                        Polyline(
+                          points: [for (final point in path) point.toLatLng()],
+                          strokeWidth: AppSizes.routeStrokeWidth,
+                          color: colors.mapRoute,
+                          borderStrokeWidth: AppSizes.routeBorderWidth,
+                          borderColor: colors.mapRouteCasing,
+                          strokeCap: StrokeCap.round,
+                          strokeJoin: StrokeJoin.round,
+                        ),
+                      ],
+                    ),
                 MarkerLayer(
                   markers: [
                     Marker(

@@ -1743,6 +1743,48 @@ abstract class AppLocalizations {
   /// **'Meet at {pickup}'**
   String rideBannerMeetAt(String pickup);
 
+  /// Title of the status banner once the driver has reached the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has arrived'**
+  String rideBannerArrivedTitle(String name);
+
+  /// Title of the status banner at the pickup when the driver's name is not available.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver has arrived'**
+  String get rideBannerArrivedFallback;
+
+  /// Subtitle of the arrived banner telling the rider which car to look for.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a {colour} {model}'**
+  String rideBannerLookFor(String colour, String model);
+
+  /// Label above the large number plate shown when the driver has arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Match this plate'**
+  String get rideMatchPlate;
+
+  /// Label of the countdown of free waiting time at the pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Free waiting time'**
+  String get rideFreeWaiting;
+
+  /// Shown in place of the countdown once the free waiting time has run out.
+  ///
+  /// In en, this message translates to:
+  /// **'Free waiting time is over'**
+  String get rideFreeWaitingOver;
+
+  /// Cancel button once the driver has arrived, naming the late cancellation fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride · {fee} fee applies'**
+  String rideCancelWithFee(String fee);
+
   /// Unit shown under the arrival minutes in the status banner.
   ///
   /// In en, this message translates to:

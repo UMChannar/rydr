@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:rydr/core/error/failures.dart';
+import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
+import 'package:rydr/features/ride/domain/entities/route_progress.dart';
 
 /// [unavailable] covers an unknown driver and a failed lookup alike: the UI
 /// shows the fallback card either way.
@@ -15,6 +17,8 @@ final class DriverTrackingState extends Equatable {
     this.location,
     this.locationFailure,
     this.pickupEta,
+    this.approach,
+    this.toDropoff,
   });
 
   final DriverProfileStatus profileStatus;
@@ -24,12 +28,19 @@ final class DriverTrackingState extends Equatable {
   final DriverLocation? location;
   final Failure? locationFailure;
 
-  /// Straight-line estimate from [location] to the pickup; null without a
-  /// location.
+  /// Time from [location] to the pickup: measured along [approach] once it is
+  /// known, a straight-line estimate before; null without a location.
   final Duration? pickupEta;
 
+  /// The road from the driver's first position to the pickup; null until it
+  /// loads, and for good when no route can be found.
+  final TripRoute? approach;
+
+  /// How far [location] is along the trip route; null without a location.
+  final RouteProgress? toDropoff;
+
   /// Omitting [locationFailure] clears it. [clearLocation] drops the location
-  /// and the estimate that came from it.
+  /// and the estimates that came from it.
   DriverTrackingState copyWith({
     DriverProfileStatus? profileStatus,
     DriverPublicProfile? profile,
@@ -37,12 +48,16 @@ final class DriverTrackingState extends Equatable {
     bool clearLocation = false,
     Failure? locationFailure,
     Duration? pickupEta,
+    TripRoute? approach,
+    RouteProgress? toDropoff,
   }) => DriverTrackingState(
     profileStatus: profileStatus ?? this.profileStatus,
     profile: profile ?? this.profile,
     location: clearLocation ? null : (location ?? this.location),
     locationFailure: locationFailure,
     pickupEta: clearLocation ? null : (pickupEta ?? this.pickupEta),
+    approach: approach ?? this.approach,
+    toDropoff: clearLocation ? null : (toDropoff ?? this.toDropoff),
   );
 
   @override
@@ -52,6 +67,8 @@ final class DriverTrackingState extends Equatable {
     location,
     locationFailure,
     pickupEta,
+    approach,
+    toDropoff,
   ];
 
   /// Omits the profile and location on purpose: they are personal data.

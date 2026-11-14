@@ -5,11 +5,14 @@ import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/widgets/measure_size.dart';
+import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
+import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
+import 'package:rydr/features/ride/presentation/widgets/driver_arrived_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/driver_assigned_sheet.dart';
 import 'package:rydr/features/ride/presentation/widgets/ride_status_banner.dart';
 import 'package:rydr/features/ride/presentation/widgets/trip_map.dart';
@@ -67,20 +70,34 @@ class _RideTripStackState extends State<RideTripStack> {
           BlocSelector<
             DriverTrackingBloc,
             DriverTrackingState,
-            DriverLocation?
+            (DriverLocation?, TripRoute?)
           >(
-            selector: (state) => state.location,
-            builder: (context, location) => TripMap(
-              route: ride.route.points,
-              pickup: ride.pickup.coordinates,
-              dropoff: ride.dropoff.coordinates,
-              carPosition: location?.position,
-              carBearing: location?.bearing ?? 0,
-              fitKey: (location != null, _sheetMeasured, _bannerHeight > 0),
-              bottomInset: _sheetInset,
-              topInset: _bannerHeight,
-              tileProvider: widget.tileProvider,
-            ),
+            selector: (state) => (state.location, state.approach),
+            builder: (context, tracking) {
+              final (location, approach) = tracking;
+              final drawn = switch (ride.status) {
+                RideStatus.accepted || RideStatus.driverArriving => approach,
+                _ => null,
+              };
+              return TripMap(
+                route: ride.route.points,
+                approach: drawn?.points,
+                pickup: ride.pickup.coordinates,
+                dropoff: ride.dropoff.coordinates,
+                carPosition: location?.position,
+                carBearing: location?.bearing ?? 0,
+                fitKey: (
+                  ride.status,
+                  location != null,
+                  drawn != null,
+                  _sheetMeasured,
+                  _bannerHeight > 0,
+                ),
+                bottomInset: _sheetInset,
+                topInset: _bannerHeight,
+                tileProvider: widget.tileProvider,
+              );
+            },
           ),
           Align(
             alignment: Alignment.topCenter,
@@ -94,13 +111,17 @@ class _RideTripStackState extends State<RideTripStack> {
                       BlocSelector<
                         DriverTrackingBloc,
                         DriverTrackingState,
-                        (Duration?, bool)
+                        (Duration?, bool, DriverPublicProfile?)
                       >(
-                        selector: (state) =>
-                            (state.pickupEta, state.locationFailure != null),
+                        selector: (state) => (
+                          state.pickupEta,
+                          state.locationFailure != null,
+                          state.profile,
+                        ),
                         builder: (context, arrival) => RideStatusBanner(
                           status: ride.status,
                           pickupName: pickupName,
+                          profile: arrival.$3,
                           eta: arrival.$2 ? null : arrival.$1,
                           locationUnavailable: arrival.$2,
                         ),
@@ -120,16 +141,28 @@ class _RideTripStackState extends State<RideTripStack> {
                     (DriverProfileStatus, DriverPublicProfile?)
                   >(
                     selector: (state) => (state.profileStatus, state.profile),
-                    builder: (context, card) => DriverAssignedSheet(
-                      profileStatus: card.$1,
-                      profile: card.$2,
-                      pickup: ride.pickup,
-                      dropoff: ride.dropoff,
-                      maxHeight:
+                    builder: (context, card) {
+                      final maxHeight =
                           constraints.maxHeight *
-                          AppSizes.tripSheetCollapsedMax,
-                      onCancel: widget.onCancel,
-                    ),
+                          AppSizes.tripSheetCollapsedMax;
+                      return switch (ride.status) {
+                        RideStatus.driverArrived => DriverArrivedSheet(
+                          profileStatus: card.$1,
+                          profile: card.$2,
+                          arrivedAt: ride.arrivedAt,
+                          maxHeight: maxHeight,
+                          onCancel: widget.onCancel,
+                        ),
+                        _ => DriverAssignedSheet(
+                          profileStatus: card.$1,
+                          profile: card.$2,
+                          pickup: ride.pickup,
+                          dropoff: ride.dropoff,
+                          maxHeight: maxHeight,
+                          onCancel: widget.onCancel,
+                        ),
+                      };
+                    },
                   ),
             ),
           ),

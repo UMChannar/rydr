@@ -30,6 +30,7 @@ class RideTripView extends StatelessWidget {
             driverId: ride.driverId ?? '',
             pickup: ride.pickup.coordinates,
             rideType: ride.rideType,
+            tripRoute: ride.route,
           ),
         ),
       child: RideTripStack(

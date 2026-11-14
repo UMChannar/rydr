@@ -7,17 +7,21 @@ import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/core/utils/geo_math.dart';
+import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/booking/domain/services/pickup_eta_estimator.dart';
+import 'package:rydr/features/booking/domain/usecases/route_params.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/driver/domain/usecases/watch_driver_location.dart';
 import 'package:rydr/features/profile/domain/entities/driver_public_profile.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/domain/usecases/get_driver_profile.dart';
+import 'package:rydr/features/ride/domain/services/trip_eta.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_bloc.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_event.dart';
 import 'package:rydr/features/ride/presentation/bloc/driver_tracking_state.dart';
 
 import '../../../profile/profile_fixtures.dart';
+import '../../ride_fixtures.dart';
 
 class _MockGetDriverProfile extends Mock implements GetDriverProfile {}
 
@@ -38,19 +42,32 @@ void main() {
     position: GeoMath.offset(pickup, 100, 90),
     bearing: 20,
   );
-  const started = DriverTrackingStarted(
+  final tripRoute = TripRoute(
+    distanceMeters: 5000,
+    durationSeconds: 600,
+    points: [pickup, GeoMath.offset(pickup, 5000, 0)],
+  );
+  final started = DriverTrackingStarted(
     driverId: driverId,
     pickup: pickup,
     rideType: RideType.economy,
+    tripRoute: tripRoute,
+  );
+  final approach = TripRoute(
+    distanceMeters: 1200,
+    durationSeconds: 300,
+    points: [nearby.position, pickup],
   );
   final etaOf = const PickupEtaEstimator().etaFor;
 
   late _MockGetDriverProfile getProfile;
   late _MockWatchDriverLocation watchLocation;
+  late MockGetRoute getRoute;
 
   setUp(() {
     getProfile = _MockGetDriverProfile();
     watchLocation = _MockWatchDriverLocation();
+    getRoute = getRouteFindingNone();
     when(() => getProfile(driverId)).thenAnswer(
       (_) async => const Ok<DriverPublicProfile?>(sampleDriverPublicProfile),
     );
@@ -63,6 +80,7 @@ void main() {
     getProfile,
     watchLocation,
     const PickupEtaEstimator(),
+    getRoute,
   );
 
   blocTest<DriverTrackingBloc, DriverTrackingState>(
@@ -90,12 +108,14 @@ void main() {
           to: pickup,
           type: RideType.economy,
         ),
+        toDropoff: TripEta.along(tripRoute, nearby.position),
       ),
       DriverTrackingState(
         profileStatus: DriverProfileStatus.ready,
         profile: sampleDriverPublicProfile,
         location: nearer,
         pickupEta: const Duration(minutes: 1),
+        toDropoff: TripEta.along(tripRoute, nearer.position),
       ),
     ],
   );
@@ -193,10 +213,11 @@ void main() {
       profile: sampleDriverPublicProfile,
     ),
     act: (bloc) => bloc.add(
-      const DriverTrackingStarted(
+      DriverTrackingStarted(
         driverId: driverId,
         pickup: pickup,
         rideType: RideType.economy,
+        tripRoute: tripRoute,
         loadProfile: false,
       ),
     ),
@@ -242,13 +263,156 @@ void main() {
   });
 
   test('the start event hides the driver and the pickup', () {
+    expect(started.toString(), 'DriverTrackingStarted(redacted)');
     expect(
-      const DriverTrackingStarted(
-        driverId: driverId,
-        pickup: pickup,
-        rideType: RideType.economy,
+      const DriverTrackingApproachRequested(
+        from: pickup,
+        to: pickup,
       ).toString(),
-      'DriverTrackingStarted(redacted)',
+      'DriverTrackingApproachRequested(redacted)',
+    );
+  });
+
+  group('approach', () {
+    late StreamController<Result<DriverLocation?>> locations;
+
+    setUp(() {
+      locations = StreamController<Result<DriverLocation?>>();
+      when(() => watchLocation(driverId)).thenAnswer((_) => locations.stream);
+      when(
+        () => getRoute(any()),
+      ).thenAnswer((_) async => Ok<TripRoute?>(approach));
+      addTearDown(locations.close);
+    });
+
+    Future<void> settle() => pumpEventQueue();
+
+    blocTest<DriverTrackingBloc, DriverTrackingState>(
+      'is fetched once, from the first position to the pickup',
+      build: build,
+      act: (bloc) async {
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearby));
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearer));
+        await settle();
+      },
+      verify: (bloc) {
+        final params =
+            verify(() => getRoute(captureAny())).captured.single as RouteParams;
+        expect(params.from, nearby.position);
+        expect(params.to, pickup);
+        expect(bloc.state.approach, approach);
+      },
+    );
+
+    blocTest<DriverTrackingBloc, DriverTrackingState>(
+      'sets the eta from the road once it arrives, then counts down along it',
+      build: build,
+      act: (bloc) async {
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearby));
+        await settle();
+        expect(bloc.state.approach, approach);
+        expect(
+          bloc.state.pickupEta,
+          TripEta.along(approach, nearby.position).remaining,
+        );
+        expect(bloc.state.pickupEta!.inSeconds, closeTo(300, 2));
+        locations.add(Ok<DriverLocation?>(nearer));
+        await settle();
+      },
+      verify: (bloc) {
+        final expected = TripEta.along(approach, nearer.position).remaining;
+        expect(bloc.state.pickupEta, expected);
+        expect(bloc.state.pickupEta!.inSeconds, lessThan(60));
+      },
+    );
+
+    blocTest<DriverTrackingBloc, DriverTrackingState>(
+      'also measures the progress along the trip route',
+      build: build,
+      act: (bloc) async {
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearer));
+        await settle();
+      },
+      verify: (bloc) => expect(
+        bloc.state.toDropoff,
+        TripEta.along(tripRoute, nearer.position),
+      ),
+    );
+
+    for (final (name, answer) in [
+      (
+        'a failed route',
+        () async => const Err<TripRoute?>(ServerFailure()),
+      ),
+      ('no route', () async => const Ok<TripRoute?>(null)),
+    ]) {
+      blocTest<DriverTrackingBloc, DriverTrackingState>(
+        '$name keeps the straight-line estimate',
+        build: build,
+        setUp: () => when(() => getRoute(any())).thenAnswer((_) => answer()),
+        act: (bloc) async {
+          bloc.add(started);
+          await settle();
+          locations.add(Ok<DriverLocation?>(nearby));
+          await settle();
+          locations.add(Ok<DriverLocation?>(nearer));
+          await settle();
+        },
+        verify: (bloc) {
+          verify(() => getRoute(any())).called(1);
+          expect(bloc.state.approach, isNull);
+          expect(bloc.state.pickupEta, const Duration(minutes: 1));
+        },
+      );
+    }
+
+    blocTest<DriverTrackingBloc, DriverTrackingState>(
+      'reopening the page fetches it once more from where the car is',
+      build: build,
+      act: (bloc) async {
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearby));
+        await settle();
+        locations = StreamController<Result<DriverLocation?>>();
+        when(() => watchLocation(driverId)).thenAnswer((_) => locations.stream);
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearer));
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearer));
+        await settle();
+      },
+      verify: (bloc) {
+        final calls = verify(() => getRoute(captureAny())).captured;
+        expect(calls, hasLength(2));
+        expect((calls.last as RouteParams).from, nearer.position);
+      },
+    );
+
+    blocTest<DriverTrackingBloc, DriverTrackingState>(
+      'a null location clears the progress along the trip but keeps the road',
+      build: build,
+      act: (bloc) async {
+        bloc.add(started);
+        await settle();
+        locations.add(Ok<DriverLocation?>(nearby));
+        await settle();
+        locations.add(const Ok<DriverLocation?>(null));
+        await settle();
+      },
+      verify: (bloc) {
+        expect(bloc.state.toDropoff, isNull);
+        expect(bloc.state.pickupEta, isNull);
+        expect(bloc.state.approach, approach);
+      },
     );
   });
 }

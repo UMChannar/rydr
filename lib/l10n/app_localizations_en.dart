@@ -976,6 +976,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rideBannerArrivedTitle(String name) {
+    return '$name has arrived';
+  }
+
+  @override
+  String get rideBannerArrivedFallback => 'Your driver has arrived';
+
+  @override
+  String rideBannerLookFor(String colour, String model) {
+    return 'Look for a $colour $model';
+  }
+
+  @override
+  String get rideMatchPlate => 'Match this plate';
+
+  @override
+  String get rideFreeWaiting => 'Free waiting time';
+
+  @override
+  String get rideFreeWaitingOver => 'Free waiting time is over';
+
+  @override
+  String rideCancelWithFee(String fee) {
+    return 'Cancel ride · $fee fee applies';
+  }
+
+  @override
   String get rideEtaMinutesUnit => 'min';
 
   @override
