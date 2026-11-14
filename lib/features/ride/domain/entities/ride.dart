@@ -22,6 +22,9 @@ final class Ride extends Equatable {
     required this.fare,
     required this.paymentMethod,
     required this.requestedAt,
+    this.arrivedAt,
+    this.startedAt,
+    this.completedAt,
   });
 
   final String id;
@@ -43,6 +46,12 @@ final class Ride extends Equatable {
   /// When the rider confirmed, in UTC.
   final DateTime requestedAt;
 
+  /// When the driver reached the pickup, the trip began and the trip ended, in
+  /// UTC; null until each happens.
+  final DateTime? arrivedAt;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+
   @override
   List<Object?> get props => [
     id,
@@ -57,6 +66,9 @@ final class Ride extends Equatable {
     fare,
     paymentMethod,
     requestedAt,
+    arrivedAt,
+    startedAt,
+    completedAt,
   ];
 
   /// Keeps only what is safe to log: the rider, trip and payment are personal data.
