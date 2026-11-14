@@ -1062,6 +1062,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String incomingRequestAnnouncement(String rideType, String fare) {
+    return 'New $rideType request, $fare';
+  }
+
+  @override
   String get incomingRequestAccept => 'Accept ride';
 
   @override

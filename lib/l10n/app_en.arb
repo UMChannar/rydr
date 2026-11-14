@@ -1435,6 +1435,18 @@
       }
     }
   },
+  "incomingRequestAnnouncement": "New {rideType} request, {fare}",
+  "@incomingRequestAnnouncement": {
+    "description": "Spoken by screen readers when a new ride request appears in front of the driver, with the ride type and the fare.",
+    "placeholders": {
+      "rideType": {
+        "type": "String"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
   "incomingRequestAccept": "Accept ride",
   "@incomingRequestAccept": {
     "description": "Button that accepts the incoming ride request."

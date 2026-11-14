@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
+import 'package:rydr/core/utils/extensions/money_l10n.dart';
 import 'package:rydr/core/widgets/measure_size.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_state.dart';
@@ -19,8 +21,10 @@ import 'package:rydr/features/driver/presentation/widgets/incoming_request_scrim
 import 'package:rydr/features/driver/presentation/widgets/incoming_request_sheet.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_top_bar.dart';
 import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
+import 'package:rydr/features/profile/presentation/widgets/ride_type_l10n.dart';
 import 'package:rydr/features/rider_home/domain/entities/location_settings_target.dart';
 import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
+import 'package:rydr/features/ride/domain/entities/ride.dart';
 
 /// The driver's home: the map, a veil while offline, the top bar and the
 /// status sheet with the online toggle, which an incoming request replaces.
@@ -109,6 +113,19 @@ class _DriverHomeViewState extends State<DriverHomeView> {
     }
   }
 
+  /// Said once when a new request appears, not on every countdown tick.
+  void _announceRequest(Ride ride) {
+    final l10n = context.l10n;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l10n.incomingRequestAnnouncement(
+        ride.rideType.label(l10n),
+        l10n.money(ride.fare.total),
+      ),
+      Directionality.of(context),
+    );
+  }
+
   void _showNotice(IncomingRequestNotice notice) {
     final l10n = context.l10n;
     _showMessage(switch (notice) {
@@ -145,6 +162,12 @@ class _DriverHomeViewState extends State<DriverHomeView> {
               (current.status == DriverAvailabilityStatus.online ||
                   current.status == DriverAvailabilityStatus.offline),
           listener: (context, state) => _syncRequests(state),
+        ),
+        BlocListener<IncomingRequestBloc, IncomingRequestState>(
+          listenWhen: (previous, current) =>
+              current.current != null &&
+              previous.current?.id != current.current?.id,
+          listener: (context, state) => _announceRequest(state.current!),
         ),
         BlocListener<IncomingRequestBloc, IncomingRequestState>(
           listenWhen: (previous, current) =>

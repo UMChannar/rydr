@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -270,6 +272,30 @@ void main() {
       expect(find.byType(IncomingRequestSheet), findsOneWidget);
       expect(find.text('Accept ride'), findsOneWidget);
       expect(find.text('Go offline'), findsNothing);
+    });
+
+    testWidgets('a new request is announced once, not on every tick', (
+      tester,
+    ) async {
+      final states = StreamController<IncomingRequestState>();
+      addTearDown(states.close);
+      whenListen(
+        incoming,
+        states.stream,
+        initialState: const IncomingRequestState(),
+      );
+      await pump(tester);
+      tester.takeAnnouncements();
+
+      states
+        ..add(withRequest)
+        ..add(withRequest.copyWith(secondsLeft: 14))
+        ..add(withRequest.copyWith(secondsLeft: 13));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final announcements = tester.takeAnnouncements();
+      expect(announcements, hasLength(1));
+      expect(announcements.single.message, 'New Economy request, Rs 520');
     });
 
     testWidgets('the status sheet shows when no request is on screen', (

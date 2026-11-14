@@ -1879,6 +1879,12 @@ abstract class AppLocalizations {
   /// **'{seconds, plural, =1{1 second left to respond} other{{seconds} seconds left to respond}}'**
   String incomingRequestCountdownSemantics(int seconds);
 
+  /// Spoken by screen readers when a new ride request appears in front of the driver, with the ride type and the fare.
+  ///
+  /// In en, this message translates to:
+  /// **'New {rideType} request, {fare}'**
+  String incomingRequestAnnouncement(String rideType, String fare);
+
   /// Button that accepts the incoming ride request.
   ///
   /// In en, this message translates to:
