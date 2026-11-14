@@ -81,6 +81,7 @@ class IncomingRequestSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         IncomingRequestActions(
+                          rideId: ride.id,
                           isSubmitting: state.isSubmitting,
                           onAccept: () => bloc.add(
                             IncomingRequestAccepted(rideId: ride.id),

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rydr/core/services/coordinates.dart';
+import 'package:rydr/core/theme/app_motion.dart';
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dart';
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.dart';
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
@@ -55,6 +56,7 @@ void main() {
     bool dark = false,
     double textScale = 1,
     Size size = const Size(360, 740),
+    bool pastGuard = true,
   }) async {
     await tester.pumpLocalized(
       BlocProvider<IncomingRequestBloc>.value(
@@ -68,8 +70,24 @@ void main() {
       textScale: textScale,
       size: size,
     );
+    // Settling would run the clock past the guard.
+    if (!pastGuard) return;
     await tester.pumpAndSettle();
+    await tester.pump(AppMotion.tapGuard);
   }
+
+  Ride rideNamed(String id) => Ride(
+    id: id,
+    riderId: sampleRide.riderId,
+    status: sampleRide.status,
+    pickup: sampleRide.pickup,
+    dropoff: sampleRide.dropoff,
+    rideType: sampleRide.rideType,
+    route: sampleRide.route,
+    fare: sampleRide.fare,
+    paymentMethod: sampleRide.paymentMethod,
+    requestedAt: sampleRide.requestedAt,
+  );
 
   testWidgets('renders the fare, the trip and the route', (tester) async {
     await pump(tester);
@@ -153,44 +171,64 @@ void main() {
     ).called(1);
   });
 
-  testWidgets('a swapped request fades in and the tap goes to the new ride', (
-    tester,
-  ) async {
-    final states = StreamController<IncomingRequestState>();
-    addTearDown(states.close);
-    whenListen(bloc, states.stream, initialState: stateWith());
-    await pump(tester);
-    final nextRide = Ride(
-      id: 'next',
-      riderId: sampleRide.riderId,
-      status: sampleRide.status,
-      pickup: sampleRide.pickup,
-      dropoff: sampleRide.dropoff,
-      rideType: sampleRide.rideType,
-      route: sampleRide.route,
-      fare: sampleRide.fare,
-      paymentMethod: sampleRide.paymentMethod,
-      requestedAt: sampleRide.requestedAt,
-    );
-    final next = stateWith().copyWith(current: nextRide);
+  for (final reduced in [false, true]) {
+    final mode = reduced ? 'under reduced motion' : 'with motion';
 
-    states.add(next);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    // Mid-switch both sheets exist; a tap on the outgoing one passes through
-    // to the new one, so it can never carry the old ride's id.
-    expect(find.text('Accept ride'), findsNWidgets(2));
-    await tester.tap(find.text('Accept ride').first, warnIfMissed: false);
-    await tester.pumpAndSettle();
+    void setReduced(WidgetTester tester) {
+      if (!reduced) return;
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+    }
 
-    expect(find.text('Accept ride'), findsOneWidget);
-    verify(
-      () => bloc.add(const IncomingRequestAccepted(rideId: 'next')),
-    ).called(1);
-    verifyNever(
-      () => bloc.add(const IncomingRequestAccepted(rideId: sampleRideId)),
-    );
-  });
+    testWidgets('a request ignores taps until the guard elapses $mode', (
+      tester,
+    ) async {
+      setReduced(tester);
+      await pump(tester, pastGuard: false);
+
+      await tester.tap(find.text('Accept ride'), warnIfMissed: false);
+      await tester.tap(find.text('Decline'), warnIfMissed: false);
+      await tester.pump(AppMotion.tapGuard - const Duration(milliseconds: 1));
+      await tester.tap(find.text('Accept ride'), warnIfMissed: false);
+      verifyNever(() => bloc.add(any()));
+
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.tap(find.text('Accept ride'));
+      verify(
+        () => bloc.add(const IncomingRequestAccepted(rideId: sampleRideId)),
+      ).called(1);
+    });
+
+    testWidgets('a swapped request restarts the guard and gets the tap '
+        '$mode', (tester) async {
+      setReduced(tester);
+      final states = StreamController<IncomingRequestState>();
+      addTearDown(states.close);
+      whenListen(bloc, states.stream, initialState: stateWith());
+      await pump(tester);
+
+      states.add(stateWith().copyWith(current: rideNamed('next')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Accept ride').last, warnIfMissed: false);
+      await tester.tap(find.text('Decline').last, warnIfMissed: false);
+      verifyNever(() => bloc.add(any()));
+
+      await tester.pump(AppMotion.tapGuard);
+      await tester.pumpAndSettle();
+      expect(find.text('Accept ride'), findsOneWidget);
+      await tester.tap(find.text('Accept ride'));
+      verify(
+        () => bloc.add(const IncomingRequestAccepted(rideId: 'next')),
+      ).called(1);
+      verifyNever(
+        () => bloc.add(const IncomingRequestAccepted(rideId: sampleRideId)),
+      );
+    });
+  }
 
   testWidgets('Accept shows a spinner and Decline is disabled while '
       'submitting', (tester) async {
