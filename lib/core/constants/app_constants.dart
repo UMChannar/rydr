@@ -8,4 +8,7 @@ abstract final class AppConstants {
   static const double mapMinZoom = 4;
   static const double mapMaxZoom = 19;
   static const String mapUserAgentPackageName = 'com.umchannar.rydr';
+
+  /// Pakistan police emergency line, dialled by the SOS button.
+  static const String emergencyNumber = '15';
 }

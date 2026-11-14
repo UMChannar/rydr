@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:rydr/core/config/env.dart';
 import 'package:rydr/features/profile/data/datasources/driver_directory_remote_data_source.dart';
 import 'package:rydr/features/profile/data/datasources/simulated_driver_directory_remote_data_source.dart';
 import 'package:rydr/features/profile/data/datasources/simulated_user_profile_remote_data_source.dart';
@@ -30,7 +31,9 @@ void registerProfileFeature(GetIt sl) {
       () => UserProfileRepositoryImpl(remote: sl(), logger: sl()),
     )
     ..registerLazySingleton<DriverDirectoryRemoteDataSource>(
-      SimulatedDriverDirectoryRemoteDataSource.new,
+      () => SimulatedDriverDirectoryRemoteDataSource(
+        phone: Env.demoDriverPhone.isEmpty ? null : Env.demoDriverPhone,
+      ),
     )
     ..registerLazySingleton<DriverDirectoryRepository>(
       () => DriverDirectoryRepositoryImpl(remote: sl(), logger: sl()),
