@@ -177,7 +177,7 @@ void main() {
     setUp: () => when(() => accept(any())).thenAnswer((_) async => Ok(a)),
     act: (bloc) async {
       await start(bloc, [a, b]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
       feed.add(Ok([b]));
       await settle();
@@ -203,7 +203,7 @@ void main() {
     ),
     act: (bloc) async {
       await start(bloc, [a, b]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
     },
     verify: (bloc) {
@@ -223,7 +223,7 @@ void main() {
     ),
     act: (bloc) async {
       await start(bloc, [a]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
     },
     verify: (bloc) {
@@ -272,7 +272,7 @@ void main() {
     },
     act: (bloc) async {
       await start(bloc, [a]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
       feed.add(const Ok([]));
       await settle();
@@ -290,7 +290,7 @@ void main() {
     setUp: () => when(() => accept(any())).thenAnswer((_) async => Ok(a)),
     act: (bloc) async {
       await start(bloc, [a]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
       feed.add(Ok([a]));
       await settle();
@@ -313,7 +313,7 @@ void main() {
       await start(bloc, [a, b]);
       ticker.latest.add(1);
       await settle();
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
       ticker.latest.add(0);
       await ticker.latest.close();
@@ -333,7 +333,7 @@ void main() {
       final reply = Completer<Result<Ride>>();
       when(() => accept(any())).thenAnswer((_) => reply.future);
       await start(bloc, [a, b]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
       ticker.latest.add(0);
       await ticker.latest.close();
@@ -345,6 +345,42 @@ void main() {
       expect(bloc.state.current, b);
       expect(bloc.state.declinedIds, {'a'});
       expect(bloc.state.notice, IncomingRequestNotice.timedOut);
+    },
+  );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'accepting a request that is no longer on screen is ignored',
+    build: build,
+    act: (bloc) async {
+      await start(bloc, [a, b]);
+      ticker.latest.add(0);
+      await ticker.latest.close();
+      await settle();
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.current, b);
+      expect(bloc.state.action, IncomingRequestAction.idle);
+      expect(bloc.state.acceptedRideId, isNull);
+      verifyNever(() => accept(any()));
+    },
+  );
+
+  blocTest<IncomingRequestBloc, IncomingRequestState>(
+    'declining a request that is no longer on screen is ignored',
+    build: build,
+    act: (bloc) async {
+      await start(bloc, [a, b]);
+      feed.add(Ok([b]));
+      await settle();
+      bloc.add(const IncomingRequestDeclined(rideId: 'a'));
+      await settle();
+    },
+    verify: (bloc) {
+      expect(bloc.state.current, b);
+      expect(bloc.state.declinedIds, isEmpty);
+      expect(bloc.state.notice, IncomingRequestNotice.unavailable);
     },
   );
 
@@ -384,7 +420,7 @@ void main() {
     setUp: () => when(() => accept(any())).thenAnswer((_) async => Ok(a)),
     act: (bloc) async {
       await start(bloc, [a, b]);
-      bloc.add(const IncomingRequestAccepted());
+      bloc.add(const IncomingRequestAccepted(rideId: 'a'));
       await settle();
       bloc.add(const IncomingRequestsStopped());
       await settle();
@@ -435,7 +471,7 @@ void main() {
     build: build,
     act: (bloc) async {
       bloc
-        ..add(const IncomingRequestAccepted())
+        ..add(const IncomingRequestAccepted(rideId: 'a'))
         ..add(const IncomingRequestDeclined());
       await settle();
     },

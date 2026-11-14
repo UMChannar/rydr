@@ -149,6 +149,7 @@ class IncomingRequestBloc
     final current = state.current;
     final driverId = state.driverId;
     if (current == null || driverId == null || state.isSubmitting) return;
+    if (event.rideId != current.id) return;
     emit(state.copyWith(action: IncomingRequestAction.submitting));
     final result = await _acceptRide(
       AcceptRideParams(rideId: current.id, driverId: driverId),

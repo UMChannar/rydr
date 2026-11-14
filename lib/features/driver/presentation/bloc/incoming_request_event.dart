@@ -46,8 +46,18 @@ final class IncomingRequestCountdownStarted extends IncomingRequestEvent {
   String toString() => 'IncomingRequestCountdownStarted(redacted)';
 }
 
+/// The driver tapped Accept on [rideId]. It is ignored when that ride is no
+/// longer the one on screen.
 final class IncomingRequestAccepted extends IncomingRequestEvent {
-  const IncomingRequestAccepted();
+  const IncomingRequestAccepted({required this.rideId});
+
+  final String rideId;
+
+  @override
+  List<Object?> get props => [rideId];
+
+  @override
+  String toString() => 'IncomingRequestAccepted(redacted)';
 }
 
 /// The driver declined, or the countdown ran out ([timedOut]). A [rideId]

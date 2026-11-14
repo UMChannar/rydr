@@ -12,6 +12,7 @@ import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.da
 import 'package:rydr/features/driver/presentation/widgets/incoming_request_sheet.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
+import 'package:rydr/features/ride/domain/entities/ride.dart';
 
 import '../../../../helpers/pump_localized.dart';
 import '../../../ride/ride_fixtures.dart';
@@ -23,7 +24,9 @@ class _MockIncomingBloc
 void main() {
   late _MockIncomingBloc bloc;
 
-  setUpAll(() => registerFallbackValue(const IncomingRequestAccepted()));
+  setUpAll(
+    () => registerFallbackValue(const IncomingRequestAccepted(rideId: 'a')),
+  );
 
   IncomingRequestState stateWith({
     int secondsLeft = 15,
@@ -142,8 +145,51 @@ void main() {
     await tester.tap(find.text('Accept ride'));
     await tester.tap(find.text('Decline'));
 
-    verify(() => bloc.add(const IncomingRequestAccepted())).called(1);
-    verify(() => bloc.add(const IncomingRequestDeclined())).called(1);
+    verify(
+      () => bloc.add(const IncomingRequestAccepted(rideId: sampleRideId)),
+    ).called(1);
+    verify(
+      () => bloc.add(const IncomingRequestDeclined(rideId: sampleRideId)),
+    ).called(1);
+  });
+
+  testWidgets('a swapped request fades in and the tap goes to the new ride', (
+    tester,
+  ) async {
+    final states = StreamController<IncomingRequestState>();
+    addTearDown(states.close);
+    whenListen(bloc, states.stream, initialState: stateWith());
+    await pump(tester);
+    final nextRide = Ride(
+      id: 'next',
+      riderId: sampleRide.riderId,
+      status: sampleRide.status,
+      pickup: sampleRide.pickup,
+      dropoff: sampleRide.dropoff,
+      rideType: sampleRide.rideType,
+      route: sampleRide.route,
+      fare: sampleRide.fare,
+      paymentMethod: sampleRide.paymentMethod,
+      requestedAt: sampleRide.requestedAt,
+    );
+    final next = stateWith().copyWith(current: nextRide);
+
+    states.add(next);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // Mid-switch both sheets exist; a tap on the outgoing one passes through
+    // to the new one, so it can never carry the old ride's id.
+    expect(find.text('Accept ride'), findsNWidgets(2));
+    await tester.tap(find.text('Accept ride').first, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept ride'), findsOneWidget);
+    verify(
+      () => bloc.add(const IncomingRequestAccepted(rideId: 'next')),
+    ).called(1);
+    verifyNever(
+      () => bloc.add(const IncomingRequestAccepted(rideId: sampleRideId)),
+    );
   });
 
   testWidgets('Accept shows a spinner and Decline is disabled while '
