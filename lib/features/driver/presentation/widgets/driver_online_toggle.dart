@@ -24,7 +24,6 @@ class DriverOnlineToggle extends StatelessWidget {
     final profile = context.select<UserProfileBloc, UserProfile?>(
       (bloc) => bloc.state.profile,
     );
-    final details = profile?.driverDetails;
     final goesOffline =
         status == DriverAvailabilityStatus.online ||
         status == DriverAvailabilityStatus.goingOffline;
@@ -32,13 +31,16 @@ class DriverOnlineToggle extends StatelessWidget {
         status == DriverAvailabilityStatus.goingOnline ||
         status == DriverAvailabilityStatus.goingOffline;
     final bloc = context.read<DriverAvailabilityBloc>();
-    final VoidCallback? onPressed = transitioning || details == null
-        ? null
-        : () => bloc.add(
-            goesOffline
-                ? const DriverOfflineRequested()
-                : DriverOnlineRequested(profile!.uid, details.rideType),
-          );
+    final VoidCallback? onPressed = switch (profile) {
+      UserProfile(:final uid, driverDetails: final details?)
+          when !transitioning =>
+        () => bloc.add(
+          goesOffline
+              ? const DriverOfflineRequested()
+              : DriverOnlineRequested(uid, details.rideType),
+        ),
+      _ => null,
+    };
     final icon = transitioning
         ? Semantics(
             label: l10n.buttonLoadingSemantics,

@@ -50,6 +50,10 @@ class DriverAvailabilityBloc
   final LocationPublishThrottle _throttle;
   final Clock _clock;
 
+  // Restartable handlers outlive their cancellation until their awaits end, so
+  // a superseded online request must not undo the newer one's write.
+  var _onlineGeneration = 0;
+
   Future<void> _onToggle(
     DriverAvailabilityToggleEvent event,
     Emitter<DriverAvailabilityState> emit,
@@ -63,6 +67,7 @@ class DriverAvailabilityBloc
     Emitter<DriverAvailabilityState> emit,
   ) async {
     final driverId = event.driverId;
+    final generation = ++_onlineGeneration;
     emit(
       state.copyWith(
         status: DriverAvailabilityStatus.goingOnline,
@@ -132,8 +137,9 @@ class DriverAvailabilityBloc
         return;
       }
       if (emit.isDone) {
-        // Cancelled while the write was in flight: undo it.
-        unawaited(_goOffline(driverId));
+        // Cancelled while the write was in flight: undo it, unless a newer
+        // online request has taken over.
+        if (generation == _onlineGeneration) unawaited(_goOffline(driverId));
         return;
       }
       emit(

@@ -399,6 +399,52 @@ void main() {
     });
   });
 
+  group('in-flight go online', () {
+    late Completer<Result<void>> write;
+    late List<String> log;
+
+    setUp(() {
+      write = Completer<Result<void>>();
+      log = [];
+      when(() => goOnline(any())).thenAnswer((_) {
+        log.add('online');
+        return write.future;
+      });
+      when(() => goOffline(any())).thenAnswer((_) async {
+        log.add('offline');
+        return const Ok<void>(null);
+      });
+    });
+
+    test('a second online request is not undone by the first', () async {
+      final feed = StreamController<Result<Coordinates>>.broadcast();
+      addTearDown(() => unawaited(feed.close()));
+      when(() => watch(any())).thenAnswer((_) => feed.stream);
+      final bloc = build();
+      bloc.add(request);
+      await pumpEventQueue();
+      feed.add(const Ok(origin));
+      await pumpEventQueue();
+      expect(log, ['online']);
+
+      when(() => goOnline(any())).thenAnswer((_) async {
+        log.add('online');
+        return const Ok<void>(null);
+      });
+      bloc.add(request);
+      await pumpEventQueue();
+      feed.add(const Ok(origin));
+      await pumpEventQueue();
+      expect(bloc.state.status, DriverAvailabilityStatus.online);
+
+      write.complete(const Ok<void>(null));
+      await pumpEventQueue();
+      expect(log, ['online', 'online']);
+      expect(bloc.state.status, DriverAvailabilityStatus.online);
+      await bloc.close();
+    });
+  });
+
   test('closing while online sends the driver offline', () async {
     final bloc = build();
     await goOnlineWithFix(bloc);
