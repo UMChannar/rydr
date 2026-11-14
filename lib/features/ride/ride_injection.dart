@@ -19,6 +19,8 @@ import 'package:rydr/features/ride/domain/repositories/ride_repository.dart';
 import 'package:rydr/features/ride/domain/usecases/head_to_pickup.dart';
 import 'package:rydr/features/ride/domain/usecases/mark_driver_arrived.dart';
 import 'package:rydr/features/ride/domain/usecases/open_directions.dart';
+import 'package:rydr/features/ride/domain/usecases/rate_driver.dart';
+import 'package:rydr/features/ride/domain/usecases/rate_rider.dart';
 import 'package:rydr/features/ride/domain/usecases/request_ride.dart';
 import 'package:rydr/features/ride/domain/usecases/share_text.dart';
 import 'package:rydr/features/ride/domain/usecases/start_trip.dart';
@@ -84,6 +86,8 @@ void registerRideFeature(GetIt sl) {
     ..registerLazySingleton(() => MarkDriverArrived(sl()))
     ..registerLazySingleton(() => StartTrip(sl()))
     ..registerLazySingleton(() => CompleteTrip(sl()))
+    ..registerLazySingleton(() => RateDriver(sl()))
+    ..registerLazySingleton(() => RateRider(sl()))
     ..registerFactory(() => TripActionsCubit(sl(), sl(), sl(), sl()))
     ..registerFactory(() => RideBloc(sl(), sl(), sl(), sl(), sl()))
     ..registerFactory(() => DriverTrackingBloc(sl(), sl(), sl(), sl()))

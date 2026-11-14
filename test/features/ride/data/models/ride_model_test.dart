@@ -2,7 +2,10 @@ import 'package:rydr/features/ride/domain/entities/cancel_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/features/booking/domain/entities/payment_method.dart';
+import 'package:rydr/features/ride/data/models/driver_review_model.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/ride/domain/entities/driver_review.dart';
+import 'package:rydr/features/ride/domain/entities/driver_tag.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 
@@ -64,6 +67,56 @@ void main() {
 
   test('a cash ride survives the document round trip', () {
     expect(roundTrip(sampleRide).toEntity(), sampleRide);
+  });
+
+  test('a review and tip survive the round trip and a status change', () {
+    final ride = completedSampleRide(
+      driverReview: DriverReview(
+        stars: 4,
+        tags: const {DriverTag.polite},
+        comment: 'Nice',
+        ratedAt: DateTime.utc(2026, 11, 8, 15),
+      ),
+      tip: 10000,
+    );
+    final model = RideModel.fromEntity(ride);
+    final map = model.toMap();
+
+    expect(map['tip'], 10000);
+    expect((map['driverReview']! as Map<String, Object?>)['stars'], 4);
+    final restored = RideModel.fromMap(model.id, map);
+    expect(restored, model);
+    expect(restored.toEntity(), ride);
+    expect(ride.totalPaid, 62000);
+    final moved = restored.withStatus(RideStatus.completed);
+    expect(moved.tip, 10000);
+    expect(moved.driverReview, restored.driverReview);
+  });
+
+  test('a legacy document without review or tip reads as unrated, tip 0', () {
+    final map = RideModel.fromEntity(sampleRide).toMap()
+      ..remove('tip')
+      ..remove('driverReview');
+    final model = RideModel.fromMap(sampleRideId, map);
+
+    expect(model.tip, 0);
+    expect(model.driverReview, isNull);
+    expect(sampleRide.totalPaid, sampleRide.fare.total);
+  });
+
+  test('an unrated ride writes tip 0 and no review', () {
+    final map = RideModel.fromEntity(sampleRide).toMap();
+    expect(map['tip'], 0);
+    expect(map.containsKey('driverReview'), isFalse);
+  });
+
+  test('a malformed review makes the ride malformed', () {
+    final map = RideModel.fromEntity(sampleRide).toMap()
+      ..['driverReview'] = {'stars': 'five'};
+    expect(
+      () => RideModel.fromMap(sampleRideId, map),
+      throwsA(isA<ServerException>()),
+    );
   });
 
   test('a card ride keeps its brand and last four digits', () {
@@ -165,6 +218,7 @@ void main() {
       'missing rider': () => doc()..remove('riderId'),
       'missing fare': () => doc()..remove('fare'),
       'unknown payment': () => doc()..['paymentMethod'] = {'type': 'gold'},
+      'negative tip': () => doc()..['tip'] = -1,
       'money as text': () =>
           doc()..['fare'] = {...(doc()['fare']! as Map), 'total': '520'},
     };
@@ -237,6 +291,38 @@ void main() {
         DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
       );
       expect(RideModel.fromEntity(entity), model);
+    });
+
+    test('withReview adds the review and tip and keeps every other field', () {
+      final done = base.withStatus(RideStatus.completed, atMs: at);
+      const review = DriverReviewModel(stars: 4, ratedAtMs: 9);
+
+      final rated = done.withReview(review, tip: 5000);
+
+      expect(rated.driverReview, review);
+      expect(rated.tip, 5000);
+      expect(
+        rated,
+        RideModel(
+          id: done.id,
+          riderId: done.riderId,
+          status: done.status,
+          cancelReason: done.cancelReason,
+          driverId: done.driverId,
+          pickup: done.pickup,
+          dropoff: done.dropoff,
+          rideType: done.rideType,
+          route: done.route,
+          fare: done.fare,
+          paymentMethod: done.paymentMethod,
+          requestedAtMs: done.requestedAtMs,
+          arrivedAtMs: done.arrivedAtMs,
+          startedAtMs: done.startedAtMs,
+          completedAtMs: done.completedAtMs,
+          driverReview: review,
+          tip: 5000,
+        ),
+      );
     });
 
     test('withStatus stamps only the field that matches the status', () {
