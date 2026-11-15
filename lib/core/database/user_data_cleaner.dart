@@ -4,7 +4,8 @@ import 'package:rydr/core/error/exceptions.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Deletes every user-scoped table in one batch. Called on sign-out, because
-/// those tables have no uid column and belong to whoever was signed in.
+/// those tables belong to whoever was signed in: they either have no uid
+/// column, or (like `rides_cache`) hold rows for several users on the device.
 class UserDataCleaner {
   const UserDataCleaner(this._db, this._notifier);
 
