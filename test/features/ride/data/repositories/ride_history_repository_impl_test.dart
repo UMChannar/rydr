@@ -185,6 +185,60 @@ void main() {
 
       expect(cache.hasListener, isFalse);
     });
+
+    test('cancelling mid-refresh never writes the cache', () async {
+      final remoteAnswer = Completer<List<RideModel>>();
+      when(
+        () => remote.fetchRiderHistory(any()),
+      ).thenAnswer((_) => remoteAnswer.future);
+      final sub = repository.watchRiderTrips('r').listen((_) {});
+      cache.add(const []);
+      await pumpEventQueue();
+
+      await sub.cancel();
+      remoteAnswer.complete([fresh]);
+      await pumpEventQueue();
+
+      verifyNever(() => local.replaceRiderRides(any(), any()));
+    });
+
+    test('a failed cache write is not later read as no rides', () async {
+      when(
+        () => remote.fetchRiderHistory(any()),
+      ).thenAnswer((_) async => [fresh]);
+      when(
+        () => local.replaceRiderRides(any(), any()),
+      ).thenThrow(const CacheException('disk full'));
+      final results = <Result<List<Ride>>>[];
+      final sub = repository.watchRiderTrips('r').listen(results.add);
+
+      cache.add(const []);
+      await pumpEventQueue();
+      expect(results, hasLength(1));
+      expect((results.single as Err).failure, isA<CacheFailure>());
+
+      cache.add(const []);
+      await pumpEventQueue();
+
+      expect(results, everyElement(isA<Err<List<Ride>>>()));
+      await sub.cancel();
+    });
+
+    test('closing the cache stream closes the output', () async {
+      when(
+        () => remote.fetchRiderHistory(any()),
+      ).thenAnswer((_) async => const []);
+      final done = expectLater(
+        repository.watchRiderTrips('r'),
+        emitsThrough(emitsDone),
+      );
+      cache.add(const []);
+      await pumpEventQueue();
+
+      await cache.close();
+
+      await done;
+    });
   });
 
   test('watchDriverTrips reads and refreshes the driver side', () async {
@@ -206,6 +260,22 @@ void main() {
     await sub.cancel();
   });
 
+  test('watchDriverTrips cancelling mid-refresh never writes', () async {
+    final remoteAnswer = Completer<List<RideModel>>();
+    when(
+      () => remote.fetchDriverHistory(any()),
+    ).thenAnswer((_) => remoteAnswer.future);
+    final sub = repository.watchDriverTrips('d').listen((_) {});
+    cache.add(const []);
+    await pumpEventQueue();
+
+    await sub.cancel();
+    remoteAnswer.complete([fresh]);
+    await pumpEventQueue();
+
+    verifyNever(() => local.replaceDriverRides(any(), any()));
+  });
+
   group('watchTrip', () {
     late StreamController<RideModel?> tripCache;
 
@@ -218,6 +288,22 @@ void main() {
     });
 
     tearDown(() => unawaited(tripCache.close()));
+
+    test('cancelling mid-refresh never upserts', () async {
+      final remoteAnswer = Completer<RideModel?>();
+      when(
+        () => remote.getRide('ride-1'),
+      ).thenAnswer((_) => remoteAnswer.future);
+      final sub = repository.watchTrip('ride-1').listen((_) {});
+      tripCache.add(null);
+      await pumpEventQueue();
+
+      await sub.cancel();
+      remoteAnswer.complete(historyModel(id: 'ride-1'));
+      await pumpEventQueue();
+
+      verifyNever(() => local.upsert(any()));
+    });
 
     test('upserts a history ride and emits it', () async {
       final ride = historyModel(id: 'ride-1');

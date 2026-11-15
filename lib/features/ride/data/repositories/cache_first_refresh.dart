@@ -4,6 +4,7 @@ class CacheFirstRefresh<R> {
     required this.markFresh,
     required this.settle,
     required this.emit,
+    required this.isActive,
   });
 
   /// The backend answered: an empty cache now means "no rides". Call before
@@ -16,4 +17,8 @@ class CacheFirstRefresh<R> {
 
   /// Emits a value that is not cached.
   final void Function(R value) emit;
+
+  /// False once the listener cancelled. A refresh that is still in flight must
+  /// then return before [markFresh] and before any cache write.
+  final bool Function() isActive;
 }

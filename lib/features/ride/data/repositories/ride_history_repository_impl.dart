@@ -31,6 +31,7 @@ class RideHistoryRepositoryImpl implements RideHistoryRepository {
         emptyValue: const [],
         refresh: (out) async {
           final rides = await _remote.fetchRiderHistory(riderId);
+          if (!out.isActive()) return;
           out.markFresh();
           await _local.replaceRiderRides(riderId, rides);
         },
@@ -45,6 +46,7 @@ class RideHistoryRepositoryImpl implements RideHistoryRepository {
         emptyValue: const [],
         refresh: (out) async {
           final rides = await _remote.fetchDriverHistory(driverId);
+          if (!out.isActive()) return;
           out.markFresh();
           await _local.replaceDriverRides(driverId, rides);
         },
@@ -59,6 +61,7 @@ class RideHistoryRepositoryImpl implements RideHistoryRepository {
         emptyValue: null,
         refresh: (out) async {
           final ride = await _remote.getRide(rideId);
+          if (!out.isActive()) return;
           if (ride == null) {
             out.settle();
           } else if (ride.status.showsInHistory) {
@@ -94,6 +97,7 @@ class RideHistoryRepositoryImpl implements RideHistoryRepository {
     var hasLatest = false;
     var fresh = false;
     var started = false;
+    var cancelled = false;
     Failure? refreshFailure;
 
     void add(Result<R> result) {
@@ -121,13 +125,16 @@ class RideHistoryRepositoryImpl implements RideHistoryRepository {
         if (cacheEmpty()) publish();
       },
       emit: (value) => add(Ok(value)),
+      isActive: () => !cancelled,
     );
 
     Future<void> startRefresh() async {
       try {
         await refresh(out);
       } catch (e, st) {
-        // Logged either way; only shown when there is nothing cached.
+        // Logged either way; only shown when there is nothing cached. Not
+        // fresh: a failed cache write must not read as "no rides" later.
+        fresh = false;
         refreshFailure = mapErrorToFailure(e, st, logger: _logger);
         if (cacheEmpty()) add(Err(refreshFailure!));
       }
@@ -152,9 +159,15 @@ class RideHistoryRepositoryImpl implements RideHistoryRepository {
             add(Err(mapErrorToFailure(e, st, logger: _logger)));
             begin();
           },
+          onDone: () {
+            if (!controller.isClosed) unawaited(controller.close());
+          },
         );
       },
-      onCancel: () => sub?.cancel(),
+      onCancel: () {
+        cancelled = true;
+        return sub?.cancel();
+      },
     );
     return controller.stream;
   }
