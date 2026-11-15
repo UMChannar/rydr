@@ -54,3 +54,6 @@ env/dev.json
 .pandaos/
 .claude/*
 !.claude/settings.json
+
+# Portfolio media (screenshots, demo videos, Upwork text)
+/portfolio/
