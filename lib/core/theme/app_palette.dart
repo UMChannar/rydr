@@ -43,6 +43,7 @@ abstract final class AppPalette {
   static const Color lightMapRouteTravelled = Color(0xFFB8B5AC);
   static const Color lightMapCar = Color(0xFF16150F);
   static const Color lightMapCarGlass = Color(0xFF8D8A80);
+  static const Color lightChartBar = lightOutlineStrong;
 
   // Dark
   static const Color darkBackground = Color(0xFF0E0E0C);
@@ -50,6 +51,7 @@ abstract final class AppPalette {
   static const Color darkSurface = Color(0xFF1A1A17);
   static const Color darkOutline = Color(0xFF2E2D28);
   static const Color darkOutlineStrong = Color(0xFF3A3934);
+  static const Color darkChartBar = Color(0xFF3A3934);
   static const Color darkMuted = Color(0xFFA29E94);
   static const Color darkHandle = Color(0xFF3A3934);
   static const Color darkRaised = Color(0xFF24231F);
