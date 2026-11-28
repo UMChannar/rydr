@@ -10,9 +10,13 @@ import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rydr/features/profile/presentation/widgets/profile_summary_card.dart';
 
-/// The account menu: who is signed in, sign out and (in debug) the theme preview.
+/// The account menu: who is signed in, the entries a home adds, sign out and
+/// (in debug) the theme preview.
 class AccountMenuDrawer extends StatelessWidget {
-  const AccountMenuDrawer({super.key});
+  const AccountMenuDrawer({super.key, this.entries = const []});
+
+  /// [AccountMenuEntry] rows shown between the profile and sign out.
+  final List<Widget> entries;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,10 @@ class AccountMenuDrawer extends StatelessWidget {
             children: [
               const ProfileSummaryCard(),
               const SizedBox(height: AppSpacing.xl),
+              if (entries.isNotEmpty) ...[
+                ...entries,
+                const SizedBox(height: AppSpacing.xl),
+              ],
               AppButton(
                 label: l10n.riderMenuSignOut,
                 isLoading: isSigningOut,
