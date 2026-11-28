@@ -1320,7 +1320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverTripComplete => 'Complete trip';
 
   @override
-  String get driverTripRiderCancelled => 'The rider cancelled this trip';
+  String get driverTripRiderCancelled => 'Rider cancelled';
 
   @override
   String get driverTripDone => 'Done';
@@ -1359,4 +1359,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectCashPaidByCard => 'Paid by card';
+
+  @override
+  String get menuEarnings => 'Earnings';
+
+  @override
+  String get menuTripHistory => 'Trip history';
+
+  @override
+  String get earningsTitle => 'Earnings';
+
+  @override
+  String get earningsToday => 'Today';
+
+  @override
+  String get earningsLast7Days => 'Last 7 days';
+
+  @override
+  String earningsHeroToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String earningsHeroRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String earningsChartSemantics(String day, String amount) {
+    return 'Earnings for the last 7 days. Best day: $day, $amount';
+  }
+
+  @override
+  String get earningsChartSemanticsNone =>
+      'Earnings for the last 7 days. No earnings yet';
+
+  @override
+  String get earningsStatTrips => 'Trips';
+
+  @override
+  String get earningsStatOnline => 'Online';
+
+  @override
+  String get earningsStatAvgFare => 'Avg fare';
+
+  @override
+  String get earningsRecentTrips => 'Recent trips';
+
+  @override
+  String get earningsSeeAll => 'See all';
+
+  @override
+  String get earningsEmptyTitle => 'No earnings yet';
+
+  @override
+  String get earningsEmptyMessage =>
+      'Complete a trip and your earnings will show up here.';
+
+  @override
+  String get earningsEmptyAction => 'Go online';
+
+  @override
+  String get earningsErrorTitle => 'We couldn\'t load your earnings.';
+
+  @override
+  String get earningsLoadingSemantics => 'Loading earnings';
+
+  @override
+  String get driverTripsTitle => 'Trip history';
+
+  @override
+  String get tripFilterAll => 'All';
+
+  @override
+  String get tripFilterCompleted => 'Completed';
+
+  @override
+  String get tripFilterCancelled => 'Cancelled';
+
+  @override
+  String get driverTripsToday => 'Today';
+
+  @override
+  String get driverTripsYesterday => 'Yesterday';
+
+  @override
+  String driverTripsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driverTripRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String driverTripMeta(String time, String distance) {
+    return '$time · $distance';
+  }
+
+  @override
+  String driverTripMetaRated(String time, String distance, int stars) {
+    return '$time · $distance · ★ $stars';
+  }
+
+  @override
+  String get driverTripYouCancelled => 'You cancelled';
+
+  @override
+  String get paymentNone => '—';
+
+  @override
+  String get driverTripsEmptyTitle => 'No trips here';
+
+  @override
+  String get driverTripsEmptyMessage =>
+      'Trips you complete or cancel will show up here.';
+
+  @override
+  String get driverTripsErrorTitle => 'We couldn\'t load your trips.';
+
+  @override
+  String get driverTripsLoadingSemantics => 'Loading trips';
+
+  @override
+  String get driverEarningsPillTooltip => 'Open earnings';
 }

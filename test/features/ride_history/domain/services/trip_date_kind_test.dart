@@ -28,7 +28,11 @@ void main() {
       TripDateKind.older,
     ),
     ('a month ago', DateTime(2026, 10, 18), TripDateKind.older),
-    ('a later day in the next month', DateTime(2026, 12, 1, 10), TripDateKind.today),
+    (
+      'a later day in the next month',
+      DateTime(2026, 12, 1, 10),
+      TripDateKind.today,
+    ),
   ];
 
   for (final (name, time, expected) in cases) {

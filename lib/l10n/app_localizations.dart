@@ -2287,10 +2287,10 @@ abstract class AppLocalizations {
   /// **'Complete trip'**
   String get driverTripComplete;
 
-  /// Snackbar shown to the driver when the rider cancels before the trip starts.
+  /// Text under a trip row that the rider cancelled.
   ///
   /// In en, this message translates to:
-  /// **'The rider cancelled this trip'**
+  /// **'Rider cancelled'**
   String get driverTripRiderCancelled;
 
   /// Button on the card-payment completion screen that returns to the driver home.
@@ -2352,6 +2352,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid by card'**
   String get collectCashPaidByCard;
+
+  /// Account menu entry that opens the driver's earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get menuEarnings;
+
+  /// Account menu entry that opens the driver's trip history.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip history'**
+  String get menuTripHistory;
+
+  /// Title of the driver's earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get earningsTitle;
+
+  /// Segment of the earnings period toggle showing today only.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get earningsToday;
+
+  /// Segment of the earnings period toggle showing the last seven days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get earningsLast7Days;
+
+  /// Caption above the earnings total when the period is today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String earningsHeroToday(String date);
+
+  /// Caption above the earnings total when the period is the last seven days; the first and last day.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String earningsHeroRange(String start, String end);
+
+  /// Screen reader description of the daily earnings bar chart, naming the day with the highest earnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings for the last 7 days. Best day: {day}, {amount}'**
+  String earningsChartSemantics(String day, String amount);
+
+  /// Screen reader description of the daily earnings bar chart when every day is zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings for the last 7 days. No earnings yet'**
+  String get earningsChartSemanticsNone;
+
+  /// Label of the trips statistic tile on the earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get earningsStatTrips;
+
+  /// Label of the time-online statistic tile on the earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get earningsStatOnline;
+
+  /// Label of the average-fare statistic tile on the earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg fare'**
+  String get earningsStatAvgFare;
+
+  /// Heading above the driver's latest trips on the earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent trips'**
+  String get earningsRecentTrips;
+
+  /// Link under the recent trips that opens the full trip history.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get earningsSeeAll;
+
+  /// Title of the earnings screen when there is no completed trip in the last seven days.
+  ///
+  /// In en, this message translates to:
+  /// **'No earnings yet'**
+  String get earningsEmptyTitle;
+
+  /// Message of the earnings screen when there is no completed trip in the last seven days.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a trip and your earnings will show up here.'**
+  String get earningsEmptyMessage;
+
+  /// Button on the empty earnings screen that returns to the driver home.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online'**
+  String get earningsEmptyAction;
+
+  /// Message of the earnings screen when loading failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your earnings.'**
+  String get earningsErrorTitle;
+
+  /// Screen reader text for the earnings loading placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading earnings'**
+  String get earningsLoadingSemantics;
+
+  /// Title of the driver's trip history screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip history'**
+  String get driverTripsTitle;
+
+  /// Trip history filter showing every trip.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tripFilterAll;
+
+  /// Trip history filter showing completed trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tripFilterCompleted;
+
+  /// Trip history filter showing cancelled trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tripFilterCancelled;
+
+  /// Header above the trips of the current day in the driver's trip history.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get driverTripsToday;
+
+  /// Header above the trips of the previous day in the driver's trip history.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get driverTripsYesterday;
+
+  /// Number of trips on one day, shown in the day header of the driver's trip history.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String driverTripsDayCount(int count);
+
+  /// Pickup and drop-off names of a trip row in the driver's trip history.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String driverTripRoute(String from, String to);
+
+  /// Time and distance under a completed trip row when the rider has not rated the driver.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {distance}'**
+  String driverTripMeta(String time, String distance);
+
+  /// Time, distance and the rider's star rating under a completed trip row.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {distance} · ★ {stars}'**
+  String driverTripMetaRated(String time, String distance, int stars);
+
+  /// Text under a trip row that the driver cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled'**
+  String get driverTripYouCancelled;
+
+  /// Shown in place of the payment method on a cancelled trip, which was not paid.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get paymentNone;
+
+  /// Title shown when the selected trip history filter matches no trip.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips here'**
+  String get driverTripsEmptyTitle;
+
+  /// Message shown when the selected trip history filter matches no trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips you complete or cancel will show up here.'**
+  String get driverTripsEmptyMessage;
+
+  /// Message of the trip history screen when loading failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your trips.'**
+  String get driverTripsErrorTitle;
+
+  /// Screen reader text for the trip history loading placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading trips'**
+  String get driverTripsLoadingSemantics;
+
+  /// Tooltip of the today's earnings pill on the driver home, which opens the earnings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open earnings'**
+  String get driverEarningsPillTooltip;
 }
 
 class _AppLocalizationsDelegate
