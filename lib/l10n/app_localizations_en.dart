@@ -1079,6 +1079,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverStatRating => 'Rating';
 
   @override
+  String onlineDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String onlineDurationMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
   String get driverStatusOnlineTitle => 'You\'re online';
 
   @override

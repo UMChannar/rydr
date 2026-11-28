@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rydr/core/theme/app_sizes.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
+import 'package:rydr/core/utils/extensions/money_l10n.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_bloc.dart';
 
-/// Today's earnings. Shows a dash until earnings exist (Milestone 6).
+/// Today's earnings. Shows a dash until they are loaded.
 class DriverEarningsPill extends StatelessWidget {
   const DriverEarningsPill({super.key});
 
@@ -12,8 +15,16 @@ class DriverEarningsPill extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.appColors;
     final text = context.textTheme;
+    final earnings = context.select<EarningsBloc, int?>(
+      (bloc) => bloc.state.hasData ? bloc.state.today.earnings : null,
+    );
+    final value = earnings == null
+        ? l10n.driverStatUnavailable
+        : l10n.money(earnings);
     return Semantics(
-      label: '${l10n.driverTodayLabel}, ${l10n.driverStatUnavailableSemantics}',
+      label:
+          '${l10n.driverTodayLabel}, '
+          '${earnings == null ? l10n.driverStatUnavailableSemantics : value}',
       excludeSemantics: true,
       child: Material(
         color: colors.surface,
@@ -36,7 +47,7 @@ class DriverEarningsPill extends StatelessWidget {
                   style: text.labelSmall?.copyWith(color: colors.muted),
                 ),
                 Text(
-                  l10n.driverStatUnavailable,
+                  value,
                   maxLines: 1,
                   style: text.titleMedium?.copyWith(color: colors.accent),
                 ),

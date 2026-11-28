@@ -3,11 +3,13 @@ import 'package:rydr/core/theme/app_radius.dart';
 import 'package:rydr/core/theme/app_spacing.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 
-/// One daily statistic. Shows a dash until the numbers exist (Milestone 6).
+/// One daily statistic. A null [value] shows a dash while the number is not
+/// available.
 class DriverStatTile extends StatelessWidget {
-  const DriverStatTile({super.key, required this.label});
+  const DriverStatTile({super.key, required this.label, this.value});
 
   final String label;
+  final String? value;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +17,7 @@ class DriverStatTile extends StatelessWidget {
     final colors = context.appColors;
     final text = context.textTheme;
     return Semantics(
-      label: '$label, ${l10n.driverStatUnavailableSemantics}',
+      label: '$label, ${value ?? l10n.driverStatUnavailableSemantics}',
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -27,7 +29,12 @@ class DriverStatTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.driverStatUnavailable, style: text.titleLarge),
+              Text(
+                value ?? l10n.driverStatUnavailable,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleLarge,
+              ),
               Text(
                 label,
                 maxLines: 1,

@@ -1905,6 +1905,18 @@ abstract class AppLocalizations {
   /// **'Rating'**
   String get driverStatRating;
 
+  /// How long a driver was online, in hours and minutes, for example 4h 12m.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String onlineDurationHoursMinutes(int hours, int minutes);
+
+  /// How long a driver was online when it is under an hour, for example 35m.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String onlineDurationMinutes(int minutes);
+
   /// Title of the driver status header while online.
   ///
   /// In en, this message translates to:

@@ -19,6 +19,10 @@ import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.da
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_home_view.dart';
 import 'package:rydr/features/driver/presentation/widgets/incoming_request_sheet.dart';
+import 'package:rydr/features/earnings/domain/entities/earnings_summary.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_bloc.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_event.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_state.dart';
 import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/features/profile/domain/entities/user_profile.dart';
@@ -40,6 +44,9 @@ class _MockIncomingBloc
     extends MockBloc<IncomingRequestEvent, IncomingRequestState>
     implements IncomingRequestBloc {}
 
+class _MockEarningsBloc extends MockBloc<EarningsEvent, EarningsState>
+    implements EarningsBloc {}
+
 class _MockProfileBloc extends MockBloc<UserProfileEvent, UserProfileState>
     implements UserProfileBloc {}
 
@@ -50,12 +57,14 @@ void main() {
   const position = Coordinates(33.7, 73.05);
   late _MockDriverBloc driver;
   late _MockIncomingBloc incoming;
+  late _MockEarningsBloc earnings;
   late _MockProfileBloc profile;
   late _MockAuthBloc auth;
 
   setUpAll(() {
     registerFallbackValue(const DriverOfflineRequested());
     registerFallbackValue(const IncomingRequestsStopped());
+    registerFallbackValue(const EarningsRefreshRequested());
   });
 
   void stubProfile(UserProfile value) => when(() => profile.state).thenReturn(
@@ -69,11 +78,14 @@ void main() {
   setUp(() {
     driver = _MockDriverBloc();
     incoming = _MockIncomingBloc();
+    earnings = _MockEarningsBloc();
     profile = _MockProfileBloc();
     auth = _MockAuthBloc();
     when(() => driver.state).thenReturn(const DriverAvailabilityState());
     when(() => incoming.state).thenReturn(const IncomingRequestState());
     when(() => auth.state).thenReturn(const AuthState());
+    when(() => earnings.state).thenReturn(const EarningsState());
+    when(() => earnings.isClosed).thenReturn(false);
     stubProfile(completeDriverProfile);
   });
 
@@ -88,6 +100,7 @@ void main() {
         providers: [
           BlocProvider<DriverAvailabilityBloc>.value(value: driver),
           BlocProvider<IncomingRequestBloc>.value(value: incoming),
+          BlocProvider<EarningsBloc>.value(value: earnings),
           BlocProvider<UserProfileBloc>.value(value: profile),
           BlocProvider<AuthBloc>.value(value: auth),
         ],
@@ -132,6 +145,75 @@ void main() {
       find.bySemanticsLabel('Trips, Not available yet'),
       findsOneWidget,
     );
+  });
+
+  group('stats from earnings', () {
+    const loaded = EarningsState(
+      status: EarningsStatus.success,
+      today: EarningsSummary(
+        earnings: 125000,
+        trips: 3,
+        online: Duration(hours: 4, minutes: 12, seconds: 40),
+        averageFare: 40000,
+      ),
+      rating: 4.84,
+    );
+
+    testWidgets('show the day numbers in the tiles and the pill', (
+      tester,
+    ) async {
+      when(() => earnings.state).thenReturn(loaded);
+      await pump(tester);
+
+      expect(find.text('Rs 1,250'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('4h 12m'), findsOneWidget);
+      expect(find.text('4.8'), findsOneWidget);
+      expect(find.text('—'), findsNothing);
+      expect(find.bySemanticsLabel('Trips, 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('Online, 4h 12m'), findsOneWidget);
+      expect(find.bySemanticsLabel('Rating, 4.8'), findsOneWidget);
+      expect(find.bySemanticsLabel('TODAY, Rs 1,250'), findsOneWidget);
+    });
+
+    testWidgets('an empty week shows zeros and a dash for the rating', (
+      tester,
+    ) async {
+      when(
+        () => earnings.state,
+      ).thenReturn(const EarningsState(status: EarningsStatus.empty));
+      await pump(tester);
+
+      expect(find.text('Rs 0'), findsOneWidget);
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('0m'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+      expect(find.bySemanticsLabel('Rating, Not available yet'), findsOne);
+    });
+
+    for (final status in [EarningsStatus.loading, EarningsStatus.failure]) {
+      testWidgets('are dashes while ${status.name}', (tester) async {
+        when(() => earnings.state).thenReturn(
+          EarningsState(
+            status: status,
+            failure: status == EarningsStatus.failure
+                ? const ServerFailure()
+                : null,
+          ),
+        );
+        await pump(tester);
+
+        expect(find.text('—'), findsNWidgets(4));
+        expect(find.bySemanticsLabel('TODAY, Not available yet'), findsOne);
+      });
+    }
+
+    testWidgets('fit at 360 wide with large text', (tester) async {
+      when(() => earnings.state).thenReturn(loaded);
+      await pump(tester, textScale: 1.3, dark: true);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('tapping Go online asks to go online as this driver', (
@@ -417,6 +499,7 @@ void main() {
             providers: [
               BlocProvider<DriverAvailabilityBloc>.value(value: driver),
               BlocProvider<IncomingRequestBloc>.value(value: incoming),
+              BlocProvider<EarningsBloc>.value(value: earnings),
               BlocProvider<UserProfileBloc>.value(value: profile),
               BlocProvider<AuthBloc>.value(value: auth),
             ],
@@ -459,6 +542,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
 
         verify(() => incoming.add(const IncomingRequestTripEnded())).called(1);
+        verify(() => earnings.add(const EarningsRefreshRequested())).called(1);
         expect(find.text('trip ride-9'), findsNothing);
       });
 
@@ -482,6 +566,7 @@ void main() {
 
         expect(find.text('trip ride-9'), findsNothing);
         verifyNever(() => incoming.add(const IncomingRequestTripEnded()));
+        verifyNever(() => earnings.add(any()));
       });
     });
 

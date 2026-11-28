@@ -22,6 +22,8 @@ import 'package:rydr/features/driver/presentation/widgets/driver_status_sheet.da
 import 'package:rydr/features/driver/presentation/widgets/incoming_request_scrim.dart';
 import 'package:rydr/features/driver/presentation/widgets/incoming_request_sheet.dart';
 import 'package:rydr/features/driver/presentation/widgets/driver_top_bar.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_bloc.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_event.dart';
 import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
 import 'package:rydr/features/profile/presentation/widgets/ride_type_l10n.dart';
 import 'package:rydr/features/rider_home/domain/entities/location_settings_target.dart';
@@ -128,12 +130,15 @@ class _DriverHomeViewState extends State<DriverHomeView> {
     );
   }
 
-  /// Opens the trip and, once the driver leaves it, lets the next request in.
+  /// Opens the trip and, once the driver leaves it, lets the next request in
+  /// and refreshes the day's earnings.
   Future<void> _openTrip(String rideId) async {
     final requests = context.read<IncomingRequestBloc>();
+    final earnings = context.read<EarningsBloc>();
     await context.push<void>(Routes.driverTrip(rideId));
     if (!mounted || requests.isClosed) return;
     requests.add(const IncomingRequestTripEnded());
+    if (!earnings.isClosed) earnings.add(const EarningsRefreshRequested());
   }
 
   void _showNotice(IncomingRequestNotice notice) {

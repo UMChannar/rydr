@@ -1481,6 +1481,27 @@
   "@driverStatRating": {
     "description": "Label of the driver's rating statistic tile."
   },
+  "onlineDurationHoursMinutes": "{hours}h {minutes}m",
+  "@onlineDurationHoursMinutes": {
+    "description": "How long a driver was online, in hours and minutes, for example 4h 12m.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineDurationMinutes": "{minutes}m",
+  "@onlineDurationMinutes": {
+    "description": "How long a driver was online when it is under an hour, for example 35m.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "driverStatusOnlineTitle": "You're online",
   "@driverStatusOnlineTitle": {
     "description": "Title of the driver status header while online."
