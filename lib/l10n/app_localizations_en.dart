@@ -1320,7 +1320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverTripComplete => 'Complete trip';
 
   @override
-  String get driverTripRiderCancelled => 'Rider cancelled';
+  String get driverTripRiderCancelled => 'The rider cancelled this trip';
 
   @override
   String get driverTripDone => 'Done';
@@ -1470,7 +1470,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get driverTripYouCancelled => 'You cancelled';
+  String get driverTripRowRiderCancelled => 'Rider cancelled';
+
+  @override
+  String get driverTripRowYouCancelled => 'You cancelled';
 
   @override
   String get paymentNone => '—';

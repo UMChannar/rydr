@@ -2287,10 +2287,10 @@ abstract class AppLocalizations {
   /// **'Complete trip'**
   String get driverTripComplete;
 
-  /// Text under a trip row that the rider cancelled.
+  /// Snackbar shown to the driver when the rider cancels before the trip starts.
   ///
   /// In en, this message translates to:
-  /// **'Rider cancelled'**
+  /// **'The rider cancelled this trip'**
   String get driverTripRiderCancelled;
 
   /// Button on the card-payment completion screen that returns to the driver home.
@@ -2527,11 +2527,17 @@ abstract class AppLocalizations {
   /// **'{time} · {distance} · ★ {stars}'**
   String driverTripMetaRated(String time, String distance, int stars);
 
+  /// Text under a trip row that the rider cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider cancelled'**
+  String get driverTripRowRiderCancelled;
+
   /// Text under a trip row that the driver cancelled.
   ///
   /// In en, this message translates to:
   /// **'You cancelled'**
-  String get driverTripYouCancelled;
+  String get driverTripRowYouCancelled;
 
   /// Shown in place of the payment method on a cancelled trip, which was not paid.
   ///

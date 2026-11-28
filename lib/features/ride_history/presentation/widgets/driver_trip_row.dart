@@ -37,8 +37,8 @@ class DriverTripRow extends StatelessWidget {
         stars,
       ),
       RideStatus.completed => l10n.driverTripMeta(time, distance),
-      RideStatus.cancelledByDriver => l10n.driverTripYouCancelled,
-      _ => l10n.driverTripRiderCancelled,
+      RideStatus.cancelledByDriver => l10n.driverTripRowYouCancelled,
+      _ => l10n.driverTripRowRiderCancelled,
     };
     final payment = completed
         ? switch (ride.paymentMethod) {

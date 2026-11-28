@@ -2086,12 +2086,12 @@
       }
     }
   },
-  "driverTripRiderCancelled": "Rider cancelled",
-  "@driverTripRiderCancelled": {
+  "driverTripRowRiderCancelled": "Rider cancelled",
+  "@driverTripRowRiderCancelled": {
     "description": "Text under a trip row that the rider cancelled."
   },
-  "driverTripYouCancelled": "You cancelled",
-  "@driverTripYouCancelled": {
+  "driverTripRowYouCancelled": "You cancelled",
+  "@driverTripRowYouCancelled": {
     "description": "Text under a trip row that the driver cancelled."
   },
   "paymentNone": "—",
