@@ -6,4 +6,7 @@ class Ticker {
     int from, {
     Duration interval = const Duration(seconds: 1),
   }) => Stream.periodic(interval, (i) => from - i - 1).take(from);
+
+  /// Emits once per [interval], forever.
+  Stream<void> every(Duration interval) => Stream<void>.periodic(interval);
 }

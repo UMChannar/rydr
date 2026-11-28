@@ -9,4 +9,13 @@ void main() {
 
     expect(values, [2, 1, 0]);
   });
+
+  test('every emits once per interval until cancelled', () async {
+    final ticks = await const Ticker()
+        .every(const Duration(milliseconds: 1))
+        .take(3)
+        .toList();
+
+    expect(ticks, hasLength(3));
+  });
 }
