@@ -1386,6 +1386,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String earningsHeroNote(int percent) {
+    return 'After the $percent% Rydr fee, tips included';
+  }
+
+  @override
   String earningsChartSemantics(String day, String amount) {
     return 'Earnings for the last 7 days. Best day: $day, $amount';
   }

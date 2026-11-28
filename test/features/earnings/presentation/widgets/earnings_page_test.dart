@@ -104,6 +104,10 @@ void main() {
 
     expect(find.text('Today, Nov 28'), findsOneWidget);
     expect(find.text('Rs 400'), findsWidgets);
+    expect(
+      find.text('After the 15% Rydr fee, tips included'),
+      findsOneWidget,
+    );
     expect(find.byType(BarChart), findsOneWidget);
     expect(find.text('Trips'), findsOneWidget);
     expect(find.text('3h 5m'), findsOneWidget);

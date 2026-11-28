@@ -1958,6 +1958,15 @@
       }
     }
   },
+  "earningsHeroNote": "After the {percent}% Rydr fee, tips included",
+  "@earningsHeroNote": {
+    "description": "Footnote under the driver's earnings total saying it is net of the commission and includes tips, while trip fares elsewhere are shown in full.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "earningsChartSemantics": "Earnings for the last 7 days. Best day: {day}, {amount}",
   "@earningsChartSemantics": {
     "description": "Screen reader description of the daily earnings bar chart, naming the day with the highest earnings.",

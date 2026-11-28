@@ -6,6 +6,7 @@ import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/utils/extensions/money_l10n.dart';
 import 'package:rydr/features/earnings/domain/entities/daily_earnings.dart';
 import 'package:rydr/features/earnings/domain/entities/earnings_period.dart';
+import 'package:rydr/features/ride/domain/services/driver_payout_calculator.dart';
 
 /// The earnings of the selected period, with the days it covers.
 class EarningsHeroCard extends StatelessWidget {
@@ -64,6 +65,11 @@ class EarningsHeroCard extends StatelessWidget {
                 style: text.displaySmall?.copyWith(
                   color: colors.onStrongAccent,
                 ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.earningsHeroNote(DriverPayoutCalculator.commissionPercent),
+                style: text.bodySmall?.copyWith(color: colors.onStrong),
               ),
             ],
           ),

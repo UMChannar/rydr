@@ -2395,6 +2395,12 @@ abstract class AppLocalizations {
   /// **'{start} – {end}'**
   String earningsHeroRange(String start, String end);
 
+  /// Footnote under the driver's earnings total saying it is net of the commission and includes tips, while trip fares elsewhere are shown in full.
+  ///
+  /// In en, this message translates to:
+  /// **'After the {percent}% Rydr fee, tips included'**
+  String earningsHeroNote(int percent);
+
   /// Screen reader description of the daily earnings bar chart, naming the day with the highest earnings.
   ///
   /// In en, this message translates to:
