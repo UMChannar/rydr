@@ -49,16 +49,18 @@ class SimulatedHistorySeeder {
 
   static const _tips = [5000, 10000, 20000];
 
-  // (days ago, hour, minute, driver 1..6, stars or 0 for cancelled, tip)
-  static const _riderTrips = <(int, int, int, int, int, int)>[
-    (0, 9, 15, 2, 5, 0),
-    (1, 18, 40, 4, 5, 10000),
-    (2, 13, 5, 1, 4, 0),
-    (3, 20, 10, 3, 0, 0),
-    (5, 8, 30, 2, 5, 5000),
-    (6, 19, 20, 6, -1, 0),
-    (8, 12, 45, 5, 3, 0),
-    (9, 17, 55, 3, 5, 20000),
+  // (days ago, hour, minute, driver 1..6, stars or 0 for cancelled, tip,
+  // drop-off place index). The drop-offs make Centaurus Mall (0) the top
+  // destination of the completed rides, then F-7 Markaz (4).
+  static const _riderTrips = <(int, int, int, int, int, int, int)>[
+    (0, 9, 15, 2, 5, 0, 0),
+    (1, 18, 40, 4, 5, 10000, 4),
+    (2, 13, 5, 1, 4, 0, 0),
+    (3, 20, 10, 3, 0, 0, 3),
+    (5, 8, 30, 2, 5, 5000, 1),
+    (6, 19, 20, 6, -1, 0, 4),
+    (8, 12, 45, 5, 3, 0, 6),
+    (9, 17, 55, 3, 5, 20000, 0),
   ];
 
   final SimulatedRequestFactory _factory;
@@ -66,11 +68,14 @@ class SimulatedHistorySeeder {
   final Random _random;
   final String Function() _newId;
 
-  /// Eight rides over the last ten days, one cancelled and one unrated.
+  /// Eight rides over the last ten days, one cancelled and one unrated. The
+  /// drop-offs are fixed: of the seven completed rides Centaurus Mall comes
+  /// three times, F-7 Markaz twice, Faisal Mosque and Giga Mall once.
   List<RideModel> riderHistory(String riderId) {
     final now = _clock.now();
     return [
-      for (final (daysAgo, hour, minute, driver, stars, tip) in _riderTrips)
+      for (final (daysAgo, hour, minute, driver, stars, tip, dropoff)
+          in _riderTrips)
         _ride(
           riderId: riderId,
           driverId: 'sim-driver-$driver',
@@ -81,6 +86,7 @@ class SimulatedHistorySeeder {
           ),
           stars: stars,
           tip: tip,
+          dropoffPlace: dropoff,
         ),
     ];
   }
@@ -169,6 +175,7 @@ class SimulatedHistorySeeder {
     required DateTime requestedAt,
     required int stars,
     int tip = 0,
+    int? dropoffPlace,
   }) {
     var ride = _factory
         .build(
@@ -177,6 +184,7 @@ class SimulatedHistorySeeder {
           rideType: rideType,
           requestedAt: requestedAt,
           riderId: riderId,
+          dropoffPlace: dropoffPlace,
         )
         .withStatus(RideStatus.accepted, driverId: driverId);
     if (stars == 0) {

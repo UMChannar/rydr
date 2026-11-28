@@ -46,13 +46,16 @@ class SimulatedRequestFactory {
   var _riders = 0;
 
   /// A `requested` cash ride of [rideType] picking up near [near]; the rider
-  /// is [riderId], or the next made-up rider.
+  /// is [riderId], or the next made-up rider. A [dropoffPlace] index fixes the
+  /// drop-off name (wrapping around the seed names); the pickup name is then
+  /// drawn from the others.
   RideModel build({
     required String id,
     required Coordinates near,
     required RideType rideType,
     required DateTime requestedAt,
     String? riderId,
+    int? dropoffPlace,
   }) {
     final pickupAt = GeoMath.offset(
       near,
@@ -67,11 +70,20 @@ class SimulatedRequestFactory {
     final distanceMeters =
         (GeoMath.distanceMeters(pickupAt, dropoffAt) * _roadFactor).round();
     final durationSeconds = (distanceMeters / _metersPerSecond).round();
-    final pickupName = _random.nextInt(_placeNames.length);
-    // Skip the pickup's entry so both ends never share a name.
-    final dropoffName =
-        (pickupName + 1 + _random.nextInt(_placeNames.length - 1)) %
-        _placeNames.length;
+    final int pickupName;
+    final int dropoffName;
+    if (dropoffPlace == null) {
+      pickupName = _random.nextInt(_placeNames.length);
+      // Skip the pickup's entry so both ends never share a name.
+      dropoffName =
+          (pickupName + 1 + _random.nextInt(_placeNames.length - 1)) %
+          _placeNames.length;
+    } else {
+      dropoffName = dropoffPlace % _placeNames.length;
+      pickupName =
+          (dropoffName + 1 + _random.nextInt(_placeNames.length - 1)) %
+          _placeNames.length;
+    }
     return RideModel(
       id: id,
       riderId: riderId ?? 'sim-rider-${++_riders}',
