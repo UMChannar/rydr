@@ -592,6 +592,94 @@ void main() {
       });
     }
 
+    group('earnings and trip history links', () {
+      late GoRouter router;
+
+      Future<void> pumpRouted(WidgetTester tester) async {
+        router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) =>
+                  DriverHomeView(tileProvider: FakeTileProvider()),
+            ),
+            GoRoute(
+              path: '/driver/earnings',
+              builder: (context, state) => const Text('earnings page'),
+            ),
+            GoRoute(
+              path: '/driver/trips',
+              builder: (context, state) => const Text('trips page'),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpLocalizedRouter(
+          router,
+          wrap: (child) => MultiBlocProvider(
+            providers: [
+              BlocProvider<DriverAvailabilityBloc>.value(value: driver),
+              BlocProvider<IncomingRequestBloc>.value(value: incoming),
+              BlocProvider<EarningsBloc>.value(value: earnings),
+              BlocProvider<UserProfileBloc>.value(value: profile),
+              BlocProvider<AuthBloc>.value(value: auth),
+            ],
+            child: child,
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      Future<void> openMenu(WidgetTester tester) async {
+        await tester.tap(find.byTooltip('Menu'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('the menu lists Earnings and Trip history', (tester) async {
+        await pumpRouted(tester);
+        await openMenu(tester);
+
+        expect(find.text('Earnings'), findsOneWidget);
+        expect(find.text('Trip history'), findsOneWidget);
+      });
+
+      testWidgets('the Earnings entry closes the menu and opens earnings', (
+        tester,
+      ) async {
+        await pumpRouted(tester);
+        await openMenu(tester);
+
+        await tester.tap(find.text('Earnings'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('earnings page'), findsOneWidget);
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(find.text('Sign out'), findsNothing);
+      });
+
+      testWidgets('the Trip history entry opens the trip history', (
+        tester,
+      ) async {
+        await pumpRouted(tester);
+        await openMenu(tester);
+
+        await tester.tap(find.text('Trip history'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('trips page'), findsOneWidget);
+      });
+
+      testWidgets('the TODAY pill opens earnings', (tester) async {
+        await pumpRouted(tester);
+
+        await tester.tap(find.text('TODAY'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('earnings page'), findsOneWidget);
+      });
+    });
+
     for (final dark in [false, true]) {
       testWidgets('a request has no overflow at 360x640, 1.3 text, '
           'dark=$dark', (tester) async {

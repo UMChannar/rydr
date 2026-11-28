@@ -25,6 +25,7 @@ import 'package:rydr/features/driver/presentation/widgets/driver_top_bar.dart';
 import 'package:rydr/features/earnings/presentation/bloc/earnings_bloc.dart';
 import 'package:rydr/features/earnings/presentation/bloc/earnings_event.dart';
 import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
+import 'package:rydr/features/profile/presentation/widgets/account_menu_entry.dart';
 import 'package:rydr/features/profile/presentation/widgets/ride_type_l10n.dart';
 import 'package:rydr/features/rider_home/domain/entities/location_settings_target.dart';
 import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
@@ -214,7 +215,20 @@ class _DriverHomeViewState extends State<DriverHomeView> {
         ),
       ],
       child: Scaffold(
-        drawer: const AccountMenuDrawer(),
+        drawer: AccountMenuDrawer(
+          entries: [
+            AccountMenuEntry(
+              icon: Icons.payments_outlined,
+              label: context.l10n.menuEarnings,
+              onTap: () => context.push(Routes.driverEarnings),
+            ),
+            AccountMenuEntry(
+              icon: Icons.history,
+              label: context.l10n.menuTripHistory,
+              onTap: () => context.push(Routes.driverTrips),
+            ),
+          ],
+        ),
         body: Stack(
           fit: StackFit.expand,
           children: [
