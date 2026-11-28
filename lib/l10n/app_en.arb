@@ -2117,5 +2117,93 @@
   "driverEarningsPillTooltip": "Open earnings",
   "@driverEarningsPillTooltip": {
     "description": "Tooltip of the today's earnings pill on the driver home, which opens the earnings screen."
+  },
+  "menuRiderDashboard": "Your dashboard",
+  "@menuRiderDashboard": {
+    "description": "Account menu entry that opens the rider dashboard."
+  },
+  "riderDashboardTitle": "Your dashboard",
+  "@riderDashboardTitle": {
+    "description": "Title of the rider dashboard screen."
+  },
+  "riderDashboardLast30Days": "Last 30 days",
+  "@riderDashboardLast30Days": {
+    "description": "Caption of the 30-day spend total on the rider dashboard."
+  },
+  "riderDashboardLast7Days": "Last 7 days",
+  "@riderDashboardLast7Days": {
+    "description": "Title of the 7-day spend chart on the rider dashboard."
+  },
+  "riderDashboardTripCount": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@riderDashboardTripCount": {
+    "description": "Number of trips, shown on the rider dashboard.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riderDashboardSpendNote": "Completed rides, tips included",
+  "@riderDashboardSpendNote": {
+    "description": "Footnote under the 30-day spend total saying what is counted."
+  },
+  "riderDashboardChartSemantics": "Spend over the last 7 days: {total}. Highest day: {day}, {amount}",
+  "@riderDashboardChartSemantics": {
+    "description": "Screen reader description of the rider spend chart, naming the day with the highest spend.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "riderDashboardChartEmptySemantics": "Spend over the last 7 days: nothing spent",
+  "@riderDashboardChartEmptySemantics": {
+    "description": "Screen reader description of the rider spend chart when no day has any spend."
+  },
+  "riderDashboardTopRideType": "Most used ride type",
+  "@riderDashboardTopRideType": {
+    "description": "Header of the most-used ride type card on the rider dashboard."
+  },
+  "riderDashboardRideTypeShare": "{count} of {total} trips",
+  "@riderDashboardRideTypeShare": {
+    "description": "How many of the rider's trips used the most-used ride type.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "riderDashboardTopDestinations": "Top destinations",
+  "@riderDashboardTopDestinations": {
+    "description": "Header of the top destinations card on the rider dashboard."
+  },
+  "riderDashboardLoadingSemantics": "Loading your dashboard",
+  "@riderDashboardLoadingSemantics": {
+    "description": "Screen reader text for the rider dashboard loading placeholder."
+  },
+  "riderDashboardEmptyTitle": "No trips in the last 30 days",
+  "@riderDashboardEmptyTitle": {
+    "description": "Title of the rider dashboard when there is no completed trip in the last 30 days."
+  },
+  "riderDashboardEmptyMessage": "Your spend and favourite places show up here after your first ride.",
+  "@riderDashboardEmptyMessage": {
+    "description": "Message of the empty rider dashboard."
+  },
+  "riderDashboardEmptyAction": "Book a ride",
+  "@riderDashboardEmptyAction": {
+    "description": "Button of the empty rider dashboard that goes back to the rider home."
+  },
+  "riderDashboardErrorTitle": "We couldn't load your dashboard.",
+  "@riderDashboardErrorTitle": {
+    "description": "Message of the rider dashboard when loading failed."
   }
 }

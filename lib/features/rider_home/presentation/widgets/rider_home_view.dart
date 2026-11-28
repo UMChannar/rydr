@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rydr/core/router/routes.dart';
 import 'package:rydr/core/utils/extensions/context_extensions.dart';
 import 'package:rydr/core/widgets/error_view.dart';
 import 'package:rydr/features/auth/presentation/bloc/auth_bloc.dart';
@@ -16,6 +18,7 @@ import 'package:rydr/features/rider_home/presentation/widgets/permission_prompt_
 import 'package:rydr/features/rider_home/presentation/widgets/rider_home_loading_view.dart';
 import 'package:rydr/features/rider_home/presentation/widgets/rider_map_view.dart';
 import 'package:rydr/features/profile/presentation/widgets/account_menu_drawer.dart';
+import 'package:rydr/features/profile/presentation/widgets/account_menu_entry.dart';
 
 /// Picks the screen for the current location state and re-checks the
 /// permission whenever the app returns from the background.
@@ -96,7 +99,15 @@ class _RiderHomeViewState extends State<RiderHomeView> {
         ),
       ],
       child: Scaffold(
-        drawer: const AccountMenuDrawer(),
+        drawer: AccountMenuDrawer(
+          entries: [
+            AccountMenuEntry(
+              icon: Icons.insights_outlined,
+              label: context.l10n.menuRiderDashboard,
+              onTap: () => context.push(Routes.riderDashboard),
+            ),
+          ],
+        ),
         body: switch (mode) {
           LocationScreenMode.loading => const RiderHomeLoadingView(),
           LocationScreenMode.failure => ErrorView(

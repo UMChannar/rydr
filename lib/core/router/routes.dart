@@ -36,6 +36,10 @@ abstract final class Routes {
   static const riderRideName = 'riderRide';
   static String riderRide(String rideId) => '/rider/ride/$rideId';
 
+  static const riderDashboardSegment = 'dashboard';
+  static const riderDashboard = '/rider/dashboard';
+  static const riderDashboardName = 'riderDashboard';
+
   static const driverHome = '/driver';
   static const driverHomeName = 'driverHome';
 

@@ -2574,6 +2574,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open earnings'**
   String get driverEarningsPillTooltip;
+
+  /// Account menu entry that opens the rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dashboard'**
+  String get menuRiderDashboard;
+
+  /// Title of the rider dashboard screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your dashboard'**
+  String get riderDashboardTitle;
+
+  /// Caption of the 30-day spend total on the rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get riderDashboardLast30Days;
+
+  /// Title of the 7-day spend chart on the rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get riderDashboardLast7Days;
+
+  /// Number of trips, shown on the rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String riderDashboardTripCount(int count);
+
+  /// Footnote under the 30-day spend total saying what is counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed rides, tips included'**
+  String get riderDashboardSpendNote;
+
+  /// Screen reader description of the rider spend chart, naming the day with the highest spend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend over the last 7 days: {total}. Highest day: {day}, {amount}'**
+  String riderDashboardChartSemantics(String total, String day, String amount);
+
+  /// Screen reader description of the rider spend chart when no day has any spend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend over the last 7 days: nothing spent'**
+  String get riderDashboardChartEmptySemantics;
+
+  /// Header of the most-used ride type card on the rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Most used ride type'**
+  String get riderDashboardTopRideType;
+
+  /// How many of the rider's trips used the most-used ride type.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} trips'**
+  String riderDashboardRideTypeShare(int count, int total);
+
+  /// Header of the top destinations card on the rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Top destinations'**
+  String get riderDashboardTopDestinations;
+
+  /// Screen reader text for the rider dashboard loading placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your dashboard'**
+  String get riderDashboardLoadingSemantics;
+
+  /// Title of the rider dashboard when there is no completed trip in the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips in the last 30 days'**
+  String get riderDashboardEmptyTitle;
+
+  /// Message of the empty rider dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spend and favourite places show up here after your first ride.'**
+  String get riderDashboardEmptyMessage;
+
+  /// Button of the empty rider dashboard that goes back to the rider home.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a ride'**
+  String get riderDashboardEmptyAction;
+
+  /// Message of the rider dashboard when loading failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your dashboard.'**
+  String get riderDashboardErrorTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1493,4 +1493,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverEarningsPillTooltip => 'Open earnings';
+
+  @override
+  String get menuRiderDashboard => 'Your dashboard';
+
+  @override
+  String get riderDashboardTitle => 'Your dashboard';
+
+  @override
+  String get riderDashboardLast30Days => 'Last 30 days';
+
+  @override
+  String get riderDashboardLast7Days => 'Last 7 days';
+
+  @override
+  String riderDashboardTripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get riderDashboardSpendNote => 'Completed rides, tips included';
+
+  @override
+  String riderDashboardChartSemantics(String total, String day, String amount) {
+    return 'Spend over the last 7 days: $total. Highest day: $day, $amount';
+  }
+
+  @override
+  String get riderDashboardChartEmptySemantics =>
+      'Spend over the last 7 days: nothing spent';
+
+  @override
+  String get riderDashboardTopRideType => 'Most used ride type';
+
+  @override
+  String riderDashboardRideTypeShare(int count, int total) {
+    return '$count of $total trips';
+  }
+
+  @override
+  String get riderDashboardTopDestinations => 'Top destinations';
+
+  @override
+  String get riderDashboardLoadingSemantics => 'Loading your dashboard';
+
+  @override
+  String get riderDashboardEmptyTitle => 'No trips in the last 30 days';
+
+  @override
+  String get riderDashboardEmptyMessage =>
+      'Your spend and favourite places show up here after your first ride.';
+
+  @override
+  String get riderDashboardEmptyAction => 'Book a ride';
+
+  @override
+  String get riderDashboardErrorTitle => 'We couldn\'t load your dashboard.';
 }

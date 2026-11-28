@@ -17,6 +17,7 @@ import 'package:rydr/features/ride_history/presentation/pages/driver_trips_page.
 import 'package:rydr/features/ride/presentation/pages/driver_trip_page.dart';
 import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
+import 'package:rydr/features/ride_history/presentation/pages/rider_dashboard_page.dart';
 import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
 
 typedef RouteGuard = String? Function(String location);
@@ -111,6 +112,11 @@ GoRouter createAppRouter({
                 builder: (context, state) => RidePage(
                   rideId: state.pathParameters[Routes.rideIdParam]!,
                 ),
+              ),
+              GoRoute(
+                path: Routes.riderDashboardSegment,
+                name: Routes.riderDashboardName,
+                builder: (context, state) => const RiderDashboardPage(),
               ),
             ],
           ),
