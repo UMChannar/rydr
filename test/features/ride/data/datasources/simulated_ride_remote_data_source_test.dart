@@ -6,11 +6,16 @@ import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 import 'package:rydr/core/error/exceptions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rydr/features/ride/data/datasources/already_rated_exception.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_driver_dispatch.dart';
+import 'package:rydr/features/ride/data/datasources/simulated_history_seeder.dart';
+import 'package:uuid/uuid.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_trip_driver.dart';
 import 'package:rydr/features/rider_home/domain/entities/nearby_driver.dart';
 import 'package:rydr/features/ride/data/datasources/simulated_ride_remote_data_source.dart';
+import 'package:rydr/features/ride/data/models/driver_review_model.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/ride/data/models/rider_review_model.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
@@ -24,6 +29,7 @@ import 'dart:math';
 import '../../../../helpers/fake_clock.dart';
 import '../../../booking/booking_fixtures.dart' show blueArea;
 import '../../ride_fixtures.dart';
+import '../../ride_history_fixtures.dart';
 
 class _MockDispatch extends Mock implements SimulatedDriverDispatch {}
 
@@ -801,6 +807,289 @@ void main() {
         verifyNever(() => dispatch.pickDriver(any()));
         unawaited(sub.cancel());
       });
+    });
+  });
+
+  group('reviews', () {
+    final completed = RideModel.fromEntity(completedSampleRide());
+    const review = DriverReviewModel(stars: 5, ratedAtMs: 1000);
+    const riderReview = RiderReviewModel(stars: 4, ratedAtMs: 2000);
+
+    test('the rider review is stored once with its tip and emitted', () async {
+      await source.createRide(completed);
+      final emissions = <RideModel?>[];
+      final sub = source.watchRide(sampleRideId).listen(emissions.add);
+      await pumpEventQueue();
+
+      final updated = await source.setDriverReview(
+        sampleRideId,
+        review: review,
+        tip: 5000,
+      );
+      await pumpEventQueue();
+
+      expect(updated.driverReview, review);
+      expect(updated.tip, 5000);
+      expect(await source.getRide(sampleRideId), updated);
+      expect(emissions, [completed, updated]);
+      await sub.cancel();
+    });
+
+    test('a second rider review is rejected and keeps the first', () async {
+      await source.createRide(completed);
+      final first = await source.setDriverReview(
+        sampleRideId,
+        review: review,
+        tip: 5000,
+      );
+
+      await expectLater(
+        source.setDriverReview(
+          sampleRideId,
+          review: const DriverReviewModel(stars: 1, ratedAtMs: 3000),
+          tip: 0,
+        ),
+        throwsA(isA<AlreadyRatedException>()),
+      );
+      expect(await source.getRide(sampleRideId), first);
+    });
+
+    test('a rider review needs an existing, completed ride', () async {
+      await expectLater(
+        source.setDriverReview(sampleRideId, review: review, tip: 0),
+        throwsA(isA<ServerException>()),
+      );
+      await source.createRide(model);
+      await expectLater(
+        source.setDriverReview(sampleRideId, review: review, tip: 0),
+        throwsA(isA<ServerException>()),
+      );
+      expect((await source.getRide(sampleRideId))!.driverReview, isNull);
+    });
+
+    test('the driver review is stored apart from the ride, once', () async {
+      await source.createRide(completed);
+
+      await source.setRiderReview(
+        sampleRideId,
+        driverId: 'driver-1',
+        review: riderReview,
+      );
+
+      expect(source.riderReviewFor(sampleRideId), riderReview.toMap());
+      expect(await source.getRide(sampleRideId), completed);
+      await expectLater(
+        source.setRiderReview(
+          sampleRideId,
+          driverId: 'driver-1',
+          review: riderReview,
+        ),
+        throwsA(isA<AlreadyRatedException>()),
+      );
+    });
+
+    test('the driver review is rejected for the wrong driver, a ride '
+        'that is not completed and a missing ride', () async {
+      await expectLater(
+        source.setRiderReview(
+          sampleRideId,
+          driverId: 'driver-1',
+          review: riderReview,
+        ),
+        throwsA(isA<ServerException>()),
+      );
+      await source.createRide(model);
+      await expectLater(
+        source.setRiderReview(
+          sampleRideId,
+          driverId: 'driver-1',
+          review: riderReview,
+        ),
+        throwsA(isA<ServerException>()),
+      );
+      await source.createRide(completed);
+      await expectLater(
+        source.setRiderReview(
+          sampleRideId,
+          driverId: 'driver-2',
+          review: riderReview,
+        ),
+        throwsA(isA<ServerException>()),
+      );
+      expect(source.riderReviewFor(sampleRideId), isNull);
+    });
+
+    test('two simultaneous driver reviews: the first wins', () {
+      fakeAsync((async) {
+        final slow = SimulatedRideRemoteDataSource(
+          latency: const Duration(milliseconds: 100),
+        );
+        unawaited(slow.createRide(completed));
+        async.elapse(const Duration(milliseconds: 100));
+        const second = DriverReviewModel(stars: 1, ratedAtMs: 3000);
+        Object? firstError;
+        Object? secondError;
+        unawaited(
+          slow
+              .setDriverReview(sampleRideId, review: review, tip: 5000)
+              .then<void>((_) {}, onError: (Object e) => firstError = e),
+        );
+        unawaited(
+          slow
+              .setDriverReview(sampleRideId, review: second, tip: 0)
+              .then<void>((_) {}, onError: (Object e) => secondError = e),
+        );
+        async.elapse(const Duration(milliseconds: 100));
+
+        expect(firstError, isNull);
+        expect(secondError, isA<AlreadyRatedException>());
+        RideModel? stored;
+        unawaited(slow.getRide(sampleRideId).then((r) => stored = r));
+        async.elapse(const Duration(milliseconds: 100));
+        expect(stored!.driverReview, review);
+        expect(stored!.tip, 5000);
+      });
+    });
+
+    test('two simultaneous rider reviews: the first wins', () {
+      fakeAsync((async) {
+        final slow = SimulatedRideRemoteDataSource(
+          latency: const Duration(milliseconds: 100),
+        );
+        unawaited(slow.createRide(completed));
+        async.elapse(const Duration(milliseconds: 100));
+        const second = RiderReviewModel(stars: 1, ratedAtMs: 3000);
+        Object? firstError;
+        Object? secondError;
+        unawaited(
+          slow
+              .setRiderReview(
+                sampleRideId,
+                driverId: 'driver-1',
+                review: riderReview,
+              )
+              .then<void>((_) {}, onError: (Object e) => firstError = e),
+        );
+        unawaited(
+          slow
+              .setRiderReview(
+                sampleRideId,
+                driverId: 'driver-1',
+                review: second,
+              )
+              .then<void>((_) {}, onError: (Object e) => secondError = e),
+        );
+        async.elapse(const Duration(milliseconds: 100));
+
+        expect(firstError, isNull);
+        expect(secondError, isA<AlreadyRatedException>());
+        expect(slow.riderReviewFor(sampleRideId), riderReview.toMap());
+      });
+    });
+  });
+
+  group('history', () {
+    SimulatedHistorySeeder seeder() => SimulatedHistorySeeder(
+      factory: SimulatedRequestFactory(
+        random: Random(1),
+        fareCalculator: const FareCalculator(),
+      ),
+      clock: FakeClock(DateTime.utc(2026, 11, 14, 12)),
+      random: Random(1),
+      newId: () => const Uuid().v4(),
+    );
+
+    RideModel ride(
+      String id, {
+      String riderId = sampleRiderId,
+      String? driverId = 'driver-1',
+      int requestedAtMs = 1000,
+      RideStatus status = RideStatus.completed,
+    }) => historyModel(
+      id: id,
+      riderId: riderId,
+      driverId: driverId,
+      requestedAtMs: requestedAtMs,
+      status: status,
+    );
+
+    test('a rider gets only their own finished and cancelled rides, newest '
+        'first', () async {
+      for (final r in [
+        ride('old', requestedAtMs: 100),
+        ride('new', requestedAtMs: 300),
+        ride(
+          'cancelled',
+          requestedAtMs: 200,
+          status: RideStatus.cancelledByRider,
+        ),
+        ride('active', status: RideStatus.inProgress),
+        ride('nobody', status: RideStatus.noDriverFound),
+        ride('requested', status: RideStatus.requested, driverId: null),
+        ride('other', riderId: 'someone-else'),
+      ]) {
+        await source.createRide(r);
+      }
+
+      final rides = await source.fetchRiderHistory(sampleRiderId);
+
+      expect(rides.map((r) => r.id), ['new', 'cancelled', 'old']);
+    });
+
+    test('a driver gets only the rides they served', () async {
+      await source.createRide(ride('mine', requestedAtMs: 1));
+      await source.createRide(ride('theirs', driverId: 'driver-2'));
+      await source.createRide(
+        ride('open', driverId: null, status: RideStatus.requested),
+      );
+
+      final rides = await source.fetchDriverHistory('driver-1');
+
+      expect(rides.map((r) => r.id), ['mine']);
+    });
+
+    test('the limit keeps the newest rides', () async {
+      for (var i = 0; i < 5; i++) {
+        await source.createRide(ride('r$i', requestedAtMs: i));
+      }
+
+      final rides = await source.fetchRiderHistory(sampleRiderId, limit: 2);
+
+      expect(rides.map((r) => r.id), ['r4', 'r3']);
+    });
+
+    test('without a seeder there is no history', () async {
+      expect(await source.fetchRiderHistory('anyone'), isEmpty);
+      expect(await source.fetchDriverHistory('anyone'), isEmpty);
+    });
+
+    test('a seeder fills a rider once, however often they fetch', () async {
+      final seeded = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        historySeeder: seeder(),
+      );
+
+      final first = await seeded.fetchRiderHistory('rider-1');
+      final second = await seeded.fetchRiderHistory('rider-1');
+
+      expect(first, hasLength(8));
+      expect(second, first);
+      expect(await seeded.fetchRiderHistory('rider-2'), hasLength(8));
+    });
+
+    test('a seeder fills a driver once and keeps riders apart', () async {
+      final seeded = SimulatedRideRemoteDataSource(
+        latency: Duration.zero,
+        historySeeder: seeder(),
+      );
+
+      final first = await seeded.fetchDriverHistory('driver-x');
+      final second = await seeded.fetchDriverHistory('driver-x');
+
+      expect(first, isNotEmpty);
+      expect(second, first);
+      expect(first.every((r) => r.driverId == 'driver-x'), isTrue);
+      expect(await seeded.fetchRiderHistory('driver-x'), hasLength(8));
     });
   });
 }

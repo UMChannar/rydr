@@ -9,6 +9,7 @@ import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+import 'package:rydr/features/ride/data/models/driver_review_model.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_request.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
@@ -33,6 +34,8 @@ class RideModel extends Equatable {
     this.arrivedAtMs,
     this.startedAtMs,
     this.completedAtMs,
+    this.driverReview,
+    this.tip = 0,
   });
 
   /// A new ride in the `requested` status.
@@ -76,6 +79,12 @@ class RideModel extends Equatable {
         arrivedAtMs: map['arrivedAt'] as int?,
         startedAtMs: map['startedAt'] as int?,
         completedAtMs: map['completedAt'] as int?,
+        driverReview: map['driverReview'] == null
+            ? null
+            : DriverReviewModel.fromMap(
+                map['driverReview']! as Map<String, Object?>,
+              ),
+        tip: _tipFromMap(map['tip']),
       );
     } on ServerException {
       rethrow;
@@ -83,6 +92,12 @@ class RideModel extends Equatable {
       // TypeError and ArgumentError messages can quote the document.
       throw const ServerException('Malformed ride document');
     }
+  }
+
+  static int _tipFromMap(Object? stored) {
+    final tip = stored as int? ?? 0;
+    if (tip < 0) throw const ServerException('Malformed ride document');
+    return tip;
   }
 
   factory RideModel.fromEntity(Ride ride) => RideModel(
@@ -101,6 +116,10 @@ class RideModel extends Equatable {
     arrivedAtMs: ride.arrivedAt?.toUtc().millisecondsSinceEpoch,
     startedAtMs: ride.startedAt?.toUtc().millisecondsSinceEpoch,
     completedAtMs: ride.completedAt?.toUtc().millisecondsSinceEpoch,
+    driverReview: ride.driverReview == null
+        ? null
+        : DriverReviewModel.fromEntity(ride.driverReview!),
+    tip: ride.tip,
   );
 
   final String id;
@@ -118,6 +137,12 @@ class RideModel extends Equatable {
   final int? arrivedAtMs;
   final int? startedAtMs;
   final int? completedAtMs;
+
+  /// The rider's rating of the driver, once given.
+  final DriverReviewModel? driverReview;
+
+  /// Paisa.
+  final int tip;
 
   Map<String, Object?> toMap() => {
     'riderId': riderId,
@@ -155,6 +180,8 @@ class RideModel extends Equatable {
     if (arrivedAtMs != null) 'arrivedAt': arrivedAtMs,
     if (startedAtMs != null) 'startedAt': startedAtMs,
     if (completedAtMs != null) 'completedAt': completedAtMs,
+    if (driverReview != null) 'driverReview': driverReview!.toMap(),
+    'tip': tip,
   };
 
   Ride toEntity() => Ride(
@@ -176,6 +203,8 @@ class RideModel extends Equatable {
     arrivedAt: _dateOf(arrivedAtMs),
     startedAt: _dateOf(startedAtMs),
     completedAt: _dateOf(completedAtMs),
+    driverReview: driverReview?.toEntity(),
+    tip: tip,
   );
 
   static DateTime? _dateOf(int? ms) =>
@@ -198,6 +227,8 @@ class RideModel extends Equatable {
     arrivedAtMs,
     startedAtMs,
     completedAtMs,
+    driverReview,
+    tip,
   ];
 
   @override
@@ -286,7 +317,32 @@ class RideModel extends Equatable {
     completedAtMs: status == RideStatus.completed
         ? atMs ?? completedAtMs
         : completedAtMs,
+    driverReview: driverReview,
+    tip: tip,
   );
+
+  /// Returns the document with the rider's [review] and [tip] added; every
+  /// other field keeps its value.
+  RideModel withReview(DriverReviewModel review, {required int tip}) =>
+      RideModel(
+        id: id,
+        riderId: riderId,
+        status: status,
+        cancelReason: cancelReason,
+        driverId: driverId,
+        pickup: pickup,
+        dropoff: dropoff,
+        rideType: rideType,
+        route: route,
+        fare: fare,
+        paymentMethod: paymentMethod,
+        requestedAtMs: requestedAtMs,
+        arrivedAtMs: arrivedAtMs,
+        startedAtMs: startedAtMs,
+        completedAtMs: completedAtMs,
+        driverReview: review,
+        tip: tip,
+      );
 
   /// Reads only the status of a stored document; null when it is absent or
   /// not a known status.

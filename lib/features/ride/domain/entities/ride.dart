@@ -5,6 +5,7 @@ import 'package:rydr/features/booking/domain/entities/payment_method.dart';
 import 'package:rydr/features/booking/domain/entities/place.dart';
 import 'package:rydr/features/booking/domain/entities/trip_route.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
+import 'package:rydr/features/ride/domain/entities/driver_review.dart';
 import 'package:rydr/features/ride/domain/entities/ride_status.dart';
 
 /// A ride the rider requested, as the backend knows it. [fare] is in paisa.
@@ -25,6 +26,8 @@ final class Ride extends Equatable {
     this.arrivedAt,
     this.startedAt,
     this.completedAt,
+    this.driverReview,
+    this.tip = 0,
   });
 
   final String id;
@@ -52,6 +55,15 @@ final class Ride extends Equatable {
   final DateTime? startedAt;
   final DateTime? completedAt;
 
+  /// The rider's rating of the driver; null until given. Set once.
+  final DriverReview? driverReview;
+
+  /// What the rider added for the driver, in paisa. Nothing is charged.
+  final int tip;
+
+  /// The fare after any promo plus the tip, in paisa.
+  int get totalPaid => fare.total + tip;
+
   @override
   List<Object?> get props => [
     id,
@@ -69,6 +81,8 @@ final class Ride extends Equatable {
     arrivedAt,
     startedAt,
     completedAt,
+    driverReview,
+    tip,
   ];
 
   /// Keeps only what is safe to log: the rider, trip and payment are personal data.

@@ -6,8 +6,16 @@ import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/error/failures.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/utils/app_logger.dart';
+import 'package:rydr/features/ride/data/datasources/already_rated_exception.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
+import 'package:rydr/features/ride/data/models/driver_review_model.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/ride/data/models/rider_review_model.dart';
+import 'package:rydr/features/ride/domain/entities/driver_review.dart';
+import 'package:rydr/features/ride/domain/entities/driver_tag.dart';
+import 'package:rydr/features/ride/domain/entities/rider_tag.dart';
+import 'package:rydr/features/ride/domain/usecases/rate_driver_params.dart';
+import 'package:rydr/features/ride/domain/usecases/rate_rider_params.dart';
 import 'package:rydr/features/ride/data/repositories/ride_repository_impl.dart';
 import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
@@ -35,6 +43,8 @@ void main() {
   setUpAll(() {
     registerFallbackValue(model);
     registerFallbackValue(RideStatus.requested);
+    registerFallbackValue(const DriverReviewModel(stars: 1, ratedAtMs: 0));
+    registerFallbackValue(const RiderReviewModel(stars: 1, ratedAtMs: 0));
   });
 
   setUp(() {
@@ -454,6 +464,300 @@ void main() {
       final result = await repository.watchOpenRequests(query).first;
 
       expect((result as Err<List<Ride>>).failure, const NetworkFailure());
+    });
+  });
+
+  group('rateDriver', () {
+    final completed = RideModel.fromEntity(completedSampleRide());
+    final now = DateTime.utc(2026, 11, 8, 14);
+    const params = RateDriverParams(
+      rideId: sampleRideId,
+      riderId: sampleRiderId,
+      stars: 5,
+      tags: {DriverTag.polite},
+      comment: '  Thanks  ',
+      tip: 10000,
+    );
+
+    void verifyNoWrite() => verifyNever(
+      () => remote.setDriverReview(
+        any(),
+        review: any(named: 'review'),
+        tip: any(named: 'tip'),
+      ),
+    );
+
+    test('stores the trimmed review stamped with the clock', () async {
+      final expectedReview = DriverReviewModel.fromEntity(
+        DriverReview(
+          stars: 5,
+          tags: const {DriverTag.polite},
+          comment: 'Thanks',
+          ratedAt: now,
+        ),
+      );
+      final updated = RideModel.fromEntity(
+        completedSampleRide(
+          driverReview: expectedReview.toEntity(),
+          tip: 10000,
+        ),
+      );
+      when(() => remote.getRide(sampleRideId))
+          .thenAnswer((_) async => completed);
+      when(
+        () => remote.setDriverReview(
+          sampleRideId,
+          review: expectedReview,
+          tip: 10000,
+        ),
+      ).thenAnswer((_) async => updated);
+
+      final result = await repository.rateDriver(params);
+
+      expect((result as Ok<Ride>).value, updated.toEntity());
+      expect(result.value.tip, 10000);
+    });
+
+    test('an unknown ride is a ValidationFailure', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => null);
+
+      final result = await repository.rateDriver(params);
+
+      expect((result as Err<Ride>).failure, isA<ValidationFailure>());
+      verifyNoWrite();
+    });
+
+    test('an already rated ride is rejected without a write', () async {
+      final rated = RideModel.fromEntity(
+        completedSampleRide(
+          driverReview: DriverReview(stars: 3, ratedAt: now),
+        ),
+      );
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => rated);
+
+      final result = await repository.rateDriver(params);
+
+      expect((result as Err<Ride>).failure, isA<ValidationFailure>());
+      verifyNoWrite();
+    });
+
+    final invalid = <String, (RateDriverParams, RideModel)>{
+      'ride not completed': (
+        params,
+        RideModel.fromEntity(
+          completedSampleRide(status: RideStatus.inProgress),
+        ),
+      ),
+      'stars out of range': (
+        const RateDriverParams(
+          rideId: sampleRideId,
+          riderId: sampleRiderId,
+          stars: 6,
+        ),
+        completed,
+      ),
+      'comment too long': (
+        RateDriverParams(
+          rideId: sampleRideId,
+          riderId: sampleRiderId,
+          stars: 5,
+          comment: 'a' * 201,
+        ),
+        completed,
+      ),
+      'tip not a preset': (
+        const RateDriverParams(
+          rideId: sampleRideId,
+          riderId: sampleRiderId,
+          stars: 5,
+          tip: 1234,
+        ),
+        completed,
+      ),
+      'not the ride owner': (
+        const RateDriverParams(
+          rideId: sampleRideId,
+          riderId: 'uid-2',
+          stars: 5,
+        ),
+        completed,
+      ),
+    };
+    for (final MapEntry(:key, value: (input, ride)) in invalid.entries) {
+      test('$key is rejected without a write', () async {
+        when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => ride);
+
+        final result = await repository.rateDriver(input);
+
+        expect((result as Err<Ride>).failure, isA<ValidationFailure>());
+        verifyNoWrite();
+      });
+    }
+
+    test(
+      'an AlreadyRatedException becomes the already rated failure',
+      () async {
+        when(() => remote.getRide(sampleRideId))
+            .thenAnswer((_) async => completed);
+        when(
+          () => remote.setDriverReview(
+            any(),
+            review: any(named: 'review'),
+            tip: any(named: 'tip'),
+          ),
+        ).thenThrow(const AlreadyRatedException());
+
+        final result = await repository.rateDriver(params);
+
+        expect(
+          (result as Err<Ride>).failure,
+          const ValidationFailure('This ride has already been rated.'),
+        );
+      },
+    );
+
+    test('a ServerException on write becomes a ServerFailure', () async {
+      when(() => remote.getRide(sampleRideId))
+          .thenAnswer((_) async => completed);
+      when(
+        () => remote.setDriverReview(
+          any(),
+          review: any(named: 'review'),
+          tip: any(named: 'tip'),
+        ),
+      ).thenThrow(const ServerException('Already rated'));
+
+      final result = await repository.rateDriver(params);
+
+      expect((result as Err<Ride>).failure, const ServerFailure());
+    });
+  });
+
+  group('rateRider', () {
+    final completed = RideModel.fromEntity(completedSampleRide());
+    const params = RateRiderParams(
+      rideId: sampleRideId,
+      driverId: 'driver-1',
+      stars: 4,
+      tags: {RiderTag.onTime},
+    );
+
+    void verifyNoWrite() => verifyNever(
+      () => remote.setRiderReview(
+        any(),
+        driverId: any(named: 'driverId'),
+        review: any(named: 'review'),
+      ),
+    );
+
+    test('stores the review stamped with the clock', () async {
+      final expectedReview = RiderReviewModel(
+        stars: 4,
+        tags: const {RiderTag.onTime},
+        ratedAtMs: DateTime.utc(2026, 11, 8, 14).millisecondsSinceEpoch,
+      );
+      when(() => remote.getRide(sampleRideId))
+          .thenAnswer((_) async => completed);
+      when(
+        () => remote.setRiderReview(
+          sampleRideId,
+          driverId: 'driver-1',
+          review: expectedReview,
+        ),
+      ).thenAnswer((_) async {});
+
+      final result = await repository.rateRider(params);
+
+      expect(result, isA<Ok<void>>());
+      verify(
+        () => remote.setRiderReview(
+          sampleRideId,
+          driverId: 'driver-1',
+          review: expectedReview,
+        ),
+      ).called(1);
+    });
+
+    test('an unknown ride is a ValidationFailure', () async {
+      when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => null);
+
+      final result = await repository.rateRider(params);
+
+      expect((result as Err<void>).failure, isA<ValidationFailure>());
+      verifyNoWrite();
+    });
+
+    final invalid = <String, (RateRiderParams, RideModel)>{
+      'wrong driver': (
+        const RateRiderParams(
+          rideId: sampleRideId,
+          driverId: 'driver-2',
+          stars: 4,
+        ),
+        completed,
+      ),
+      'ride not completed': (
+        params,
+        RideModel.fromEntity(
+          completedSampleRide(status: RideStatus.inProgress),
+        ),
+      ),
+      'stars out of range': (
+        const RateRiderParams(
+          rideId: sampleRideId,
+          driverId: 'driver-1',
+          stars: 0,
+        ),
+        completed,
+      ),
+    };
+    for (final MapEntry(:key, value: (input, ride)) in invalid.entries) {
+      test('$key is rejected without a write', () async {
+        when(() => remote.getRide(sampleRideId)).thenAnswer((_) async => ride);
+
+        final result = await repository.rateRider(input);
+
+        expect((result as Err<void>).failure, isA<ValidationFailure>());
+        verifyNoWrite();
+      });
+    }
+
+    test(
+      'an AlreadyRatedException becomes the already rated failure',
+      () async {
+        when(() => remote.getRide(sampleRideId))
+            .thenAnswer((_) async => completed);
+        when(
+          () => remote.setRiderReview(
+            any(),
+            driverId: any(named: 'driverId'),
+            review: any(named: 'review'),
+          ),
+        ).thenThrow(const AlreadyRatedException());
+
+        final result = await repository.rateRider(params);
+
+        expect(
+          (result as Err<void>).failure,
+          const ValidationFailure('This ride has already been rated.'),
+        );
+      },
+    );
+
+    test('a ServerException on write becomes a ServerFailure', () async {
+      when(() => remote.getRide(sampleRideId))
+          .thenAnswer((_) async => completed);
+      when(
+        () => remote.setRiderReview(
+          any(),
+          driverId: any(named: 'driverId'),
+          review: any(named: 'review'),
+        ),
+      ).thenThrow(const ServerException('Already rated'));
+
+      final result = await repository.rateRider(params);
+
+      expect((result as Err<void>).failure, const ServerFailure());
     });
   });
 

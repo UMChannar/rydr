@@ -151,7 +151,6 @@ void main() {
   test('v3 creates the fare config table keyed by ride type', () async {
     final db = await open();
 
-    expect(await db.getVersion(), 3);
     expect(await tableExists(db, DbTables.fareConfig), isTrue);
     Map<String, Object?> row(int perKm) => {
       'ride_type': 'bike',
@@ -187,10 +186,53 @@ void main() {
 
     final second = await open(path: path);
 
-    expect(await second.getVersion(), 3);
+    expect(await second.getVersion(), kMigrations.length);
     expect(await tableExists(second, DbTables.fareConfig), isTrue);
     expect(await second.query(DbTables.recentSearches), hasLength(1));
   });
+
+  test('v4 creates the rides cache table and both indexes', () async {
+    final db = await open();
+
+    expect(await db.getVersion(), 4);
+    expect(await tableExists(db, DbTables.ridesCache), isTrue);
+    final indexes = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'index'",
+    );
+    expect(
+      indexes.map((r) => r['name']),
+      containsAll(['idx_rides_cache_rider', 'idx_rides_cache_driver']),
+    );
+  });
+
+  test(
+    'upgrading from v3 adds the rides cache and keeps fare config',
+    () async {
+      tempDir = await Directory.systemTemp.createTemp('rydr_db_test');
+      final path = '${tempDir!.path}/test.db';
+      final first = await open(
+        path: path,
+        migrations: {
+          for (final e in kMigrations.entries.take(3)) e.key: e.value,
+        },
+      );
+      await first.insert(DbTables.fareConfig, {
+        'ride_type': 'bike',
+        'base_fare': 1,
+        'per_km': 1,
+        'per_minute': 1,
+        'minimum_fare': 1,
+        'updated_at': 0,
+      });
+      await first.close();
+
+      final second = await open(path: path);
+
+      expect(await second.getVersion(), 4);
+      expect(await tableExists(second, DbTables.ridesCache), isTrue);
+      expect(await second.query(DbTables.fareConfig), hasLength(1));
+    },
+  );
 
   test('saved places allow one home and one work only', () async {
     final db = await open();

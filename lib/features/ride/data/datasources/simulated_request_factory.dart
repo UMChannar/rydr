@@ -45,12 +45,14 @@ class SimulatedRequestFactory {
   final FareCalculator _fareCalculator;
   var _riders = 0;
 
-  /// A `requested` cash ride of [rideType] picking up near [near].
+  /// A `requested` cash ride of [rideType] picking up near [near]; the rider
+  /// is [riderId], or the next made-up rider.
   RideModel build({
     required String id,
     required Coordinates near,
     required RideType rideType,
     required DateTime requestedAt,
+    String? riderId,
   }) {
     final pickupAt = GeoMath.offset(
       near,
@@ -72,7 +74,7 @@ class SimulatedRequestFactory {
         _placeNames.length;
     return RideModel(
       id: id,
-      riderId: 'sim-rider-${++_riders}',
+      riderId: riderId ?? 'sim-rider-${++_riders}',
       status: RideStatus.requested,
       pickup: _place(pickupAt, pickupName),
       dropoff: _place(dropoffAt, dropoffName),

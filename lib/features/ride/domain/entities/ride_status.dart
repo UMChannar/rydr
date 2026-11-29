@@ -19,4 +19,16 @@ enum RideStatus {
     driverArrived ||
     inProgress => false,
   };
+
+  /// Whether the ride belongs in a trip history: finished or cancelled after
+  /// a request was made, but not an unanswered one.
+  bool get showsInHistory => switch (this) {
+    completed || cancelledByRider || cancelledByDriver => true,
+    requested ||
+    accepted ||
+    driverArriving ||
+    driverArrived ||
+    inProgress ||
+    noDriverFound => false,
+  };
 }

@@ -45,4 +45,40 @@ CREATE TABLE ${DbTables.fareConfig} (
   updated_at INTEGER NOT NULL
 )''',
   ],
+  4: <String>[
+    // A cache of the signed-in user's trip history: no is_deleted /
+    // sync_status, but rows belong to one user, so sign-out clears it.
+    '''
+CREATE TABLE ${DbTables.ridesCache} (
+  id TEXT PRIMARY KEY,
+  rider_id TEXT NOT NULL,
+  driver_id TEXT,
+  status TEXT NOT NULL,
+  cancel_reason TEXT,
+  ride_type TEXT NOT NULL,
+  pickup TEXT NOT NULL,
+  dropoff TEXT NOT NULL,
+  route TEXT NOT NULL,
+  base_fare INTEGER NOT NULL,
+  distance_charge INTEGER NOT NULL,
+  time_charge INTEGER NOT NULL,
+  subtotal INTEGER NOT NULL,
+  minimum_applied INTEGER NOT NULL,
+  fare INTEGER NOT NULL,
+  discount INTEGER NOT NULL,
+  fare_total INTEGER NOT NULL,
+  tip INTEGER NOT NULL DEFAULT 0,
+  payment_method TEXT NOT NULL,
+  driver_review TEXT,
+  requested_at INTEGER NOT NULL,
+  arrived_at INTEGER,
+  started_at INTEGER,
+  completed_at INTEGER,
+  cached_at INTEGER NOT NULL
+)''',
+    'CREATE INDEX idx_rides_cache_rider '
+        'ON ${DbTables.ridesCache}(rider_id, requested_at DESC)',
+    'CREATE INDEX idx_rides_cache_driver '
+        'ON ${DbTables.ridesCache}(driver_id, requested_at DESC)',
+  ],
 };

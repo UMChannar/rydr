@@ -9,7 +9,7 @@ sealed class AppException implements Exception {
   String toString() => '$runtimeType(${message ?? ''})';
 }
 
-final class ServerException extends AppException {
+class ServerException extends AppException {
   const ServerException([super.message]);
 }
 

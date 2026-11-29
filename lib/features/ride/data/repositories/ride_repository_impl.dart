@@ -8,8 +8,16 @@ import 'package:rydr/features/ride/domain/services/ride_state_machine.dart';
 import 'package:rydr/core/error/result.dart';
 import 'package:rydr/core/utils/app_logger.dart';
 import 'package:rydr/core/utils/clock.dart';
+import 'package:rydr/features/ride/data/datasources/already_rated_exception.dart';
 import 'package:rydr/features/ride/data/datasources/ride_remote_data_source.dart';
+import 'package:rydr/features/ride/data/models/driver_review_model.dart';
 import 'package:rydr/features/ride/data/models/ride_model.dart';
+import 'package:rydr/features/ride/data/models/rider_review_model.dart';
+import 'package:rydr/features/ride/domain/entities/driver_review.dart';
+import 'package:rydr/features/ride/domain/entities/rider_review.dart';
+import 'package:rydr/features/ride/domain/services/review_policy.dart';
+import 'package:rydr/features/ride/domain/usecases/rate_driver_params.dart';
+import 'package:rydr/features/ride/domain/usecases/rate_rider_params.dart';
 import 'package:rydr/features/ride/domain/entities/open_ride_requests_query.dart';
 import 'package:rydr/features/ride/domain/entities/ride.dart';
 import 'package:rydr/features/ride/domain/entities/ride_request.dart';
@@ -23,6 +31,10 @@ class RideRepositoryImpl implements RideRepository {
     required this._clock,
     required this._logger,
   });
+
+  static const _alreadyRated = ValidationFailure(
+    'This ride has already been rated.',
+  );
 
   final RideRemoteDataSource _remote;
   final Uuid _uuid;
@@ -153,4 +165,74 @@ class RideRepositoryImpl implements RideRepository {
             .map((models) => [for (final m in models) m.toEntity()]),
         logger: _logger,
       );
+
+  @override
+  Future<Result<Ride>> rateDriver(RateDriverParams params) async {
+    try {
+      final current = await _remote.getRide(params.rideId);
+      if (current == null) {
+        return const Err(ValidationFailure('Ride not found'));
+      }
+      final ride = current.toEntity();
+      final invalid = ReviewPolicy.checkDriverReview(
+        ride: ride,
+        riderId: params.riderId,
+        stars: params.stars,
+        comment: params.comment,
+        tip: params.tip,
+      );
+      if (invalid != null) return Err(invalid);
+      final review = DriverReviewModel.fromEntity(
+        DriverReview(
+          stars: params.stars,
+          tags: params.tags,
+          comment: params.comment.trim(),
+          ratedAt: _clock.now(),
+        ),
+      );
+      final updated = await _remote.setDriverReview(
+        params.rideId,
+        review: review,
+        tip: params.tip,
+      );
+      return Ok(updated.toEntity());
+    } on AlreadyRatedException {
+      return const Err(_alreadyRated);
+    } on Object catch (error, stackTrace) {
+      return Err(mapErrorToFailure(error, stackTrace, logger: _logger));
+    }
+  }
+
+  @override
+  Future<Result<void>> rateRider(RateRiderParams params) async {
+    try {
+      final current = await _remote.getRide(params.rideId);
+      if (current == null) {
+        return const Err(ValidationFailure('Ride not found'));
+      }
+      final invalid = ReviewPolicy.checkRiderReview(
+        ride: current.toEntity(),
+        driverId: params.driverId,
+        stars: params.stars,
+      );
+      if (invalid != null) return Err(invalid);
+      final review = RiderReviewModel.fromEntity(
+        RiderReview(
+          stars: params.stars,
+          tags: params.tags,
+          ratedAt: _clock.now(),
+        ),
+      );
+      await _remote.setRiderReview(
+        params.rideId,
+        driverId: params.driverId,
+        review: review,
+      );
+      return const Ok(null);
+    } on AlreadyRatedException {
+      return const Err(_alreadyRated);
+    } on Object catch (error, stackTrace) {
+      return Err(mapErrorToFailure(error, stackTrace, logger: _logger));
+    }
+  }
 }

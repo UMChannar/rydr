@@ -49,3 +49,11 @@ app.*.map.json
 
 # Local environment
 env/dev.json
+
+# Local AI tooling (per-machine state, installed skills, personal permissions)
+.pandaos/
+.claude/*
+!.claude/settings.json
+
+# Portfolio media (screenshots, demo videos, Upwork text)
+/portfolio/
