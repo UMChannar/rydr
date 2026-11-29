@@ -74,6 +74,7 @@ dev_dependencies:
   sqflite_common_ffi: ^2.4.5
   bloc_test: ^10.0.0
   fake_async: ^1.3.3
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,3 +100,12 @@ flutter:
           weight: 700
         - asset: assets/fonts/manrope/Manrope-Variable.ttf
           weight: 800
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: "#FFB300"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  remove_alpha_ios: true
+  min_sdk_android: 24
