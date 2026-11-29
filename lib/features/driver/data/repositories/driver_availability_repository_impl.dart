@@ -5,6 +5,7 @@ import 'package:rydr/core/utils/clock.dart';
 import 'package:rydr/features/driver/data/datasources/driver_remote_data_source.dart';
 import 'package:rydr/features/driver/data/models/driver_location_model.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
+import 'package:rydr/features/driver/domain/entities/online_session.dart';
 import 'package:rydr/features/driver/domain/repositories/driver_availability_repository.dart';
 
 class DriverAvailabilityRepositoryImpl implements DriverAvailabilityRepository {
@@ -40,6 +41,17 @@ class DriverAvailabilityRepositoryImpl implements DriverAvailabilityRepository {
   @override
   Stream<Result<DriverLocation?>> watchLocation(String driverId) => guardStream(
     () => _remote.watchDriver(driverId).map((model) => model?.toEntity()),
+    logger: _logger,
+  );
+
+  @override
+  Stream<Result<List<OnlineSession>>> watchOnlineSessions(
+    String driverId, {
+    required DateTime since,
+  }) => guardStream(
+    () => _remote
+        .watchOnlineSessions(driverId, since: since)
+        .map((models) => [for (final m in models) m.toEntity()]),
     logger: _logger,
   );
 }

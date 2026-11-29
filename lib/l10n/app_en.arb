@@ -1481,6 +1481,27 @@
   "@driverStatRating": {
     "description": "Label of the driver's rating statistic tile."
   },
+  "onlineDurationHoursMinutes": "{hours}h {minutes}m",
+  "@onlineDurationHoursMinutes": {
+    "description": "How long a driver was online, in hours and minutes, for example 4h 12m.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineDurationMinutes": "{minutes}m",
+  "@onlineDurationMinutes": {
+    "description": "How long a driver was online when it is under an hour, for example 35m.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "driverStatusOnlineTitle": "You're online",
   "@driverStatusOnlineTitle": {
     "description": "Title of the driver status header while online."
@@ -1895,5 +1916,303 @@
   "collectCashPaidByCard": "Paid by card",
   "@collectCashPaidByCard": {
     "description": "Message on the completion screen when the rider paid by card, so nothing is collected."
+  },
+  "menuEarnings": "Earnings",
+  "@menuEarnings": {
+    "description": "Account menu entry that opens the driver's earnings screen."
+  },
+  "menuTripHistory": "Trip history",
+  "@menuTripHistory": {
+    "description": "Account menu entry that opens the driver's trip history."
+  },
+  "earningsTitle": "Earnings",
+  "@earningsTitle": {
+    "description": "Title of the driver's earnings screen."
+  },
+  "earningsToday": "Today",
+  "@earningsToday": {
+    "description": "Segment of the earnings period toggle showing today only."
+  },
+  "earningsLast7Days": "Last 7 days",
+  "@earningsLast7Days": {
+    "description": "Segment of the earnings period toggle showing the last seven days."
+  },
+  "earningsHeroToday": "Today, {date}",
+  "@earningsHeroToday": {
+    "description": "Caption above the earnings total when the period is today.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsHeroRange": "{start} – {end}",
+  "@earningsHeroRange": {
+    "description": "Caption above the earnings total when the period is the last seven days; the first and last day.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsHeroNote": "After the {percent}% Rydr fee, tips included",
+  "@earningsHeroNote": {
+    "description": "Footnote under the driver's earnings total saying it is net of the commission and includes tips, while trip fares elsewhere are shown in full.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsChartSemantics": "Earnings for the last 7 days. Best day: {day}, {amount}",
+  "@earningsChartSemantics": {
+    "description": "Screen reader description of the daily earnings bar chart, naming the day with the highest earnings.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsChartSemanticsNone": "Earnings for the last 7 days. No earnings yet",
+  "@earningsChartSemanticsNone": {
+    "description": "Screen reader description of the daily earnings bar chart when every day is zero."
+  },
+  "earningsStatTrips": "Trips",
+  "@earningsStatTrips": {
+    "description": "Label of the trips statistic tile on the earnings screen."
+  },
+  "earningsStatOnline": "Online",
+  "@earningsStatOnline": {
+    "description": "Label of the time-online statistic tile on the earnings screen."
+  },
+  "earningsStatAvgFare": "Avg fare",
+  "@earningsStatAvgFare": {
+    "description": "Label of the average-fare statistic tile on the earnings screen."
+  },
+  "earningsRecentTrips": "Recent trips",
+  "@earningsRecentTrips": {
+    "description": "Heading above the driver's latest trips on the earnings screen."
+  },
+  "earningsSeeAll": "See all",
+  "@earningsSeeAll": {
+    "description": "Link under the recent trips that opens the full trip history."
+  },
+  "earningsEmptyTitle": "No earnings yet",
+  "@earningsEmptyTitle": {
+    "description": "Title of the earnings screen when there is no completed trip in the last seven days."
+  },
+  "earningsEmptyMessage": "Complete a trip and your earnings will show up here.",
+  "@earningsEmptyMessage": {
+    "description": "Message of the earnings screen when there is no completed trip in the last seven days."
+  },
+  "earningsEmptyAction": "Go online",
+  "@earningsEmptyAction": {
+    "description": "Button on the empty earnings screen that returns to the driver home."
+  },
+  "earningsErrorTitle": "We couldn't load your earnings.",
+  "@earningsErrorTitle": {
+    "description": "Message of the earnings screen when loading failed."
+  },
+  "earningsLoadingSemantics": "Loading earnings",
+  "@earningsLoadingSemantics": {
+    "description": "Screen reader text for the earnings loading placeholder."
+  },
+  "driverTripsTitle": "Trip history",
+  "@driverTripsTitle": {
+    "description": "Title of the driver's trip history screen."
+  },
+  "tripFilterAll": "All",
+  "@tripFilterAll": {
+    "description": "Trip history filter showing every trip."
+  },
+  "tripFilterCompleted": "Completed",
+  "@tripFilterCompleted": {
+    "description": "Trip history filter showing completed trips."
+  },
+  "tripFilterCancelled": "Cancelled",
+  "@tripFilterCancelled": {
+    "description": "Trip history filter showing cancelled trips."
+  },
+  "driverTripsToday": "Today",
+  "@driverTripsToday": {
+    "description": "Header above the trips of the current day in the driver's trip history."
+  },
+  "driverTripsYesterday": "Yesterday",
+  "@driverTripsYesterday": {
+    "description": "Header above the trips of the previous day in the driver's trip history."
+  },
+  "driverTripsDayCount": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@driverTripsDayCount": {
+    "description": "Number of trips on one day, shown in the day header of the driver's trip history.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "driverTripRoute": "{from} → {to}",
+  "@driverTripRoute": {
+    "description": "Pickup and drop-off names of a trip row in the driver's trip history.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "driverTripMeta": "{time} · {distance}",
+  "@driverTripMeta": {
+    "description": "Time and distance under a completed trip row when the rider has not rated the driver.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "driverTripMetaRated": "{time} · {distance} · ★ {stars}",
+  "@driverTripMetaRated": {
+    "description": "Time, distance and the rider's star rating under a completed trip row.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "driverTripRowRiderCancelled": "Rider cancelled",
+  "@driverTripRowRiderCancelled": {
+    "description": "Text under a trip row that the rider cancelled."
+  },
+  "driverTripRowYouCancelled": "You cancelled",
+  "@driverTripRowYouCancelled": {
+    "description": "Text under a trip row that the driver cancelled."
+  },
+  "paymentNone": "—",
+  "@paymentNone": {
+    "description": "Shown in place of the payment method on a cancelled trip, which was not paid."
+  },
+  "driverTripsEmptyTitle": "No trips here",
+  "@driverTripsEmptyTitle": {
+    "description": "Title shown when the selected trip history filter matches no trip."
+  },
+  "driverTripsEmptyMessage": "Trips you complete or cancel will show up here.",
+  "@driverTripsEmptyMessage": {
+    "description": "Message shown when the selected trip history filter matches no trip."
+  },
+  "driverTripsErrorTitle": "We couldn't load your trips.",
+  "@driverTripsErrorTitle": {
+    "description": "Message of the trip history screen when loading failed."
+  },
+  "driverTripsLoadingSemantics": "Loading trips",
+  "@driverTripsLoadingSemantics": {
+    "description": "Screen reader text for the trip history loading placeholder."
+  },
+  "driverEarningsPillTooltip": "Open earnings",
+  "@driverEarningsPillTooltip": {
+    "description": "Tooltip of the today's earnings pill on the driver home, which opens the earnings screen."
+  },
+  "menuRiderDashboard": "Your dashboard",
+  "@menuRiderDashboard": {
+    "description": "Account menu entry that opens the rider dashboard."
+  },
+  "riderDashboardTitle": "Your dashboard",
+  "@riderDashboardTitle": {
+    "description": "Title of the rider dashboard screen."
+  },
+  "riderDashboardLast30Days": "Last 30 days",
+  "@riderDashboardLast30Days": {
+    "description": "Caption of the 30-day spend total on the rider dashboard."
+  },
+  "riderDashboardLast7Days": "Last 7 days",
+  "@riderDashboardLast7Days": {
+    "description": "Title of the 7-day spend chart on the rider dashboard."
+  },
+  "riderDashboardTripCount": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@riderDashboardTripCount": {
+    "description": "Number of trips, shown on the rider dashboard.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riderDashboardSpendNote": "Completed rides, tips included",
+  "@riderDashboardSpendNote": {
+    "description": "Footnote under the 30-day spend total saying what is counted."
+  },
+  "riderDashboardChartSemantics": "Spend over the last 7 days: {total}. Highest day: {day}, {amount}",
+  "@riderDashboardChartSemantics": {
+    "description": "Screen reader description of the rider spend chart, naming the day with the highest spend.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "riderDashboardChartEmptySemantics": "Spend over the last 7 days: nothing spent",
+  "@riderDashboardChartEmptySemantics": {
+    "description": "Screen reader description of the rider spend chart when no day has any spend."
+  },
+  "riderDashboardTopRideType": "Most used ride type",
+  "@riderDashboardTopRideType": {
+    "description": "Header of the most-used ride type card on the rider dashboard."
+  },
+  "riderDashboardRideTypeShare": "{count} of {total} trips",
+  "@riderDashboardRideTypeShare": {
+    "description": "How many of the rider's trips used the most-used ride type.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "riderDashboardTopDestinations": "Top destinations",
+  "@riderDashboardTopDestinations": {
+    "description": "Header of the top destinations card on the rider dashboard."
+  },
+  "riderDashboardLoadingSemantics": "Loading your dashboard",
+  "@riderDashboardLoadingSemantics": {
+    "description": "Screen reader text for the rider dashboard loading placeholder."
+  },
+  "riderDashboardEmptyTitle": "No trips in the last 30 days",
+  "@riderDashboardEmptyTitle": {
+    "description": "Title of the rider dashboard when there is no completed trip in the last 30 days."
+  },
+  "riderDashboardEmptyMessage": "Your spend and favourite places show up here after your first ride.",
+  "@riderDashboardEmptyMessage": {
+    "description": "Message of the empty rider dashboard."
+  },
+  "riderDashboardEmptyAction": "Book a ride",
+  "@riderDashboardEmptyAction": {
+    "description": "Button of the empty rider dashboard that goes back to the rider home."
+  },
+  "riderDashboardErrorTitle": "We couldn't load your dashboard.",
+  "@riderDashboardErrorTitle": {
+    "description": "Message of the rider dashboard when loading failed."
   }
 }

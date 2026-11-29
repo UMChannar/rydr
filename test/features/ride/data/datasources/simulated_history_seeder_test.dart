@@ -132,6 +132,21 @@ void main() {
     }
   });
 
+  test('completed rider drop-offs make Centaurus Mall the top destination', () {
+    final rides = seederAt(nows['midday']!).riderHistory('rider-1');
+
+    final counts = <String, int>{};
+    for (final ride in rides.where((r) => r.status == RideStatus.completed)) {
+      counts.update(ride.dropoff.name, (n) => n + 1, ifAbsent: () => 1);
+    }
+    expect(counts, {
+      'Centaurus Mall': 3,
+      'F-7 Markaz': 2,
+      'Faisal Mosque': 1,
+      'Giga Mall': 1,
+    });
+  });
+
   test('driver trips start inside the shifts and cover seven days', () {
     final now = nows['midday']!;
     final rides = seederAt(

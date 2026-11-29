@@ -33,6 +33,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.mapRouteTravelled,
     required this.mapCar,
     required this.mapCarGlass,
+    required this.chartBar,
   });
 
   static const AppColors light = AppColors(
@@ -64,6 +65,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     mapRouteTravelled: AppPalette.lightMapRouteTravelled,
     mapCar: AppPalette.lightMapCar,
     mapCarGlass: AppPalette.lightMapCarGlass,
+    chartBar: AppPalette.lightChartBar,
   );
 
   static const AppColors dark = AppColors(
@@ -95,6 +97,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     mapRouteTravelled: AppPalette.darkMapRouteTravelled,
     mapCar: AppPalette.darkMapCar,
     mapCarGlass: AppPalette.darkMapCarGlass,
+    chartBar: AppPalette.darkChartBar,
   );
 
   final Color background;
@@ -126,6 +129,9 @@ final class AppColors extends ThemeExtension<AppColors> {
   final Color mapCar;
   final Color mapCarGlass;
 
+  /// The bars of a chart other than the highlighted one.
+  final Color chartBar;
+
   @override
   AppColors copyWith({
     Color? background,
@@ -156,6 +162,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     Color? mapRouteTravelled,
     Color? mapCar,
     Color? mapCarGlass,
+    Color? chartBar,
   }) {
     return AppColors(
       background: background ?? this.background,
@@ -186,6 +193,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       mapRouteTravelled: mapRouteTravelled ?? this.mapRouteTravelled,
       mapCar: mapCar ?? this.mapCar,
       mapCarGlass: mapCarGlass ?? this.mapCarGlass,
+      chartBar: chartBar ?? this.chartBar,
     );
   }
 
@@ -237,6 +245,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       )!,
       mapCar: Color.lerp(mapCar, other.mapCar, t)!,
       mapCarGlass: Color.lerp(mapCarGlass, other.mapCarGlass, t)!,
+      chartBar: Color.lerp(chartBar, other.chartBar, t)!,
     );
   }
 }

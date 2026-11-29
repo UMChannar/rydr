@@ -33,6 +33,9 @@ import 'package:rydr/features/driver/presentation/bloc/incoming_request_bloc.dar
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_event.dart';
 import 'package:rydr/features/driver/presentation/bloc/incoming_request_state.dart';
 import 'package:rydr/features/driver/presentation/pages/driver_home_page.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_bloc.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_event.dart';
+import 'package:rydr/features/earnings/presentation/bloc/earnings_state.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
@@ -69,6 +72,9 @@ class _MockDriverBloc
 class _MockIncomingBloc
     extends MockBloc<IncomingRequestEvent, IncomingRequestState>
     implements IncomingRequestBloc {}
+
+class _MockEarningsBloc extends MockBloc<EarningsEvent, EarningsState>
+    implements EarningsBloc {}
 
 class _NoopCleaner implements UserDataCleaner {
   @override
@@ -152,6 +158,11 @@ void main() {
         ..registerFactory<IncomingRequestBloc>(() {
           final bloc = _MockIncomingBloc();
           when(() => bloc.state).thenReturn(const IncomingRequestState());
+          return bloc;
+        })
+        ..registerFactory<EarningsBloc>(() {
+          final bloc = _MockEarningsBloc();
+          when(() => bloc.state).thenReturn(const EarningsState());
           return bloc;
         })
         ..registerLazySingleton<AuthRemoteDataSource>(

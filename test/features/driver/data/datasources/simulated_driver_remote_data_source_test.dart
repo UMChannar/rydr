@@ -6,9 +6,11 @@ import 'package:rydr/core/error/exceptions.dart';
 import 'package:rydr/core/services/coordinates.dart';
 import 'package:rydr/features/driver/data/datasources/simulated_driver_remote_data_source.dart';
 import 'package:rydr/features/driver/data/models/driver_location_model.dart';
+import 'package:rydr/features/driver/data/models/online_session_model.dart';
 import 'package:rydr/features/driver/domain/entities/driver_location.dart';
 import 'package:rydr/features/profile/domain/entities/ride_type.dart';
 
+import '../../../../helpers/fake_clock.dart';
 import '../../driver_fixtures.dart';
 
 DriverLocationModel _model({int at = 1, bool online = true}) =>
@@ -136,6 +138,141 @@ void main() {
         async.flushMicrotasks();
         expect(error, isA<ServerException>());
         unawaited(sub.cancel());
+      });
+    });
+  });
+
+  group('online sessions', () {
+    final start = DateTime.utc(2026, 11, 28, 9);
+
+    test('going online opens a session and going offline closes it', () {
+      fakeAsync((async) {
+        final clock = FakeClock(start);
+        final source = SimulatedDriverRemoteDataSource(clock: clock);
+        final seen = <List<OnlineSessionModel>>[];
+        final sub = source
+            .watchOnlineSessions(
+              sampleDriverId,
+              since: start.subtract(const Duration(days: 1)),
+            )
+            .listen(seen.add);
+        async.flushMicrotasks();
+        expect(seen.single, isEmpty);
+
+        source.setOnline(_model());
+        async.elapse(const Duration(seconds: 1));
+        expect(seen.last.single.isOpen, isTrue);
+        expect(
+          seen.last.single.startedAtMs,
+          start.millisecondsSinceEpoch,
+        );
+
+        clock.advance(const Duration(hours: 2));
+        source.setOffline(sampleDriverId);
+        async.elapse(const Duration(seconds: 1));
+        expect(seen.last.single.isOpen, isFalse);
+        expect(
+          seen.last.single.endedAtMs,
+          start.add(const Duration(hours: 2)).millisecondsSinceEpoch,
+        );
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('going online twice does not open a second session', () {
+      fakeAsync((async) {
+        final source = SimulatedDriverRemoteDataSource(clock: FakeClock(start));
+        List<OnlineSessionModel>? latest;
+        final sub = source
+            .watchOnlineSessions(sampleDriverId, since: DateTime.utc(2026))
+            .listen((sessions) => latest = sessions);
+        source.setOnline(_model());
+        async.elapse(const Duration(seconds: 1));
+        source.setOnline(_model(at: 2));
+        async.elapse(const Duration(seconds: 1));
+        expect(latest, hasLength(1));
+
+        source.setOffline(sampleDriverId);
+        async.elapse(const Duration(seconds: 1));
+        source.setOnline(_model(at: 3));
+        async.elapse(const Duration(seconds: 1));
+        expect(latest, hasLength(2));
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('going offline without being online records nothing', () {
+      fakeAsync((async) {
+        final source = SimulatedDriverRemoteDataSource(clock: FakeClock(start));
+        List<OnlineSessionModel>? latest;
+        final sub = source
+            .watchOnlineSessions(sampleDriverId, since: DateTime.utc(2026))
+            .listen((sessions) => latest = sessions);
+        source.setOffline(sampleDriverId);
+        async.elapse(const Duration(seconds: 1));
+        expect(latest, isEmpty);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('since keeps open sessions and those ending on or after it', () {
+      fakeAsync((async) {
+        final source = SimulatedDriverRemoteDataSource(
+          clock: FakeClock(start),
+          sessionSeeder: (_) => [
+            const OnlineSessionModel(startedAtMs: 100, endedAtMs: 199),
+            const OnlineSessionModel(startedAtMs: 100, endedAtMs: 200),
+            const OnlineSessionModel(startedAtMs: 300, endedAtMs: 400),
+            const OnlineSessionModel(startedAtMs: 500),
+          ],
+        );
+        List<OnlineSessionModel>? latest;
+        final sub = source
+            .watchOnlineSessions(
+              sampleDriverId,
+              since: DateTime.fromMillisecondsSinceEpoch(200, isUtc: true),
+            )
+            .listen((sessions) => latest = sessions);
+        async.flushMicrotasks();
+        expect(latest!.map((s) => s.endedAtMs), [200, 400, null]);
+        unawaited(sub.cancel());
+      });
+    });
+
+    test('seeds each driver once, and only when given a seeder', () {
+      fakeAsync((async) {
+        var calls = 0;
+        final source = SimulatedDriverRemoteDataSource(
+          clock: FakeClock(start),
+          sessionSeeder: (id) {
+            calls++;
+            return [const OnlineSessionModel(startedAtMs: 1, endedAtMs: 2)];
+          },
+        );
+        final since = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+        final latest = <List<OnlineSessionModel>>[];
+        final subs = [
+          for (var i = 0; i < 2; i++)
+            source
+                .watchOnlineSessions(sampleDriverId, since: since)
+                .listen(latest.add),
+        ];
+        async.elapse(const Duration(seconds: 1));
+        expect(calls, 1);
+        expect(latest.map((l) => l.length), [1, 1]);
+
+        final bare = SimulatedDriverRemoteDataSource(clock: FakeClock(start));
+        List<OnlineSessionModel>? none;
+        subs.add(
+          bare
+              .watchOnlineSessions(sampleDriverId, since: since)
+              .listen((l) => none = l),
+        );
+        async.elapse(const Duration(seconds: 1));
+        expect(none, isEmpty);
+        for (final sub in subs) {
+          unawaited(sub.cancel());
+        }
       });
     });
   });

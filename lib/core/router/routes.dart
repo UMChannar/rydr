@@ -36,12 +36,24 @@ abstract final class Routes {
   static const riderRideName = 'riderRide';
   static String riderRide(String rideId) => '/rider/ride/$rideId';
 
+  static const riderDashboardSegment = 'dashboard';
+  static const riderDashboard = '/rider/dashboard';
+  static const riderDashboardName = 'riderDashboard';
+
   static const driverHome = '/driver';
   static const driverHomeName = 'driverHome';
 
   static const driverTripSegment = 'trip/:$rideIdParam';
   static const driverTripName = 'driverTrip';
   static String driverTrip(String rideId) => '/driver/trip/$rideId';
+
+  static const driverEarningsSegment = 'earnings';
+  static const driverEarningsName = 'driverEarnings';
+  static const driverEarnings = '/driver/earnings';
+
+  static const driverTripsSegment = 'trips';
+  static const driverTripsName = 'driverTrips';
+  static const driverTrips = '/driver/trips';
 
   static const themePreview = '/dev/theme-preview';
   static const themePreviewName = 'themePreview';

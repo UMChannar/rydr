@@ -113,4 +113,6 @@ abstract final class AppSizes {
   static const double slideToConfirmHeight = 64;
   static const double slideKnob = 56;
   static const double slideNudge = 8;
+  static const double chartHeight = 160;
+  static const double chartBarWidth = 24;
 }

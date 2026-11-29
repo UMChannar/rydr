@@ -139,6 +139,10 @@ void main() {
           ),
         ),
         GoRoute(
+          path: '/rider/dashboard',
+          builder: (_, _) => const Scaffold(body: Text('dashboard page')),
+        ),
+        GoRoute(
           path: '/rider/search/:target',
           builder: (_, state) => Scaffold(
             body: Text('search ${state.pathParameters['target']}'),
@@ -569,6 +573,20 @@ void main() {
 
     await tester.tap(find.text('Sign out'));
     verify(() => auth.add(const AuthSignOutRequested())).called(1);
+  });
+
+  testWidgets('the Your dashboard entry closes the drawer and opens it', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('dashboard page'), findsOneWidget);
+    expect(find.text('Sign out'), findsNothing);
   });
 
   testWidgets('the recenter button clears the attribution button', (

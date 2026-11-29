@@ -12,9 +12,12 @@ import 'package:rydr/features/onboarding/presentation/pages/onboarding_page.dart
 import 'package:rydr/features/onboarding/presentation/pages/role_select_page.dart';
 import 'package:rydr/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:rydr/features/driver/presentation/pages/driver_home_page.dart';
+import 'package:rydr/features/earnings/presentation/pages/earnings_page.dart';
+import 'package:rydr/features/ride_history/presentation/pages/driver_trips_page.dart';
 import 'package:rydr/features/ride/presentation/pages/driver_trip_page.dart';
 import 'package:rydr/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rydr/features/ride/presentation/pages/ride_page.dart';
+import 'package:rydr/features/ride_history/presentation/pages/rider_dashboard_page.dart';
 import 'package:rydr/features/rider_home/presentation/pages/rider_home_page.dart';
 
 typedef RouteGuard = String? Function(String location);
@@ -110,6 +113,11 @@ GoRouter createAppRouter({
                   rideId: state.pathParameters[Routes.rideIdParam]!,
                 ),
               ),
+              GoRoute(
+                path: Routes.riderDashboardSegment,
+                name: Routes.riderDashboardName,
+                builder: (context, state) => const RiderDashboardPage(),
+              ),
             ],
           ),
         ],
@@ -125,6 +133,16 @@ GoRouter createAppRouter({
             builder: (context, state) => DriverTripPage(
               rideId: state.pathParameters[Routes.rideIdParam]!,
             ),
+          ),
+          GoRoute(
+            path: Routes.driverEarningsSegment,
+            name: Routes.driverEarningsName,
+            builder: (context, state) => const EarningsPage(),
+          ),
+          GoRoute(
+            path: Routes.driverTripsSegment,
+            name: Routes.driverTripsName,
+            builder: (context, state) => const DriverTripsPage(),
           ),
         ],
       ),

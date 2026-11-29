@@ -107,4 +107,42 @@ void main() {
     // shrink the pool.
     expect(dropoffNames, hasLength(8));
   });
+
+  group('dropoffPlace', () {
+    RideModel build(SimulatedRequestFactory f, {int? dropoffPlace}) => f.build(
+      id: 'a',
+      near: blueArea,
+      rideType: RideType.economy,
+      requestedAt: requestedAt,
+      dropoffPlace: dropoffPlace,
+    );
+
+    test('sets the drop-off name and never shares it with the pickup', () {
+      const names = [
+        'Centaurus Mall',
+        'Faisal Mosque',
+        'Pakistan Monument',
+        'Serena Hotel',
+        'F-7 Markaz',
+        'Safa Gold Mall',
+        'Giga Mall',
+        'Islamabad Club',
+      ];
+      for (var index = 0; index < 20; index++) {
+        final ride = build(factory, dropoffPlace: index);
+
+        expect(ride.dropoff.name, names[index % names.length]);
+        expect(ride.pickup.name, isNot(ride.dropoff.name));
+      }
+    });
+
+    test('null keeps the old draws', () {
+      SimulatedRequestFactory seeded() => SimulatedRequestFactory(
+        random: Random(7),
+        fareCalculator: const FareCalculator(),
+      );
+
+      expect(build(seeded()), build(seeded(), dropoffPlace: null));
+    });
+  });
 }

@@ -26,6 +26,8 @@ import 'package:rydr/core/utils/ticker.dart';
 import 'package:rydr/features/auth/auth_injection.dart';
 import 'package:rydr/features/booking/booking_injection.dart';
 import 'package:rydr/features/driver/driver_injection.dart';
+import 'package:rydr/features/earnings/earnings_injection.dart';
+import 'package:rydr/features/ride_history/ride_history_injection.dart';
 import 'package:rydr/features/onboarding/onboarding_injection.dart';
 import 'package:rydr/features/profile/profile_injection.dart';
 import 'package:rydr/features/ride/ride_injection.dart';
@@ -93,5 +95,7 @@ Future<void> configureDependencies({
   registerBookingFeature(sl, demoMode: Env.demoMode);
   registerRiderHomeFeature(sl);
   registerRideFeature(sl, demoMode: Env.demoMode);
-  registerDriverFeature(sl);
+  registerDriverFeature(sl, demoMode: Env.demoMode);
+  registerEarningsFeature(sl);
+  registerRideHistoryFeature(sl);
 }
