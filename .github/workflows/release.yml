@@ -1,0 +1,113 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+
+      # The tag (minus the leading "v") must match the version name in pubspec.yaml.
+      - name: Check tag matches pubspec version
+        run: |
+          pubspec_version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$tag_version" != "$pubspec_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $pubspec_version. Bump pubspec.yaml or fix the tag."
+            exit 1
+          fi
+
+      # Never publish a debug-signed APK: stop early if any signing secret is missing.
+      - name: Check signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is empty or missing. Refusing to build an unsigned or debug-signed release."
+              exit 1
+            fi
+          done
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      # file() in android/app/build.gradle.kts resolves relative to android/app,
+      # so storeFile is just the keystore file name.
+      - name: Set up release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
+
+      # Copy the arm64 APK out before the universal build, which may overwrite outputs.
+      - name: Build APKs
+        run: |
+          mkdir -p dist
+          flutter build apk --release --split-per-abi --dart-define-from-file=env/example.json
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "dist/rydr-${GITHUB_REF_NAME}-arm64.apk"
+          flutter build apk --release --dart-define-from-file=env/example.json
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/rydr-${GITHUB_REF_NAME}-universal.apk"
+          (cd dist && sha256sum *.apk > "rydr-${GITHUB_REF_NAME}-checksums.txt")
+          cat "dist/rydr-${GITHUB_REF_NAME}-checksums.txt"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release-notes.md <<NOTES
+          This is a **demo-mode** build of Rydr: a simulated driver and no real backend. Nothing you do in the app leaves your phone.
+
+          **Which APK to pick**
+          - \`rydr-${GITHUB_REF_NAME}-arm64.apk\`: for nearly all modern Android phones.
+          - \`rydr-${GITHUB_REF_NAME}-universal.apk\`: larger, works on any device. Pick this if you are unsure.
+
+          **How to install**
+          1. Download the APK on your phone.
+          2. Allow "Install unknown apps" for your browser or file manager when asked.
+          3. Play Protect may warn you because the app is not from the Play Store. This is expected for a sideloaded demo.
+
+          **Demo login:** enter any phone number, then the code \`123456\`.
+
+          Android only. iOS is shown in the README screenshots and videos.
+
+          More details: https://github.com/${GITHUB_REPOSITORY}#readme
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Rydr $GITHUB_REF_NAME (demo)" \
+            --notes-file release-notes.md
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
